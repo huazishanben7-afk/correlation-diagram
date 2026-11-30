@@ -1,0 +1,2311 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="dashboard">
+  <meta name="design-style" content="kiln">
+  <title>ドラマ『古楽風華録』インタラクティブ人物相関図</title>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600&family=Shippori+Mincho:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* 1. Kiln base tokens */
+      --background: #f4f1ea;
+      --surface-container-low: #ebe6db;
+      --surface-container: #e3ddd0;
+      --surface-container-high: #d9d1c2;
+      --surface-elevated: #faf7f0;
+
+      --on-surface: #1c1b18;
+      --on-surface-variant: #4f4b43;
+
+      --outline: #1c1b18;
+      --outline-variant: #d2cbbd;
+
+      --primary: #1c1b18;
+      --on-primary: #f4f1ea;
+      --primary-container: #ebe6db;
+      --on-primary-container: #1c1b18;
+      --secondary: #4a5d46;
+      --tertiary: #9e3b2b;
+      --error: #9e2a22;
+      --on-error: #f4f1ea;
+
+      --data-1: #4a5d46;
+      --data-2: #9e3b2b;
+      --data-3: #1c1b18;
+      --data-4: #8a6f48;
+      --data-context: #c7bfb0;
+
+      --font-headline: 'Shippori Mincho', serif;
+      --font-body: 'Noto Sans JP', 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'Geist Mono', 'Noto Sans JP', monospace;
+
+      --rounded: 0.125rem;
+      --rounded-lg: 0.125rem;
+      --rounded-full: 0.125rem;
+
+      --rule-sumi-left: 2px solid var(--outline);
+      --rule-sumi: 1px solid var(--outline);
+      --rule-linen: 1px solid var(--outline-variant);
+      --label-tracking: 0.08em;
+
+      /* 2. Faction & Relationship Tokens (WCAG AA compliant on washi surfaces) */
+      --faction-main: #9e3b2b;
+      --faction-main-bg: #f3e4e0;
+      --faction-yishui: #3b5237;
+      --faction-yishui-bg: #e2e8de;
+      --faction-spirits: #735629;
+      --faction-spirits-bg: #ede5d4;
+      --faction-siyou: #4d385c;
+      --faction-siyou-bg: #e8e2ec;
+      --faction-court: #2c4b57;
+      --faction-court-bg: #dfe7ea;
+
+      /* 3. Shared Foundation Tokens */
+      --positive: #3b5237;
+      --warning: #8a6f48;
+      --focus: #9e3b2b;
+
+      --display-size: clamp(1.35rem, 1.1rem + 0.9vw, 1.75rem);
+      --headline-size: clamp(1.05rem, 0.95rem + 0.35vw, 1.25rem);
+      --subhead-size: clamp(0.875rem, 0.84rem + 0.15vw, 0.95rem);
+      --body-size: clamp(0.8125rem, 0.78rem + 0.12vw, 0.875rem);
+      --label-size: 0.75rem;
+
+      --space-2xs: 0.125rem;
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 0.75rem;
+      --space-lg: 1rem;
+      --space-xl: 1.5rem;
+
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+
+      --shadow-drawer: 0 8px 24px rgb(28 27 24 / 0.14);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    header {
+      position: static !important;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Main 16:9 Widescreen Frame */
+    .shell {
+      max-width: 1460px;
+      margin: 0 auto;
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .board-frame {
+      position: relative;
+      background-color: var(--background);
+      border: var(--rule-sumi);
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      min-height: 760px;
+    }
+
+    /* Header & Seal */
+    .board-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-md);
+      border-bottom: var(--rule-linen);
+      padding-bottom: var(--space-sm);
+    }
+
+    .title-block {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2xs);
+      min-width: 0;
+    }
+
+    .kicker-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    .kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      color: var(--secondary);
+      letter-spacing: var(--label-tracking);
+    }
+
+    .title-main {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--display-size);
+      line-height: 1.15;
+      letter-spacing: -0.01em;
+      color: var(--on-surface);
+    }
+
+    .subhead-moss {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-weight: 500;
+      font-size: var(--subhead-size);
+      color: var(--secondary);
+      line-height: 1.35;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-md);
+      flex-shrink: 0;
+    }
+
+    .control-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: var(--space-xs);
+    }
+
+    .seal-stamp {
+      border: 1px solid var(--tertiary);
+      color: var(--tertiary);
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: 0.75rem;
+      letter-spacing: 0.12em;
+      padding: var(--space-xs) var(--space-xs);
+      writing-mode: vertical-rl;
+      line-height: 1.1;
+      user-select: none;
+    }
+
+    /* Filter & Legend Toolbar */
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    .toolbar-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      color: var(--on-surface-variant);
+      margin-right: var(--space-2xs);
+    }
+
+    .chip-btn {
+      appearance: none;
+      background-color: var(--surface-container-low);
+      color: var(--on-surface);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      font-size: var(--label-size);
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 30px;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+
+    .chip-btn:hover {
+      background-color: var(--surface-container-high);
+    }
+
+    .chip-btn.is-active {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    .chip-btn[data-faction-btn="main"].is-active {
+      background-color: var(--faction-main);
+      border-color: var(--faction-main);
+    }
+    .chip-btn[data-faction-btn="yishui"].is-active {
+      background-color: var(--faction-yishui);
+      border-color: var(--faction-yishui);
+    }
+    .chip-btn[data-faction-btn="spirits"].is-active {
+      background-color: var(--faction-spirits);
+      border-color: var(--faction-spirits);
+    }
+    .chip-btn[data-faction-btn="siyou"].is-active {
+      background-color: var(--faction-siyou);
+      border-color: var(--faction-siyou);
+    }
+    .chip-btn[data-faction-btn="court"].is-active {
+      background-color: var(--faction-court);
+      border-color: var(--faction-court);
+    }
+
+    .swatch {
+      width: 8px;
+      height: 8px;
+      border-radius: var(--rounded);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .swatch-main { background-color: var(--faction-main); }
+    .swatch-yishui { background-color: var(--faction-yishui); }
+    .swatch-spirits { background-color: var(--faction-spirits); }
+    .swatch-siyou { background-color: var(--faction-siyou); }
+    .swatch-court { background-color: var(--faction-court); }
+
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .rel-legend-btn {
+      appearance: none;
+      background-color: transparent;
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      padding: var(--space-2xs) var(--space-sm);
+      font-size: var(--label-size);
+      color: var(--on-surface);
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      cursor: pointer;
+      min-height: 28px;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .rel-legend-btn:hover {
+      background-color: var(--surface-container-low);
+    }
+
+    .rel-legend-btn.is-active {
+      background-color: var(--surface-container-high);
+      box-shadow: inset 0 0 0 1px var(--outline);
+    }
+
+    .line-sample {
+      width: 16px;
+      height: 2px;
+      display: inline-block;
+    }
+
+    .line-love { background-color: var(--faction-main); }
+    .line-bond { background-color: var(--faction-yishui); }
+    .line-spirit { background-color: var(--faction-spirits); }
+    .line-siyou { background-color: var(--faction-siyou); }
+    .line-court { background-color: var(--faction-court); }
+
+    /* Correlation Canvas Area */
+    .canvas-stage {
+      position: relative;
+      display: grid;
+      grid-template-rows: auto auto;
+      gap: var(--space-md);
+    }
+
+    .canvas-stage * {
+      min-width: 0;
+    }
+
+    .svg-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 4;
+      overflow: visible;
+    }
+
+    .edge-path {
+      fill: none;
+      stroke-width: 1.75;
+      stroke-linecap: square;
+      opacity: 0.72;
+      transition: opacity var(--dur-short) var(--ease-out), stroke-width var(--dur-short) var(--ease-out);
+      pointer-events: stroke;
+      cursor: pointer;
+    }
+
+    .edge-path.is-dashed {
+      stroke-dasharray: 5 3;
+    }
+
+    .edge-path.is-dimmed {
+      opacity: 0.1;
+    }
+
+    .edge-path.is-highlighted {
+      opacity: 1;
+      stroke-width: 2.75;
+    }
+
+    .edge-pill-group {
+      cursor: pointer;
+      pointer-events: all;
+      transition: opacity var(--dur-short) var(--ease-out);
+    }
+
+    .edge-pill-group.is-dimmed {
+      opacity: 0.12;
+      pointer-events: none;
+    }
+
+    .edge-pill-bg {
+      fill: var(--surface-elevated);
+      stroke-width: 1;
+    }
+
+    .edge-pill-text {
+      font-family: var(--font-body);
+      font-size: 10.5px;
+      font-weight: 600;
+      text-anchor: middle;
+      dominant-baseline: central;
+    }
+
+    /* Upper 3-Column Layout */
+    .upper-grid {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: minmax(0, 1.02fr) minmax(0, 1.46fr) minmax(0, 1.12fr);
+      gap: 44px;
+      align-items: start;
+    }
+
+    /* Faction Zone Containers */
+    .zone-box {
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      padding: var(--space-sm);
+      background-color: var(--background);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      position: relative;
+      z-index: 2;
+    }
+
+    .zone-main {
+      border-color: var(--faction-main);
+      background-color: var(--surface-elevated);
+    }
+
+    .zone-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+      padding-bottom: var(--space-xs);
+      border-bottom: var(--rule-linen);
+    }
+
+    .zone-title {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: 0.95rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    .zone-title-main { color: var(--faction-main); }
+    .zone-title-yishui { color: var(--faction-yishui); }
+    .zone-title-spirits { color: var(--faction-spirits); }
+    .zone-title-siyou { color: var(--faction-siyou); }
+    .zone-title-court { color: var(--faction-court); }
+
+    .zone-meta {
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Card Stacks & Subgrids */
+    .stack-col {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .center-inner-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 54px;
+      row-gap: 36px;
+      align-items: stretch;
+    }
+
+    .right-column-stack {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .two-col-mini {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+
+    /* Bottom Twelve Sacred Spirits Band */
+    .spirits-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+
+    /* Character Cards (Kiln Washi Spine Style) */
+    .char-card {
+      position: relative;
+      z-index: 3;
+      background-color: var(--surface-container-low);
+      border-top: 1px solid var(--outline-variant);
+      border-right: 1px solid var(--outline-variant);
+      border-bottom: 1px solid var(--outline-variant);
+      border-left: 3px solid var(--outline);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      transition: background-color var(--dur-micro) var(--ease-out), opacity var(--dur-short) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+
+    .char-card:hover {
+      background-color: var(--surface-container);
+    }
+
+    .char-card[data-faction="main"] {
+      border-left-color: var(--faction-main);
+      background-color: var(--faction-main-bg);
+    }
+    .char-card[data-faction="yishui"] {
+      border-left-color: var(--faction-yishui);
+    }
+    .char-card[data-faction="spirits"] {
+      border-left-color: var(--faction-spirits);
+    }
+    .char-card[data-faction="siyou"] {
+      border-left-color: var(--faction-siyou);
+    }
+    .char-card[data-faction="court"] {
+      border-left-color: var(--faction-court);
+    }
+
+    .char-card.is-dimmed {
+      opacity: 0.25;
+    }
+
+    .char-card.is-selected {
+      background-color: var(--surface-elevated);
+      box-shadow: 0 0 0 2px var(--tertiary);
+      z-index: 6;
+    }
+
+    .char-card.is-connected {
+      background-color: var(--surface-elevated);
+      box-shadow: 0 0 0 1.5px var(--outline);
+      z-index: 5;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-xs);
+      border-bottom: 1px solid var(--outline-variant);
+      padding-bottom: 2px;
+      margin-bottom: 1px;
+    }
+
+    .char-name {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 0.93rem;
+      line-height: 1.25;
+      color: var(--on-surface);
+    }
+
+    .char-card[data-faction="main"] .char-name {
+      font-size: 1rem;
+    }
+
+    .faction-badge {
+      font-family: var(--font-label);
+      font-size: 0.65rem;
+      font-weight: 600;
+      padding: 1px 4px;
+      border-radius: var(--rounded);
+      flex-shrink: 0;
+      border: 1px solid var(--outline-variant);
+      background-color: var(--surface-elevated);
+      color: var(--on-surface-variant);
+    }
+
+    .badge-main { color: var(--faction-main); border-color: var(--faction-main); }
+    .badge-yishui { color: var(--faction-yishui); border-color: var(--faction-yishui); }
+    .badge-spirits { color: var(--faction-spirits); border-color: var(--faction-spirits); }
+    .badge-siyou { color: var(--faction-siyou); border-color: var(--faction-siyou); }
+    .badge-court { color: var(--faction-court); border-color: var(--faction-court); }
+
+    .meta-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .meta-row {
+      display: grid;
+      grid-template-columns: 3.1em minmax(0, 1fr);
+      align-items: baseline;
+      gap: var(--space-xs);
+      font-size: 0.72rem;
+      line-height: 1.32;
+    }
+
+    .meta-key {
+      font-family: var(--font-label);
+      font-weight: 600;
+      color: var(--on-surface-variant);
+      background-color: var(--surface-container);
+      padding: 0 3px;
+      border-radius: var(--rounded);
+      text-align: center;
+      font-size: 0.67rem;
+      flex-shrink: 0;
+    }
+
+    .meta-val {
+      color: var(--on-surface);
+      font-weight: 500;
+      overflow-wrap: break-word;
+    }
+
+    /* Others Sub-Roster Chips */
+    .others-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3px;
+      margin-top: 2px;
+    }
+
+    .other-chip {
+      appearance: none;
+      background-color: var(--surface-elevated);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      padding: 1px 5px;
+      font-size: 0.7rem;
+      font-weight: 500;
+      color: var(--faction-court);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .other-chip:hover, .other-chip.is-active {
+      background-color: var(--faction-court);
+      color: var(--on-primary);
+      border-color: var(--faction-court);
+    }
+
+    /* Detail Inspector Drawer */
+    .inspector-panel {
+      display: none;
+      position: fixed;
+      right: var(--space-lg);
+      bottom: var(--space-lg);
+      width: min(440px, calc(100vw - 2rem));
+      max-height: 75vh;
+      overflow-y: auto;
+      background-color: var(--surface-elevated);
+      border: var(--rule-sumi);
+      border-left: 4px solid var(--tertiary);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      box-shadow: var(--shadow-drawer);
+      z-index: 30;
+    }
+
+    .inspector-panel.is-open {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .inspector-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: var(--rule-linen);
+      padding-bottom: var(--space-xs);
+    }
+
+    .inspector-title {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 700;
+      color: var(--on-surface);
+    }
+
+    .close-btn {
+      appearance: none;
+      background-color: var(--surface-container-low);
+      border: var(--rule-sumi);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      padding: var(--space-xs) var(--space-sm);
+      font-size: var(--label-size);
+      font-weight: 500;
+      cursor: pointer;
+      min-height: 32px;
+      flex-shrink: 0;
+    }
+
+    .close-btn:hover {
+      background-color: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .inspector-specs {
+      background-color: var(--surface-container-low);
+      border-left: var(--rule-sumi-left);
+      padding: var(--space-sm);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .inspector-spec-row {
+      display: grid;
+      grid-template-columns: 4.5em minmax(0, 1fr);
+      gap: var(--space-sm);
+      font-size: var(--body-size);
+    }
+
+    .inspector-spec-key {
+      font-family: var(--font-label);
+      font-weight: 600;
+      color: var(--secondary);
+    }
+
+    .inspector-bio {
+      margin: 0;
+      font-size: var(--body-size);
+      line-height: 1.6;
+      color: var(--on-surface);
+    }
+
+    .inspector-rels {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      border-top: var(--rule-linen);
+      padding-top: var(--space-sm);
+    }
+
+    .inspector-rels-title {
+      margin: 0;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--on-surface-variant);
+    }
+
+    .rel-link-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .rel-link-item {
+      appearance: none;
+      width: 100%;
+      text-align: left;
+      background-color: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .rel-link-item:hover {
+      background-color: var(--surface-container);
+    }
+
+    .rel-link-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+      font-weight: 600;
+      font-size: 0.8125rem;
+      color: var(--on-surface);
+    }
+
+    .rel-link-tag {
+      font-size: 0.7rem;
+      padding: 1px 5px;
+      border-radius: var(--rounded);
+      background-color: var(--surface-elevated);
+      border: 1px solid var(--outline-variant);
+      color: var(--tertiary);
+    }
+
+    .rel-link-desc {
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+      line-height: 1.4;
+    }
+
+    /* Footer */
+    .board-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-top: var(--rule-linen);
+      padding-top: var(--space-xs);
+      font-size: 0.72rem;
+      color: var(--on-surface-variant);
+    }
+
+    .board-frame.is-clean-shot .hide-in-shot {
+      display: none;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1080px) {
+      .upper-grid {
+        grid-template-columns: 1fr;
+        gap: var(--space-md);
+      }
+      .svg-layer {
+        display: none;
+      }
+      .spirits-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .center-inner-grid {
+        gap: var(--space-sm);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .shell {
+        padding: var(--space-xs);
+      }
+      .board-frame {
+        padding: var(--space-sm);
+      }
+      .board-header {
+        flex-direction: column;
+      }
+      .header-right {
+        width: 100%;
+        justify-content: space-between;
+      }
+      .control-stack {
+        align-items: flex-start;
+      }
+      .center-inner-grid,
+      .two-col-mini,
+      .spirits-grid {
+        grid-template-columns: 1fr;
+      }
+      .inspector-panel {
+        right: var(--space-sm);
+        left: var(--space-sm);
+        bottom: var(--space-sm);
+        width: auto;
+      }
+      .chip-btn,
+      .rel-legend-btn,
+      .close-btn,
+      .other-chip {
+        min-height: 44px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <main class="board-frame" id="board-frame" aria-label="古楽風華録 インタラクティブ人物相関図">
+      <!-- Header -->
+      <header class="board-header">
+        <div class="title-block">
+          <div class="kicker-row">
+            <span class="kicker">古楽風華録 ・ 人物相関図（16:9 横長一覧）</span>
+          </div>
+          <h1 class="title-main">ドラマ『古楽風華録』人物相関図</h1>
+          <p class="subhead-moss">羽商・易水楼・十二聖楽霊・司幽国 ── 楽師と楽霊が織りなす契約・愛憎・守護の相関図</p>
+        </div>
+
+        <div class="header-right">
+          <div class="control-stack hide-in-shot">
+            <div class="filter-group" role="group" aria-label="操作ボタン">
+              <button type="button" class="chip-btn" id="btn-reset" onclick="resetSelection()">選択解除</button>
+              <button type="button" class="chip-btn" id="btn-shot-mode" onclick="toggleShotMode(this)">X投稿用スッキリ表示</button>
+            </div>
+            <span class="zone-meta" id="selection-hint">人物カードまたは関係線をクリックして詳細を表示</span>
+          </div>
+          <div class="seal-stamp" aria-hidden="true">古楽風華録</div>
+        </div>
+      </header>
+
+      <!-- Filter & Relationship Legend Bar -->
+      <section class="toolbar-row" aria-label="勢力フィルタと関係線凡例">
+        <div class="filter-group" role="group" aria-label="勢力・陣営フィルタ">
+          <span class="toolbar-label">勢力：</span>
+          <button type="button" class="chip-btn is-active" data-faction-btn="all" onclick="filterByFaction('all', this)">すべて</button>
+          <button type="button" class="chip-btn" data-faction-btn="main" onclick="filterByFaction('main', this)"><span class="swatch swatch-main"></span>主要主人公</button>
+          <button type="button" class="chip-btn" data-faction-btn="yishui" onclick="filterByFaction('yishui', this)"><span class="swatch swatch-yishui"></span>易水楼</button>
+          <button type="button" class="chip-btn" data-faction-btn="spirits" onclick="filterByFaction('spirits', this)"><span class="swatch swatch-spirits"></span>十二聖楽霊</button>
+          <button type="button" class="chip-btn" data-faction-btn="siyou" onclick="filterByFaction('siyou', this)"><span class="swatch swatch-siyou"></span>司幽国</button>
+          <button type="button" class="chip-btn" data-faction-btn="court" onclick="filterByFaction('court', this)"><span class="swatch swatch-court"></span>皇族・画師・江湖・その他</button>
+        </div>
+
+        <div class="legend-row" role="group" aria-label="関係線種別フィルタ">
+          <span class="toolbar-label">関係線：</span>
+          <button type="button" class="rel-legend-btn" data-rel-btn="love" onclick="filterByRelType('love', this)"><span class="line-sample line-love"></span>愛憎・因縁 / 敵対</button>
+          <button type="button" class="rel-legend-btn" data-rel-btn="bond" onclick="filterByRelType('bond', this)"><span class="line-sample line-bond"></span>契約・主従・師弟・保護</button>
+          <button type="button" class="rel-legend-btn" data-rel-btn="siyou" onclick="filterByRelType('siyou', this)"><span class="line-sample line-siyou"></span>司幽・追捕・血縁</button>
+          <button type="button" class="rel-legend-btn" data-rel-btn="spirit" onclick="filterByRelType('spirit', this)"><span class="line-sample line-spirit"></span>聖楽霊・救命・統括</button>
+        </div>
+      </section>
+
+      <!-- Interactive 16:9 Correlation Stage -->
+      <section class="canvas-stage" id="canvas-stage" aria-label="人物相関キャンバス">
+        <svg class="svg-layer" id="relation-svg" aria-hidden="true"></svg>
+
+        <!-- Upper 3-Column Grid -->
+        <div class="upper-grid">
+          <!-- Column 1: 易水楼 -->
+          <div class="zone-box" data-zone="yishui">
+            <div class="zone-header">
+              <h2 class="zone-title zone-title-yishui"><span class="swatch swatch-yishui"></span>易水楼（いすいろう）</h2>
+              <span class="zone-meta">羽商国の修行楽楼</span>
+            </div>
+            <div class="stack-col">
+              <button type="button" class="char-card" id="card-xuanzhou" data-id="xuanzhou" data-faction="yishui" onclick="selectCharacter('xuanzhou')">
+                <div class="card-head">
+                  <span class="char-name">玄舟（シュエンジョウ）</span>
+                  <span class="faction-badge badge-yishui">易水楼 / 聖楽霊</span>
+                </div>
+                <div class="meta-rows">
+                  <div class="meta-row"><span class="meta-key">演者</span><span class="meta-val">尹子維（テレンス・イン）</span></div>
+                  <div class="meta-row"><span class="meta-key">楽器</span><span class="meta-val">笛（不秋笛）</span></div>
+                  <div class="meta-row"><span class="meta-key">立場</span><span class="meta-val">易水楼楼主・央央の師父 / 十二聖楽霊</span></div>
+                </div>
+              </button>
+
+              <button type="button" class="char-card" id="card-ling_chenfeng" data-id="ling_chenfeng" data-faction="yishui" onclick="selectCharacter('ling_chenfeng')">
+                <div class="card-head">
+                  <span class="char-name">凌晨風（リン・チェンフォン）</span>
+                  <span class="faction-badge badge-yishui">易水楼</span>
+                </div>
+                <div class="meta-rows">
+                  <div class="meta-row"><span class="meta-key">演者</span><span class="meta-val">李培銘（リー・ペイミン）</span></div>
+                  <div class="meta-row"><span class="meta-key">楽器</span><span class="meta-val">古琴修復師（白沙の父）</span></div>
+                  <div class="meta-row"><span class="meta-key">立場</span><span class="meta-val">易水楼副楼主（玄舟へ謀反・暗躍）</span></div>
+                </div>
+              </button>
+
+              <button type="button" class="char-card" id="card-ling_baisha" data-id="ling_baisha" data-faction="yishui" onclick="selectCharacter('ling_baisha')">
+                <div class="card-head">
+                  <span class="char-name">凌白沙（リン・バイシャ）</span>
+                  <span class="faction-badge badge-yishui">易水楼</span>
+                </div>
+                <div class="meta-rows">
+                  <div class="meta-row"><span class="meta-key">演者</span><span class="meta-val">楊仕澤（ヤン・シーザー）</span></div>
+                  <div class="meta-row"><span class="meta-key">楽器</span><span class="meta-val">楽師（契約楽霊：白楚）</span></div>
+                  <div class="meta-row"><span class="meta-key">立場</span><span class="meta-val">易水楼弟子（父の暴走に抗う）</span></div>
+                </div>
+              </button>
+
+              <button type="button" class="char-card" id="card-yunhe" data-id="yunhe" data-faction="yishui" onclick="selectCharacter('yunhe')">
+                <div class="card-head">
+                  <span class="char-name">雲鶴（ユン・ホー）</span>
+                  <span class="faction-badge badge-yishui">易水楼</span>
+                </div>
+                <div class="meta-rows">
+                  <div class="meta-row"><span class="meta-key">演者</span><span class="meta-val">林亜冬（リン・ヤードン）</span></div>
+                  <div class="meta-row"><span class="meta-key">楽器</span><span class="meta-val">楽師（契約：葡萄・陶埙）</span></div>
+                  <div class="meta-row"><span class="meta-key">立場</span><span class="meta-val">易水楼弟子（寒門出身の秀才）</span></div>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Column 2: 主要主人公 -->
+          <div class="zone-box zone-main" data-zone="main">
+            <div class="zone-header">
+              <h2 class="zone-title zone-title-main"><span class="swatch swatch-main"></span>主要主人公・中核キャラクター</h2>
+              <span class="zone-meta">物語の軸・愛憎と音霊共契</span>
+            </div>
+            <div class="center-inner-grid">
+              <button type="button" class="char-card" id="card-yue_yangyang" data-id="yue_yangyang" data-faction="main" onclick="selectCharacter('yue_yangyang')">
+                <div class="card-head">
+                  <span class="char-name">越央央 / 希音</span>
+                  <span class="faction-badge badge-main">主人公</span>
+                </div>
+                <div class="meta-rows">
+                  <div class="meta-row"><span class="meta-key">演者</span><span class="meta-val">李一桐（リー・イートン）</span></div>
+                  <div class="meta-row"><span class="meta-key">楽器</span><span class="meta-val">古琴（扶霄琴）・楽神</span></div>
+                  <div class="meta-row"><span class="meta-key">立場</span><span class="meta-val">天才楽師・易水楼筆頭弟子 / 上古楽神</span></div>
+                </div>
+              </button>
+
+              <button type="button" class="char-card" id="card-shaoyi" data-id="shaoyi" data-faction="main" onclick="selectCharacter('shaoyi')">
+                <div class="card-head">
+                  <span class="char-name">少熠（シャオイー）</span>
+                  <span class="faction-badge badge-main">主人公</span>
+                </div>
+                <div class="meta-rows">
+                  <div class="meta-row"><span class="meta-key">演者</span><span class="meta-val">陳鑫海（チェン・シンハイ）</span></div>
+                  <div class="meta-row"><span class="meta-key">楽器</span><span class="meta-val">古琴（扶霄琴）</span></div>
+                  <div class="meta-row"><span class="meta-key">立場</span><span class="meta-val">記憶を失った古琴の楽霊・元司幽国霊尊</span></div>
+                </div>
+              </button>
+
+              <button type="button" class="char-card" id="card-nuonuo" data-id="nuonuo" data-faction="main" onclick="selectCharacter('nuonuo')">
+                <div class="card-head">
+                  <span class="char-name">糯糯（ヌオヌオ）</span>
+                  <span class="faction-badge badge-main">相棒楽霊</span>
+                </div>
+                <div class="meta-rows">
+                  <div class="meta-row"><span class="meta-key">演者</span><span class="meta-val">陳芷琰（チェン・ジーイェン）</span></div>
+                  <div class="meta-row"><span class="meta-key">楽器</span><span class="meta-val">小楽霊（制御・催眠術）</span></div>
+                  <div class="meta-row"><span class="meta-key">立場</span><span class="meta-val">越央央の最初の小楽霊</span></div>
+                </div>
+              </button>
+
+              <button type="button" class="char-card" id="card-putao" data-id="putao" data-faction="yishui" onclick="selectCharacter('putao')">
+                <div class="card-head">
+                  <span class="char-name">葡萄（プータオ）</span>
+                  <span class="faction-badge badge-yishui">劇中鍵楽霊</span>
+                </div>
+                <div class="meta-rows">
+                  <div class="meta-row"><span class="meta-key">演者</span><span class="meta-val">作中主要楽霊（雲鶴の相棒）</span></div>
+                  <div class="meta-row"><span class="meta-key">楽器</span><span class="meta-val">陶埙（元・司幽楽霊）</span></div>
+                  <div class="meta-row"><span class="meta-key">立場</span><span class="meta-val">雲鶴の契約楽霊・央央が密かに修復</span></div>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Column 3: 司幽国 & 皇族・画師・江湖・その他 -->
+          <div class="right-column-stack">
+            <div class="zone-box" data-zone="siyou">
+              <div class="zone-header">
+                <h2 class="zone-title zone-title-siyou"><span class="swatch swatch-siyou"></span>司幽国（しゆうこく）</h2>
+                <span class="zone-meta">叛逆楽霊たちの国</span>
+              </div>
+              <div class="stack-col">
+                <button type="button" class="char-card" id="card-nanyan" data-id="nanyan" data-faction="siyou" onclick="selectCharacter('nanyan')">
+                  <div class="card-head">
+                    <span class="char-name">南宴（ナンイェン）</span>
+                    <span class="faction-badge badge-siyou">司幽 / 聖楽霊</span>
+                  </div>
+                  <div class="meta-rows">
+                    <div class="meta-row"><span class="meta-key">演者</span><span class="meta-val">肖燕（シャオ・イェン）</span></div>
+                    <div class="meta-row"><span class="meta-key">楽器</span><span class="meta-val">琵琶</span></div>
+                    <div class="meta-row"><span class="meta-key">立場</span><span class="meta-val">十二聖楽霊・琵琶楽霊 / 千機営第一高手</span></div>
+                  </div>
+                </button>
+
+                <button type="button" class="char-card" id="card-siyou_lord" data-id="siyou_lord" data-faction="siyou" onclick="selectCharacter('siyou_lord')">
+                  <div class="card-head">
+                    <span class="char-name">司幽霊君・暗部（冰蕭・游野）</span>
+                    <span class="faction-badge badge-siyou">司幽中枢</span>
+                  </div>
+                  <div class="meta-rows">
+                    <div class="meta-row"><span class="meta-key">演者</span><span class="meta-val">司幽国陣営（霊君・暗部）</span></div>
+                    <div class="meta-row"><span class="meta-key">楽器</span><span class="meta-val">楽霊・暗部（冰蕭 / 鐘霊・游野）</span></div>
+                    <div class="meta-row"><span class="meta-key">立場</span><span class="meta-val">少熠（兄）の奪還を命じる弟・霊君と刺客</span></div>
+                  </div>
+                </button>
+              </div>
+            </div>
+
+            <div class="zone-box" data-zone="court">
+              <div class="zone-header">
+                <h2 class="zone-title zone-title-court"><span class="swatch swatch-court"></span>皇族・画師・江湖・その他</h2>
+                <span class="zone-meta">羽商王室・幻音閣・江湖</span>
+              </div>
+              <div class="stack-col">
+                <button type="button" class="char-card" id="card-zhuli" data-id="zhuli" data-faction="court" onclick="selectCharacter('zhuli')">
+                  <div class="card-head">
+                    <span class="char-name">朱離（ジュー・リー）</span>
+                    <span class="faction-badge badge-court">皇族</span>
+                  </div>
+                  <div class="meta-rows">
+                    <div class="meta-row"><span class="meta-key">演者</span><span class="meta-val">郭俊辰（グオ・ジュンチェン）</span></div>
+                    <div class="meta-row"><span class="meta-key">楽器</span><span class="meta-val">皇族（最高楽府「幻音閣」統括）</span></div>
+                    <div class="meta-row"><span class="meta-key">立場</span><span class="meta-val">羽商国太子・皇族</span></div>
+                  </div>
+                </button>
+
+                <div class="two-col-mini">
+                  <button type="button" class="char-card" id="card-qinfei" data-id="qinfei" data-faction="court" onclick="selectCharacter('qinfei')">
+                    <div class="card-head">
+                      <span class="char-name">秦飛（チン・フェイ）</span>
+                    </div>
+                    <div class="meta-rows">
+                      <div class="meta-row"><span class="meta-key">演者</span><span class="meta-val">古子成</span></div>
+                      <div class="meta-row"><span class="meta-key">楽器</span><span class="meta-val">画（画師）</span></div>
+                      <div class="meta-row"><span class="meta-key">立場</span><span class="meta-val">画師</span></div>
+                    </div>
+                  </button>
+
+                  <button type="button" class="char-card" id="card-jinxiaoyao" data-id="jinxiaoyao" data-faction="court" onclick="selectCharacter('jinxiaoyao')">
+                    <div class="card-head">
+                      <span class="char-name">金逍遥</span>
+                    </div>
+                    <div class="meta-rows">
+                      <div class="meta-row"><span class="meta-key">演者</span><span class="meta-val">趙一博</span></div>
+                      <div class="meta-row"><span class="meta-key">楽器</span><span class="meta-val">江湖・関係者</span></div>
+                      <div class="meta-row"><span class="meta-key">立場</span><span class="meta-val">江湖の重要人物</span></div>
+                    </div>
+                  </button>
+                </div>
+
+                <div class="char-card" id="card-others" data-id="others" data-faction="court" role="button" tabindex="0" onclick="selectCharacter('others')" onkeydown="handleCardKey(event, 'others')">
+                  <div class="card-head">
+                    <span class="char-name">その他・登場人物（詳細切替可）</span>
+                    <span class="faction-badge badge-court">各陣営</span>
+                  </div>
+                  <div class="meta-rows">
+                    <div class="meta-row"><span class="meta-key">演者</span><span class="meta-val">各陣営・皇族・江湖・楽霊</span></div>
+                    <div class="meta-row"><span class="meta-key">楽器</span><span class="meta-val">画舗（魂灯）・楽師・楽霊</span></div>
+                    <div class="meta-row"><span class="meta-key">立場</span><span class="meta-val">下記人物をクリックで個別解説を表示</span></div>
+                  </div>
+                  <div class="others-chips" onclick="event.stopPropagation()">
+                    <button type="button" class="other-chip" onclick="selectSubCharacter('mochen', this)">默塵</button>
+                    <button type="button" class="other-chip" onclick="selectSubCharacter('chaoshuang', this)">朝霜</button>
+                    <button type="button" class="other-chip" onclick="selectSubCharacter('yuqinghuan', this)">玉傾歓</button>
+                    <button type="button" class="other-chip" onclick="selectSubCharacter('situqing', this)">司徒青</button>
+                    <button type="button" class="other-chip" onclick="selectSubCharacter('zhuheng', this)">朱衡</button>
+                    <button type="button" class="other-chip" onclick="selectSubCharacter('aling', this)">阿炩</button>
+                    <button type="button" class="other-chip" onclick="selectSubCharacter('buliuyun', this)">不留雲</button>
+                    <button type="button" class="other-chip" onclick="selectSubCharacter('hengzhi', this)">蘅芷</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Band: 十二聖楽霊 -->
+        <div class="zone-box" data-zone="spirits" id="zone-spirits">
+          <div class="zone-header">
+            <h2 class="zone-title zone-title-spirits"><span class="swatch swatch-spirits"></span>十二聖楽霊（じゅうにせいがくれい）── 上古楽神・希音と共に戦った聖なる楽霊群</h2>
+            <span class="zone-meta">※玄舟（不秋笛）・南宴（琵琶）も十二聖楽霊の一員（上段の所属陣営に配置）</span>
+          </div>
+          <div class="spirits-grid">
+            <button type="button" class="char-card" id="card-xiachan" data-id="xiachan" data-faction="spirits" onclick="selectCharacter('xiachan')">
+              <div class="card-head">
+                <span class="char-name">夏蝉（シアチャン）</span>
+                <span class="faction-badge badge-spirits">聖楽霊</span>
+              </div>
+              <div class="meta-rows">
+                <div class="meta-row"><span class="meta-key">演者</span><span class="meta-val">何洛洛（ホー・ルオルオ）</span></div>
+                <div class="meta-row"><span class="meta-key">楽器</span><span class="meta-val">洞簫</span></div>
+                <div class="meta-row"><span class="meta-key">立場</span><span class="meta-val">十二聖楽霊の一人・洞簫楽霊</span></div>
+              </div>
+            </button>
+
+            <button type="button" class="char-card" id="card-shenyu" data-id="shenyu" data-faction="spirits" onclick="selectCharacter('shenyu')">
+              <div class="card-head">
+                <span class="char-name">沈玉（シェン・ユー）</span>
+                <span class="faction-badge badge-spirits">聖楽霊</span>
+              </div>
+              <div class="meta-rows">
+                <div class="meta-row"><span class="meta-key">演者</span><span class="meta-val">饒嘉迪（ラオ・ジアディー）</span></div>
+                <div class="meta-row"><span class="meta-key">楽器</span><span class="meta-val">笙</span></div>
+                <div class="meta-row"><span class="meta-key">立場</span><span class="meta-val">十二聖楽霊の一人・笙楽霊</span></div>
+              </div>
+            </button>
+
+            <button type="button" class="char-card" id="card-luoyang" data-id="luoyang" data-faction="spirits" onclick="selectCharacter('luoyang')">
+              <div class="card-head">
+                <span class="char-name">駱陽（ルオ・ヤン）</span>
+                <span class="faction-badge badge-spirits">聖楽霊</span>
+              </div>
+              <div class="meta-rows">
+                <div class="meta-row"><span class="meta-key">演者</span><span class="meta-val">李耕耘（リー・ゴンユン）</span></div>
+                <div class="meta-row"><span class="meta-key">楽器</span><span class="meta-val">磬</span></div>
+                <div class="meta-row"><span class="meta-key">立場</span><span class="meta-val">十二聖楽霊の一人・磬楽霊</span></div>
+              </div>
+            </button>
+
+            <button type="button" class="char-card" id="card-qianxiao" data-id="qianxiao" data-faction="spirits" onclick="selectCharacter('qianxiao')">
+              <div class="card-head">
+                <span class="char-name">千暁（チェン・シャオ）</span>
+                <span class="faction-badge badge-spirits">聖楽霊</span>
+              </div>
+              <div class="meta-rows">
+                <div class="meta-row"><span class="meta-key">演者</span><span class="meta-val">常華森（チャン・ホワセン）</span></div>
+                <div class="meta-row"><span class="meta-key">楽器</span><span class="meta-val">阮</span></div>
+                <div class="meta-row"><span class="meta-key">立場</span><span class="meta-val">十二聖楽霊の一人・阮霊</span></div>
+              </div>
+            </button>
+
+            <button type="button" class="char-card" id="card-wurao" data-id="wurao" data-faction="spirits" onclick="selectCharacter('wurao')">
+              <div class="card-head">
+                <span class="char-name">勿擾（ウーラオ）</span>
+                <span class="faction-badge badge-spirits">聖楽霊</span>
+              </div>
+              <div class="meta-rows">
+                <div class="meta-row"><span class="meta-key">演者</span><span class="meta-val">王以綸（ワン・イールン）</span></div>
+                <div class="meta-row"><span class="meta-key">楽器</span><span class="meta-val">編鐘</span></div>
+                <div class="meta-row"><span class="meta-key">立場</span><span class="meta-val">十二聖楽霊の一人・鐘霊</span></div>
+              </div>
+            </button>
+
+            <button type="button" class="char-card" id="card-muxue" data-id="muxue" data-faction="spirits" onclick="selectCharacter('muxue')">
+              <div class="card-head">
+                <span class="char-name">暮雪（ムーシュエ）</span>
+                <span class="faction-badge badge-spirits">聖楽霊</span>
+              </div>
+              <div class="meta-rows">
+                <div class="meta-row"><span class="meta-key">演者</span><span class="meta-val">那扎開提（ナザカイティ）</span></div>
+                <div class="meta-row"><span class="meta-key">楽器</span><span class="meta-val">瑟</span></div>
+                <div class="meta-row"><span class="meta-key">立場</span><span class="meta-val">十二聖楽霊の一人・瑟楽霊</span></div>
+              </div>
+            </button>
+
+            <button type="button" class="char-card" id="card-mengwanhui" data-id="mengwanhui" data-faction="spirits" onclick="selectCharacter('mengwanhui')">
+              <div class="card-head">
+                <span class="char-name">孟晩回（モン・ワンフイ）</span>
+                <span class="faction-badge badge-spirits">聖楽霊</span>
+              </div>
+              <div class="meta-rows">
+                <div class="meta-row"><span class="meta-key">演者</span><span class="meta-val">董顔（ドン・イェン）</span></div>
+                <div class="meta-row"><span class="meta-key">楽器</span><span class="meta-val">埙</span></div>
+                <div class="meta-row"><span class="meta-key">立場</span><span class="meta-val">十二聖楽霊の一人・埙楽霊</span></div>
+              </div>
+            </button>
+
+            <button type="button" class="char-card" id="card-dongdong" data-id="dongdong" data-faction="spirits" onclick="selectCharacter('dongdong')">
+              <div class="card-head">
+                <span class="char-name">咚咚（ドンドン）</span>
+                <span class="faction-badge badge-spirits">聖楽霊</span>
+              </div>
+              <div class="meta-rows">
+                <div class="meta-row"><span class="meta-key">演者</span><span class="meta-val">盧禹豪（ルー・ユーハオ）</span></div>
+                <div class="meta-row"><span class="meta-key">楽器</span><span class="meta-val">鼓</span></div>
+                <div class="meta-row"><span class="meta-key">立場</span><span class="meta-val">十二聖楽霊の一人・鼓楽霊</span></div>
+              </div>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Footer -->
+      <footer class="board-footer">
+        <span>出典：ドラマ『古楽風華録』第1〜4話劇中設定および主要キャスト・楽器編成資料</span>
+        <span class="hide-in-shot">各カード・関係線クリックでハイライト＆詳細解説を表示（Escキーで解除）</span>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Detail Inspector Drawer -->
+  <aside class="inspector-panel" id="inspector-panel" aria-live="polite" aria-label="人物詳細インスペクター">
+    <div class="inspector-header">
+      <div>
+        <span class="kicker" id="insp-faction">勢力</span>
+        <h2 class="inspector-title" id="insp-name">人物名</h2>
+      </div>
+      <button type="button" class="close-btn" onclick="resetSelection()">閉じる</button>
+    </div>
+
+    <div class="inspector-specs">
+      <div class="inspector-spec-row">
+        <span class="inspector-spec-key">演者</span>
+        <span id="insp-actor">—</span>
+      </div>
+      <div class="inspector-spec-row">
+        <span class="inspector-spec-key">楽器</span>
+        <span id="insp-inst">—</span>
+      </div>
+      <div class="inspector-spec-row">
+        <span class="inspector-spec-key">立場</span>
+        <span id="insp-role">—</span>
+      </div>
+    </div>
+
+    <p class="inspector-bio" id="insp-bio"></p>
+
+    <div class="inspector-rels" id="insp-rels-wrap">
+      <h3 class="inspector-rels-title">繋がる関係性（クリックで相手へ移動）</h3>
+      <div class="rel-link-list" id="insp-rels-list"></div>
+    </div>
+  </aside>
+
+  <script>
+    const CHARACTERS = {
+      yue_yangyang: {
+        name: `越央央（ユエ・ヤンヤン） / 希音`,
+        faction: `main`,
+        factionLabel: `主要主人公`,
+        actor: `李一桐（リー・イートン）`,
+        instrument: `古琴（扶霄琴）・楽神`,
+        role: `天才楽師・易水楼筆頭弟子 / 上古楽神希音`,
+        bio: `かつて羽商国を守り、古楽風華録を用いて司幽霊尊・少熠を鳴翠崖に封印した上古楽神「希音」。戦いの反動で元丹が砕け嬰児へ退化し、玄舟に拾われて「越央央」として育てられた。過去の凄惨な記憶を覚えながらも「自在の庸才」として気楽に生きる道を選んだが、師父・玄舟を救うため少熠を解き放ち強制契約を結ぶ。誠言呪が跳ね返り、少熠の三歩以内では本音しか言えない状態に陥る。`
+      },
+      shaoyi: {
+        name: `少熠（シャオイー）`,
+        faction: `main`,
+        factionLabel: `主要主人公`,
+        actor: `陳鑫海（チェン・シンハイ）`,
+        instrument: `古琴（扶霄琴）`,
+        role: `記憶を失った古琴の楽霊 / 元・司幽国霊尊`,
+        bio: `扶霄琴から生まれた不死不滅の楽霊にして司幽国の霊尊（兄・楽息）。かつて希音の聖楽霊となり月曜石で愛を誓い合ったが、司幽を守るため楽神宮を焼き討ちし決裂、鳴翠崖底へ封印された。目覚めた際は記憶をすべて失っており、越央央と再び音霊共契を結ぶ。央央が大切に守るものを護ると誓い、葡萄を救うため自らの内丹を半分削って分け与える。`
+      },
+      nuonuo: {
+        name: `糯糯（ヌオヌオ）`,
+        faction: `main`,
+        factionLabel: `主要主人公・相棒楽霊`,
+        actor: `陳芷琰（チェン・ジーイェン）`,
+        instrument: `小楽霊（制御・催眠術）`,
+        role: `越央央の最初の小楽霊`,
+        bio: `越央央が最初に契約した食いしん坊な小楽霊（米糕や花糕が好物）。央央が楽神・希音である秘密を知る数少ない相棒で、「控」の術や誠言呪を操る。少熠を「少熠師弟」と呼び、央央の監視役として奮闘する。`
+      },
+      xuanzhou: {
+        name: `玄舟（シュエンジョウ）`,
+        faction: `yishui`,
+        factionLabel: `易水楼・十二聖楽霊`,
+        actor: `尹子維（テレンス・イン）`,
+        instrument: `笛（不秋笛）`,
+        role: `易水楼楼主・央央の師父 / 十二聖楽霊・笛楽霊`,
+        bio: `易水楼を束ねる慈愛深い師父。実は人間ではなく十二聖楽霊の一人「不秋笛」である。鳴翠崖の戦いの後、嬰児に退化した希音（越央央）を拾い育て、自身の命を削って元丹の修復を試みた。凌晨風に正体を暴かれ窮地に陥るが、央央らに救われ、正体を弟子たちに明かした上で楼を守り続ける。`
+      },
+      ling_chenfeng: {
+        name: `凌晨風（リン・チェンフォン）`,
+        faction: `yishui`,
+        factionLabel: `易水楼`,
+        actor: `李培銘（リー・ペイミン）`,
+        instrument: `古琴修復師`,
+        role: `易水楼副楼主（凌白沙の父）`,
+        bio: `凌白沙の父。息子を最高楽府・幻音閣へ送り込むため契約楽霊・白楚に狂霊呪を施し暴走させた。玄舟が人間ではなく楽霊である秘密を見抜き、毒針で封じて息子に強制契約させ楼主の座を奪おうと謀反を起こす。失敗後は鐘霊・游野を使って央央らの暗殺を企てる。`
+      },
+      ling_baisha: {
+        name: `凌白沙（リン・バイシャ）`,
+        faction: `yishui`,
+        factionLabel: `易水楼`,
+        actor: `楊仕澤（ヤン・シーザー）`,
+        instrument: `楽師（契約楽霊：白楚）`,
+        role: `易水楼弟子（凌晨風の息子）`,
+        bio: `春考で父が施した狂霊呪により白楚が暴走し、越央央に敗れる。玄舟を監禁した父から不秋笛（玄舟）との強制契約を強要された際、父に背いて玄舟を庇い白楚の命を守ろうとした。後に流星へ「游野の安息と父の改心」を願う誠実な弟子。`
+      },
+      yunhe: {
+        name: `雲鶴（ユン・ホー）`,
+        faction: `yishui`,
+        factionLabel: `易水楼`,
+        actor: `林亜冬（リン・ヤードン）`,
+        instrument: `楽師（契約：葡萄・陶埙）`,
+        role: `易水楼弟子（寒門出身の秀才）`,
+        bio: `家族の期待を背負い苦労して易水楼へ入門した寒門の秀才。山洞で傷つき記憶を失った元司幽楽霊を拾い、大楽師への道が閉ざされると知りながら迷わず彼女を契約相手に選び「葡萄」と名付けた。`
+      },
+      putao: {
+        name: `葡萄（プータオ）`,
+        faction: `yishui`,
+        factionLabel: `易水楼・元司幽楽霊`,
+        actor: `作中主要楽霊（雲鶴の相棒）`,
+        instrument: `陶埙（元・司幽楽霊）`,
+        role: `雲鶴の契約楽霊・易水楼の妹分`,
+        bio: `本体に司幽の印「万枯木」が刻まれた元・司幽楽霊。戦いで重傷を負い記憶を失って捨てられたところを雲鶴に拾われた。越央央に毎年密かに修復されていたが限界を迎え、少熠の剖丹と央央・少熠による陶坯の焼き直しによって命を取り留めた。`
+      },
+      nanyan: {
+        name: `南宴（ナンイェン）`,
+        faction: `siyou`,
+        factionLabel: `司幽国・十二聖楽霊`,
+        actor: `肖燕（シャオ・イェン）`,
+        instrument: `琵琶`,
+        role: `十二聖楽霊・琵琶楽霊 / 千機営第一高手`,
+        bio: `司幽霊君に自ら鍛え上げられた千機営の第一高手にして、琵琶の聖楽霊。逃亡した楽霊の処分や、易水楼にいる少熠（霊尊）を十日以内に司幽へ連れ戻す任務を受け羽商へ潜入。不留雲の画舗前で越央央と対峙し、暗部の切り札「冰蕭」を召喚する。`
+      },
+      siyou_lord: {
+        name: `司幽霊君・暗部（冰蕭・游野）`,
+        faction: `siyou`,
+        factionLabel: `司幽国`,
+        actor: `司幽国陣営`,
+        instrument: `司幽邪霊（冰蕭・鐘霊游野）`,
+        role: `少熠の弟（霊君） / 暗部統括`,
+        bio: `少熠（霊尊・楽息）の弟であり、現在の司幽国を率いる霊君。少熠の霊力を感知して生存を確信し、南宴を召喚して「あらゆる代償を払っても連れ戻せ」と厳命する。暗部には聖楽霊級の刺客「冰蕭」や、凌晨風に遣わされた鐘霊「游野」らがいる。`
+      },
+      zhuli: {
+        name: `朱離（ジュー・リー）`,
+        faction: `court`,
+        factionLabel: `皇族`,
+        actor: `郭俊辰（グオ・ジュンチェン）`,
+        instrument: `皇族（最高楽府・幻音閣統括）`,
+        role: `羽商国太子・皇族`,
+        bio: `羽商国の太子であり、全国の最高峰楽師・楽霊が集う最高楽府「幻音閣」を統括する。春考で優勝した者に与えられる幻音閣入閣の資格（ただし自らの楽霊との解契が必須）をめぐり、入閣を拒んだ越央央や易水楼の動向と関わる。`
+      },
+      qinfei: {
+        name: `秦飛（チン・フェイ）`,
+        faction: `court`,
+        factionLabel: `画師・関係者`,
+        actor: `古子成（グー・ズーチョン）`,
+        instrument: `画（画師）`,
+        role: `画師`,
+        bio: `物語に関わる画師。羽商の楽道や古楽風華録・魂灯・絵巻を巡る陰謀と謎の中で重要な役割を担う。`
+      },
+      jinxiaoyao: {
+        name: `金逍遥（ジン・シャオヤオ）`,
+        faction: `court`,
+        factionLabel: `江湖・関係者`,
+        actor: `趙一博（ジャオ・イーボー）`,
+        instrument: `江湖・関係者`,
+        role: `江湖の関係者`,
+        bio: `羽商・司幽の騒乱や楽師・楽霊たちの行く末に関わる江湖の重要人物。`
+      },
+      others: {
+        name: `その他・重要人物一覧`,
+        faction: `court`,
+        factionLabel: `各陣営・関係者`,
+        actor: `默塵・朝霜・玉傾歓・司徒青・朱衡・阿炩・不留雲・蘅芷`,
+        instrument: `楽師・画舗主・楽霊`,
+        role: `物語を彩る各陣営・皇族・江湖・易水楼の人物群`,
+        bio: `主要陣営を取り巻く重要人物たち。カード内の各名前ボタン（默塵、朝霜、玉傾歓、司徒青、朱衡、阿炩、不留雲、蘅芷）をクリックすると個別の解説が表示されます。`
+      },
+      xiachan: {
+        name: `夏蝉（シアチャン）`,
+        faction: `spirits`,
+        factionLabel: `十二聖楽霊`,
+        actor: `何洛洛（ホー・ルオルオ）`,
+        instrument: `洞簫`,
+        role: `十二聖楽霊の一人・洞簫楽霊`,
+        bio: `八部音律を司る十二聖楽霊の一人、洞簫の楽霊。かつて楽神・希音と共に古楽風華録を開き、天地と長存を誓った聖楽霊の一柱。`
+      },
+      shenyu: {
+        name: `沈玉（シェン・ユー）`,
+        faction: `spirits`,
+        factionLabel: `十二聖楽霊`,
+        actor: `饒嘉迪（ラオ・ジアディー）`,
+        instrument: `笙`,
+        role: `十二聖楽霊の一人・笙楽霊`,
+        bio: `匏（ふくべ）の音を象徴する笙の聖楽霊。十二聖楽霊の一員として羽商の古楽伝承に連なる。`
+      },
+      luoyang: {
+        name: `駱陽（ルオ・ヤン）`,
+        faction: `spirits`,
+        factionLabel: `十二聖楽霊`,
+        actor: `李耕耘（リー・ゴンユン）`,
+        instrument: `磬`,
+        role: `十二聖楽霊の一人・磬楽霊`,
+        bio: `石部の音を響かせる磬（けい）の聖楽霊。十二聖楽霊の一人として強固な響きを担う。`
+      },
+      qianxiao: {
+        name: `千暁（チェン・シャオ）`,
+        faction: `spirits`,
+        factionLabel: `十二聖楽霊`,
+        actor: `常華森（チャン・ホワセン）`,
+        instrument: `阮`,
+        role: `十二聖楽霊の一人・阮霊`,
+        bio: `糸部の撥弦楽器・阮（げん）の聖楽霊。十二聖楽霊の一人。`
+      },
+      wurao: {
+        name: `勿擾（ウーラオ）`,
+        faction: `spirits`,
+        factionLabel: `十二聖楽霊`,
+        actor: `王以綸（ワン・イールン）`,
+        instrument: `編鐘`,
+        role: `十二聖楽霊の一人・鐘霊`,
+        bio: `金部の礼楽を司る編鐘（へんしょう）の聖楽霊。十二聖楽霊の一人。`
+      },
+      muxue: {
+        name: `暮雪（ムーシュエ）`,
+        faction: `spirits`,
+        factionLabel: `十二聖楽霊`,
+        actor: `那扎開提（ナザカイティ）`,
+        instrument: `瑟`,
+        role: `十二聖楽霊の一人・瑟楽霊`,
+        bio: `古琴と並び称される多弦楽器・瑟（しつ）の聖楽霊。十二聖楽霊の一人。`
+      },
+      mengwanhui: {
+        name: `孟晩回（モン・ワンフイ）`,
+        faction: `spirits`,
+        factionLabel: `十二聖楽霊`,
+        actor: `董顔（ドン・イェン）`,
+        instrument: `埙`,
+        role: `十二聖楽霊の一人・埙楽霊`,
+        bio: `土部の地籟と称される陶製管楽器・埙（しゅん）の聖楽霊。十二聖楽霊の一人。`
+      },
+      dongdong: {
+        name: `咚咚（ドンドン）`,
+        faction: `spirits`,
+        factionLabel: `十二聖楽霊`,
+        actor: `盧禹豪（ルー・ユーハオ）`,
+        instrument: `鼓`,
+        role: `十二聖楽霊の一人・鼓楽霊`,
+        bio: `革部のリズムと戦意を刻む鼓の聖楽霊。十二聖楽霊の一人。`
+      }
+    };
+
+    const SUB_CHARACTERS = {
+      mochen: {
+        name: `默塵（モーチェン）`,
+        actor: `配役・関係者`,
+        instrument: `各陣営・関係者`,
+        role: `物語を彩る重要人物の一人`,
+        bio: `『古楽風華録』の物語において皇族・江湖・楽霊陣営の交錯に関わる主要登場人物の一人。`
+      },
+      chaoshuang: {
+        name: `朝霜（チャオシュアン）`,
+        actor: `配役・関係者`,
+        instrument: `各陣営・関係者`,
+        role: `物語を彩る重要人物の一人`,
+        bio: `『古楽風華録』において各勢力の因縁や対立の展開に関わる人物。`
+      },
+      yuqinghuan: {
+        name: `玉傾歓（ユー・チンホワン）`,
+        actor: `配役・関係者`,
+        instrument: `各陣営・関係者`,
+        role: `物語を彩る重要人物の一人`,
+        bio: `『古楽風華録』の主要登場人物の一人として物語の深層に関わる。`
+      },
+      situqing: {
+        name: `司徒青（スートゥー・チン）`,
+        actor: `配役・関係者`,
+        instrument: `各陣営・関係者`,
+        role: `物語を彩る重要人物の一人`,
+        bio: `『古楽風華録』の羽商国・楽師社会に関わる人物。`
+      },
+      zhuheng: {
+        name: `朱衡（ジュー・ホン）`,
+        actor: `配役・関係者`,
+        instrument: `皇族・羽商王室`,
+        role: `朱氏王族の関係者`,
+        bio: `羽商国の王姓「朱」を冠する皇族・王室側の関係者。`
+      },
+      aling: {
+        name: `阿炩（アーリン）`,
+        actor: `配役・関係者`,
+        instrument: `各陣営・関係者`,
+        role: `物語を彩る重要人物の一人`,
+        bio: `『古楽風華録』に登場する重要人物の一人。`
+      },
+      buliuyun: {
+        name: `不留雲（ブリュウウン）`,
+        actor: `画舗の店主（仮面着用）`,
+        instrument: `画術・魂灯`,
+        role: `易水鎮の画舗主（邪霊封じの製作者）`,
+        bio: `10年前に越央央から依頼され、無数の邪霊を封じ込めた「魂灯」を作り上げた謎多き画師。少熠の涙で発動する結界を与えたほか、央央の依頼で記憶改変の楽技を持つ楽霊「鴻鵠」を探している。`
+      },
+      hengzhi: {
+        name: `蘅芷（ヘンジー）`,
+        actor: `易水楼の弟子`,
+        instrument: `楽師`,
+        role: `越央央の妹弟子`,
+        bio: `春考のたびに緊張で倒れる気弱な弟子。狂霊呪で暴走した白楚に殺されかけたところを越央央に身代わりで救われる。一時玄舟の正体を知り幻音閣へ密告しようとするも、央央が命を救った事実を知り踏み留まる。`
+      }
+    };
+
+    const RELATIONSHIPS = [
+      {
+        id: `rel-1`,
+        from: `yue_yangyang`,
+        to: `shaoyi`,
+        type: `love`,
+        label: `愛憎・因縁 / 強制契約`,
+        dashed: false,
+        draw: true,
+        desc: `かつて希音と霊尊として愛を誓うも、楽神宮の惨劇で敵対・封印。記憶を失った少熠を越央央が強制契約で従わせるが、誠言呪の反噬で揺れ動く。`
+      },
+      {
+        id: `rel-2`,
+        from: `yue_yangyang`,
+        to: `nuonuo`,
+        type: `bond`,
+        label: `主従・相棒`,
+        dashed: false,
+        draw: true,
+        desc: `央央の最初の小楽霊。「控」の術や誠言呪を操り、希音の秘密を守りながら少熠を監視する忠実な相棒。`
+      },
+      {
+        id: `rel-3`,
+        from: `xuanzhou`,
+        to: `yue_yangyang`,
+        type: `bond`,
+        label: `師弟・保護`,
+        dashed: false,
+        draw: true,
+        desc: `鳴翠崖の戦い後に退化した希音を拾い育て、命を削って元丹を修復した師父。互いの秘密を抱えながら易水楼で守り合う。`
+      },
+      {
+        id: `rel-4`,
+        from: `xuanzhou`,
+        to: `ling_chenfeng`,
+        type: `love`,
+        label: `敵対・謀反`,
+        dashed: true,
+        draw: true,
+        desc: `副楼主・凌晨風が玄舟の正体（不秋笛の楽霊）を暴き、毒針で霊脈を封じて楼主の座を奪おうと謀反を起こす。`
+      },
+      {
+        id: `rel-5`,
+        from: `ling_chenfeng`,
+        to: `ling_baisha`,
+        type: `love`,
+        label: `親子・反発`,
+        dashed: false,
+        draw: true,
+        desc: `息子を幻音閣へ入れるため禁術を使う父と、父の非道なやり方に苦しみ玄舟を庇って反抗する息子。`
+      },
+      {
+        id: `rel-6`,
+        from: `yunhe`,
+        to: `putao`,
+        type: `bond`,
+        label: `契約・保護`,
+        dashed: false,
+        draw: true,
+        desc: `大楽師への道を捨ててでも、記憶を失った元司幽楽霊・葡萄を契約相手に選び守り抜く強い絆。`
+      },
+      {
+        id: `rel-7`,
+        from: `shaoyi`,
+        to: `putao`,
+        type: `spirit`,
+        label: `救命・剖丹`,
+        dashed: false,
+        draw: true,
+        desc: `「央央が守りたいものを守る」ため、少熠が自身の内丹を半分削って葡萄の壊れた本体・内丹を修復し救う。`
+      },
+      {
+        id: `rel-8`,
+        from: `yue_yangyang`,
+        to: `putao`,
+        type: `bond`,
+        label: `秘密修復`,
+        dashed: true,
+        draw: true,
+        desc: `葡萄が司幽楽霊であることを察しながらも雲鶴の想いを尊重し、毎年密かに霊力で修復していた。`
+      },
+      {
+        id: `rel-9`,
+        from: `shaoyi`,
+        to: `nanyan`,
+        type: `siyou`,
+        label: `追捕・主従`,
+        dashed: false,
+        draw: true,
+        desc: `霊君の命を受けた千機営第一高手・南宴が、記憶を失い越央央と契約した少熠（元霊尊）を司幽へ連れ戻すため追う。`
+      },
+      {
+        id: `rel-10`,
+        from: `nanyan`,
+        to: `siyou_lord`,
+        type: `siyou`,
+        label: `主従・指令`,
+        dashed: false,
+        draw: true,
+        desc: `司幽霊君が南宴に十日以内の少熠捜索を厳命し、暗部の切り札「冰蕭」投入を許す。`
+      },
+      {
+        id: `rel-11`,
+        from: `siyou_lord`,
+        to: `shaoyi`,
+        type: `siyou`,
+        label: `兄弟・執着`,
+        dashed: true,
+        draw: true,
+        desc: `霊君は少熠（楽息）の実弟。兄の生存を確信し、何としてでも司幽へ帰還させようと執着する。`
+      },
+      {
+        id: `rel-12`,
+        from: `zhuli`,
+        to: `yue_yangyang`,
+        type: `spirit`,
+        label: `統括・幻音閣`,
+        dashed: true,
+        draw: true,
+        desc: `太子・朱離が統括する最高楽府「幻音閣」へ入閣する資格を春考で得るも、央央は糯糯との契約を守るため辞退する。`
+      },
+      {
+        id: `rel-13`,
+        from: `yue_yangyang`,
+        to: `zone-spirits`,
+        type: `spirit`,
+        label: `旧主従・八部聖楽霊`,
+        dashed: true,
+        draw: true,
+        desc: `上古楽神「希音」が八部音律を司る聖楽霊たちを集め、古楽風華録を開いて天地との長存を誓った（玄舟・南宴もその一員）。`
+      },
+      {
+        id: `rel-14`,
+        from: `xuanzhou`,
+        to: `ling_baisha`,
+        type: `bond`,
+        label: `師弟・庇護`,
+        dashed: true,
+        draw: false,
+        desc: `父・凌晨風に強いられた強制契約の場で、白沙は玄舟に刃を向けず逆に父へ背いて師を守った。`
+      },
+      {
+        id: `rel-15`,
+        from: `putao`,
+        to: `siyou_lord`,
+        type: `siyou`,
+        label: `元所属・遺棄`,
+        dashed: true,
+        draw: false,
+        desc: `葡萄はかつて司幽に拉致され「万枯木」を刻まれた楽霊だが、戦場で重傷を負い司幽に遺棄された。`
+      },
+      {
+        id: `rel-16`,
+        from: `xuanzhou`,
+        to: `zone-spirits`,
+        type: `spirit`,
+        label: `同胞・不秋笛`,
+        dashed: true,
+        draw: false,
+        desc: `玄舟の本来の姿は十二聖楽霊の一人・笛楽霊「不秋笛」であり、他の聖楽霊と同胞関係にある。`
+      },
+      {
+        id: `rel-17`,
+        from: `nanyan`,
+        to: `zone-spirits`,
+        type: `spirit`,
+        label: `同胞・琵琶`,
+        dashed: true,
+        draw: false,
+        desc: `南宴の本来の姿は十二聖楽霊の一人・琵琶楽霊であり、現在は司幽の千機営を率いる。`
+      }
+    ];
+
+    let selectedCharId = null;
+    let activeFactionFilter = `all`;
+    let activeRelFilter = null;
+
+    function getFactionColorVar(type) {
+      if (type === `love`) return `var(--faction-main)`;
+      if (type === `bond`) return `var(--faction-yishui)`;
+      if (type === `siyou`) return `var(--faction-siyou)`;
+      if (type === `spirit`) return `var(--faction-spirits)`;
+      return `var(--faction-court)`;
+    }
+
+    function getAnchorPoint(el, stageRect) {
+      const rect = el.getBoundingClientRect();
+      return {
+        x: rect.left - stageRect.left + rect.width / 2,
+        y: rect.top - stageRect.top + rect.height / 2,
+        left: rect.left - stageRect.left,
+        right: rect.right - stageRect.left,
+        top: rect.top - stageRect.top,
+        bottom: rect.bottom - stageRect.top,
+        width: rect.width,
+        height: rect.height
+      };
+    }
+
+    function computeEdgeGeometry(rel, a, b) {
+      let x1, y1, x2, y2, cx1, cy1, cx2, cy2, mx, my;
+
+      if (rel.id === `rel-1`) {
+        // yue_yangyang <-> shaoyi horizontal center gap
+        x1 = a.right;
+        y1 = a.y;
+        x2 = b.left;
+        y2 = b.y;
+        cx1 = x1 + 18;
+        cy1 = y1;
+        cx2 = x2 - 18;
+        cy2 = y2;
+        mx = (x1 + x2) / 2;
+        my = (y1 + y2) / 2;
+      } else if (rel.id === `rel-2`) {
+        // yue_yangyang -> nuonuo vertical
+        x1 = a.x;
+        y1 = a.bottom;
+        x2 = b.x;
+        y2 = b.top;
+        cx1 = x1;
+        cy1 = y1 + 12;
+        cx2 = x2;
+        cy2 = y2 - 12;
+        mx = (x1 + x2) / 2;
+        my = (y1 + y2) / 2;
+      } else if (rel.id === `rel-7`) {
+        // shaoyi -> putao vertical
+        x1 = a.x;
+        y1 = a.bottom;
+        x2 = b.x;
+        y2 = b.top;
+        cx1 = x1;
+        cy1 = y1 + 12;
+        cx2 = x2;
+        cy2 = y2 - 12;
+        mx = (x1 + x2) / 2;
+        my = (y1 + y2) / 2;
+      } else if (rel.id === `rel-8`) {
+        // yue_yangyang -> putao diagonal in inner center gap
+        x1 = a.right - 16;
+        y1 = a.bottom;
+        x2 = b.left + 16;
+        y2 = b.top;
+        cx1 = x1 + 10;
+        cy1 = y1 + 20;
+        cx2 = x2 - 10;
+        cy2 = y2 - 20;
+        mx = (x1 + x2) / 2;
+        my = (y1 + y2) / 2;
+      } else if (rel.id === `rel-3`) {
+        // xuanzhou -> yue_yangyang across left gutter
+        x1 = a.right;
+        y1 = a.y;
+        x2 = b.left;
+        y2 = b.y;
+        cx1 = x1 + 22;
+        cy1 = y1 - 8;
+        cx2 = x2 - 22;
+        cy2 = y2 - 8;
+        mx = (x1 + x2) / 2;
+        my = (y1 + y2) / 2 - 4;
+      } else if (rel.id === `rel-6`) {
+        // yunhe -> putao routed below nuonuo in open bottom corridor of center zone
+        const nuonuoEl = document.getElementById(`card-nuonuo`);
+        const stageEl = document.getElementById(`canvas-stage`);
+        let corridorY = b.bottom + 24;
+        if (nuonuoEl && stageEl) {
+          const nuonuoPt = getAnchorPoint(nuonuoEl, stageEl.getBoundingClientRect());
+          corridorY = Math.max(nuonuoPt.bottom, b.bottom) + 18;
+        }
+        x1 = a.right;
+        y1 = a.y - 6;
+        x2 = b.x - 10;
+        y2 = b.bottom;
+        cx1 = x1 + 60;
+        cy1 = corridorY;
+        cx2 = x2 - 24;
+        cy2 = corridorY;
+        mx = (x1 + x2) / 2 + 12;
+        my = corridorY - 6;
+      } else if (rel.id === `rel-4` || rel.id === `rel-5` || rel.id === `rel-10`) {
+        // vertical stack inside column 1 or 3
+        x1 = a.x;
+        y1 = a.bottom;
+        x2 = b.x;
+        y2 = b.top;
+        cx1 = x1;
+        cy1 = y1 + 6;
+        cx2 = x2;
+        cy2 = y2 - 6;
+        mx = (x1 + x2) / 2;
+        my = (y1 + y2) / 2;
+      } else if (rel.id === `rel-9`) {
+        // shaoyi -> nanyan across right gutter
+        x1 = a.right;
+        y1 = a.y - 6;
+        x2 = b.left;
+        y2 = b.y - 6;
+        cx1 = x1 + 22;
+        cy1 = y1 - 12;
+        cx2 = x2 - 22;
+        cy2 = y2 - 12;
+        mx = (x1 + x2) / 2;
+        my = (y1 + y2) / 2 - 6;
+      } else if (rel.id === `rel-11`) {
+        // siyou_lord -> shaoyi across right gutter lower curve
+        x1 = a.left;
+        y1 = a.y;
+        x2 = b.right;
+        y2 = b.y + 22;
+        cx1 = x1 - 30;
+        cy1 = y1;
+        cx2 = x2 + 30;
+        cy2 = y2 + 12;
+        mx = (x1 + x2) / 2;
+        my = (y1 + y2) / 2 + 6;
+      } else if (rel.id === `rel-12`) {
+        // zhuli -> yue_yangyang routed cleanly through the horizontal corridor between shaoyi and putao
+        const shaoyiEl = document.getElementById(`card-shaoyi`);
+        const putaoEl = document.getElementById(`card-putao`);
+        const stageEl = document.getElementById(`canvas-stage`);
+        let midCorridorY = b.bottom + 14;
+        let putaoRight = b.right + 160;
+        if (shaoyiEl && putaoEl && stageEl) {
+          const sRect = stageEl.getBoundingClientRect();
+          const sPt = getAnchorPoint(shaoyiEl, sRect);
+          const pPt = getAnchorPoint(putaoEl, sRect);
+          midCorridorY = (sPt.bottom + pPt.top) / 2;
+          putaoRight = pPt.right + 18;
+        }
+        x1 = a.left;
+        y1 = a.y - 8;
+        x2 = b.right;
+        y2 = b.bottom - 8;
+        cx1 = putaoRight;
+        cy1 = midCorridorY;
+        cx2 = x2 + 80;
+        cy2 = midCorridorY;
+        mx = putaoRight - 14;
+        my = midCorridorY - 2;
+      } else if (rel.id === `rel-13`) {
+        // yue_yangyang -> zone-spirits routed strictly down the 54px vertical corridor between nuonuo and putao
+        const nuonuoEl = document.getElementById(`card-nuonuo`);
+        const putaoEl = document.getElementById(`card-putao`);
+        const stageEl = document.getElementById(`canvas-stage`);
+        let seamX = a.right + 27;
+        if (nuonuoEl && putaoEl && stageEl) {
+          const sRect = stageEl.getBoundingClientRect();
+          const nPt = getAnchorPoint(nuonuoEl, sRect);
+          const pPt = getAnchorPoint(putaoEl, sRect);
+          seamX = (nPt.right + pPt.left) / 2;
+        }
+        x1 = a.right - 14;
+        y1 = a.bottom;
+        x2 = seamX;
+        y2 = b.top;
+        cx1 = seamX;
+        cy1 = y1 + 32;
+        cx2 = seamX;
+        cy2 = y2 - 24;
+        mx = seamX;
+        my = y2 - 14;
+      } else {
+        // Fallback clean curve for secondary edges when highlighted
+        const dx = b.x - a.x;
+        if (Math.abs(dx) > 80) {
+          x1 = dx > 0 ? a.right : a.left;
+          y1 = a.y;
+          x2 = dx > 0 ? b.left : b.right;
+          y2 = b.y;
+          cx1 = (x1 + x2) / 2;
+          cy1 = y1 - 24;
+          cx2 = (x1 + x2) / 2;
+          cy2 = y2 - 24;
+          mx = (x1 + x2) / 2;
+          my = (y1 + y2) / 2 - 14;
+        } else {
+          x1 = a.x;
+          y1 = a.bottom;
+          x2 = b.x;
+          y2 = b.top;
+          cx1 = x1 + 35;
+          cy1 = (y1 + y2) / 2;
+          cx2 = x2 + 35;
+          cy2 = (y1 + y2) / 2;
+          mx = (x1 + x2) / 2 + 24;
+          my = (y1 + y2) / 2;
+        }
+      }
+
+      const d = `M ${x1.toFixed(1)} ${y1.toFixed(1)} C ${cx1.toFixed(1)} ${cy1.toFixed(1)}, ${cx2.toFixed(1)} ${cy2.toFixed(1)}, ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+      return { d, mx, my };
+    }
+
+    function renderEdges() {
+      const svg = document.getElementById(`relation-svg`);
+      const stage = document.getElementById(`canvas-stage`);
+      if (!svg || !stage) return;
+
+      if (window.innerWidth <= 1080) {
+        svg.innerHTML = ``;
+        return;
+      }
+
+      const stageRect = stage.getBoundingClientRect();
+      svg.setAttribute(`viewBox`, `0 0 ${stageRect.width} ${stageRect.height}`);
+
+      let svgContent = ``;
+
+      RELATIONSHIPS.forEach((rel) => {
+        const isConnectedToSelected = selectedCharId && (rel.from === selectedCharId || rel.to === selectedCharId);
+        const matchesRelFilter = activeRelFilter && rel.type === activeRelFilter;
+
+        // Draw primary edges always, plus secondary edges if connected to selected char or matching filter
+        if (!rel.draw && !isConnectedToSelected && !matchesRelFilter) {
+          return;
+        }
+
+        const fromEl = document.getElementById(`card-${rel.from}`) || document.getElementById(rel.from);
+        const toEl = document.getElementById(`card-${rel.to}`) || document.getElementById(rel.to);
+        if (!fromEl || !toEl) return;
+
+        const a = getAnchorPoint(fromEl, stageRect);
+        const b = getAnchorPoint(toEl, stageRect);
+        const geom = computeEdgeGeometry(rel, a, b);
+        const strokeColor = getFactionColorVar(rel.type);
+
+        let isHighlighted = false;
+        let isDimmed = false;
+
+        if (selectedCharId) {
+          if (isConnectedToSelected) {
+            isHighlighted = true;
+          } else {
+            isDimmed = true;
+          }
+        } else if (activeRelFilter) {
+          if (rel.type === activeRelFilter) {
+            isHighlighted = true;
+          } else {
+            isDimmed = true;
+          }
+        } else if (activeFactionFilter !== `all`) {
+          const fromFaction = fromEl.dataset.faction || (rel.from === `zone-spirits` ? `spirits` : ``);
+          const toFaction = toEl.dataset.faction || (rel.to === `zone-spirits` ? `spirits` : ``);
+          if (fromFaction === activeFactionFilter || toFaction === activeFactionFilter) {
+            isHighlighted = true;
+          } else {
+            isDimmed = true;
+          }
+        }
+
+        const pathClass = [
+          `edge-path`,
+          rel.dashed ? `is-dashed` : ``,
+          isHighlighted ? `is-highlighted` : ``,
+          isDimmed ? `is-dimmed` : ``
+        ].filter(Boolean).join(` `);
+
+        const pillGroupClass = [
+          `edge-pill-group`,
+          isDimmed ? `is-dimmed` : ``
+        ].filter(Boolean).join(` `);
+
+        const pillWidth = Math.max(54, rel.label.length * 11 + 12);
+        const pillHeight = 18;
+
+        svgContent += `<path class="${pathClass}" d="${geom.d}" stroke="${strokeColor}" onclick="focusRelationship('${rel.id}')" />`;
+        svgContent += `<g class="${pillGroupClass}" onclick="focusRelationship('${rel.id}')">`;
+        svgContent += `<rect class="edge-pill-bg" x="${(geom.mx - pillWidth / 2).toFixed(1)}" y="${(geom.my - pillHeight / 2).toFixed(1)}" width="${pillWidth}" height="${pillHeight}" rx="2" stroke="${strokeColor}" />`;
+        svgContent += `<text class="edge-pill-text" x="${geom.mx.toFixed(1)}" y="${geom.my.toFixed(1)}" fill="${strokeColor}">${rel.label}</text>`;
+        svgContent += `</g>`;
+      });
+
+      svg.innerHTML = svgContent;
+    }
+
+    function applyVisualStates() {
+      const cards = document.querySelectorAll(`.char-card`);
+      const connectedIds = new Set();
+
+      if (selectedCharId) {
+        connectedIds.add(selectedCharId);
+        RELATIONSHIPS.forEach((rel) => {
+          if (rel.from === selectedCharId) connectedIds.add(rel.to);
+          if (rel.to === selectedCharId) connectedIds.add(rel.from);
+        });
+      }
+
+      cards.forEach((card) => {
+        const id = card.dataset.id;
+        const faction = card.dataset.faction;
+        card.classList.remove(`is-selected`, `is-connected`, `is-dimmed`);
+
+        if (selectedCharId) {
+          if (id === selectedCharId) {
+            card.classList.add(`is-selected`);
+          } else if (connectedIds.has(id)) {
+            card.classList.add(`is-connected`);
+          } else {
+            card.classList.add(`is-dimmed`);
+          }
+        } else if (activeRelFilter) {
+          const inRel = RELATIONSHIPS.some((rel) => rel.type === activeRelFilter && (rel.from === id || rel.to === id));
+          if (inRel) {
+            card.classList.add(`is-connected`);
+          } else {
+            card.classList.add(`is-dimmed`);
+          }
+        } else if (activeFactionFilter !== `all`) {
+          if (faction === activeFactionFilter) {
+            card.classList.add(`is-connected`);
+          } else {
+            card.classList.add(`is-dimmed`);
+          }
+        }
+      });
+
+      renderEdges();
+    }
+
+    function openInspector(charData, charIdForRels) {
+      const panel = document.getElementById(`inspector-panel`);
+      const inspFaction = document.getElementById(`insp-faction`);
+      const inspName = document.getElementById(`insp-name`);
+      const inspActor = document.getElementById(`insp-actor`);
+      const inspInst = document.getElementById(`insp-inst`);
+      const inspRole = document.getElementById(`insp-role`);
+      const inspBio = document.getElementById(`insp-bio`);
+      const relsWrap = document.getElementById(`insp-rels-wrap`);
+      const relsList = document.getElementById(`insp-rels-list`);
+
+      if (!panel || !inspName || !inspActor || !inspInst || !inspRole || !inspBio || !relsList) return;
+
+      if (inspFaction) inspFaction.textContent = charData.factionLabel || `登場人物`;
+      inspName.textContent = charData.name;
+      inspActor.textContent = charData.actor;
+      inspInst.textContent = charData.instrument;
+      inspRole.textContent = charData.role;
+      inspBio.textContent = charData.bio;
+
+      const rels = charIdForRels
+        ? RELATIONSHIPS.filter((r) => r.from === charIdForRels || r.to === charIdForRels)
+        : [];
+
+      if (rels.length > 0 && relsWrap) {
+        relsWrap.style.display = `flex`;
+        let html = ``;
+        rels.forEach((rel) => {
+          const targetId = rel.from === charIdForRels ? rel.to : rel.from;
+          const targetName = targetId === `zone-spirits`
+            ? `十二聖楽霊（夏蝉・沈玉ら）`
+            : (CHARACTERS[targetId] ? CHARACTERS[targetId].name : targetId);
+          const clickAction = targetId === `zone-spirits`
+            ? `filterByFaction('spirits', document.querySelector('[data-faction-btn="spirits"]'))`
+            : `selectCharacter('${targetId}')`;
+
+          html += `<button type="button" class="rel-link-item" onclick="${clickAction}">`;
+          html += `<div class="rel-link-top"><span>${targetName}</span><span class="rel-link-tag">${rel.label}</span></div>`;
+          html += `<span class="rel-link-desc">${rel.desc}</span>`;
+          html += `</button>`;
+        });
+        relsList.innerHTML = html;
+      } else if (relsWrap) {
+        relsWrap.style.display = `none`;
+        relsList.innerHTML = ``;
+      }
+
+      panel.classList.add(`is-open`);
+    }
+
+    function selectCharacter(id) {
+      const charData = CHARACTERS[id];
+      if (!charData) return;
+
+      selectedCharId = id;
+      activeRelFilter = null;
+      clearRelFilterButtons();
+      clearOtherChips();
+
+      const hint = document.getElementById(`selection-hint`);
+      if (hint) hint.textContent = `選択中：${charData.name}`;
+
+      applyVisualStates();
+      openInspector(charData, id);
+    }
+
+    function selectSubCharacter(subId, btnEl) {
+      const subData = SUB_CHARACTERS[subId];
+      if (!subData) return;
+
+      selectedCharId = `others`;
+      clearOtherChips();
+      if (btnEl) btnEl.classList.add(`is-active`);
+
+      const hint = document.getElementById(`selection-hint`);
+      if (hint) hint.textContent = `選択中：${subData.name}`;
+
+      applyVisualStates();
+      openInspector({
+        name: subData.name,
+        factionLabel: `その他・重要人物`,
+        actor: subData.actor,
+        instrument: subData.instrument,
+        role: subData.role,
+        bio: subData.bio
+      }, null);
+    }
+
+    function focusRelationship(relId) {
+      const rel = RELATIONSHIPS.find((r) => r.id === relId);
+      if (!rel) return;
+      if (CHARACTERS[rel.from]) {
+        selectCharacter(rel.from);
+      }
+    }
+
+    function filterByFaction(faction, btnEl) {
+      selectedCharId = null;
+      activeRelFilter = null;
+      activeFactionFilter = faction;
+
+      clearRelFilterButtons();
+      clearOtherChips();
+      closeInspector();
+
+      document.querySelectorAll(`[data-faction-btn]`).forEach((b) => b.classList.remove(`is-active`));
+      if (btnEl) btnEl.classList.add(`is-active`);
+
+      const hint = document.getElementById(`selection-hint`);
+      if (hint) {
+        hint.textContent = faction === `all`
+          ? `人物カードまたは関係線をクリックして詳細を表示`
+          : `勢力ハイライト表示中（クリックで解除）`;
+      }
+
+      applyVisualStates();
+    }
+
+    function filterByRelType(relType, btnEl) {
+      selectedCharId = null;
+      activeFactionFilter = `all`;
+      closeInspector();
+      clearOtherChips();
+
+      document.querySelectorAll(`[data-faction-btn]`).forEach((b) => b.classList.remove(`is-active`));
+      const allBtn = document.querySelector(`[data-faction-btn="all"]`);
+      if (allBtn) allBtn.classList.add(`is-active`);
+
+      if (activeRelFilter === relType) {
+        activeRelFilter = null;
+        clearRelFilterButtons();
+      } else {
+        activeRelFilter = relType;
+        clearRelFilterButtons();
+        if (btnEl) btnEl.classList.add(`is-active`);
+      }
+
+      applyVisualStates();
+    }
+
+    function clearRelFilterButtons() {
+      document.querySelectorAll(`[data-rel-btn]`).forEach((b) => b.classList.remove(`is-active`));
+    }
+
+    function clearOtherChips() {
+      document.querySelectorAll(`.other-chip`).forEach((c) => c.classList.remove(`is-active`));
+    }
+
+    function closeInspector() {
+      const panel = document.getElementById(`inspector-panel`);
+      if (panel) panel.classList.remove(`is-open`);
+    }
+
+    function resetSelection() {
+      selectedCharId = null;
+      activeRelFilter = null;
+      activeFactionFilter = `all`;
+
+      clearRelFilterButtons();
+      clearOtherChips();
+      closeInspector();
+
+      document.querySelectorAll(`[data-faction-btn]`).forEach((b) => b.classList.remove(`is-active`));
+      const allBtn = document.querySelector(`[data-faction-btn="all"]`);
+      if (allBtn) allBtn.classList.add(`is-active`);
+
+      const hint = document.getElementById(`selection-hint`);
+      if (hint) hint.textContent = `人物カードまたは関係線をクリックして詳細を表示`;
+
+      applyVisualStates();
+    }
+
+    function toggleShotMode(btn) {
+      const frame = document.getElementById(`board-frame`);
+      if (!frame || !btn) return;
+      const isClean = frame.classList.toggle(`is-clean-shot`);
+      btn.classList.toggle(`is-active`, isClean);
+      btn.textContent = isClean ? `操作ガイドを表示` : `X投稿用スッキリ表示`;
+      setTimeout(renderEdges, 60);
+    }
+
+    function handleCardKey(event, id) {
+      if (event.key === `Enter` || event.key === ` `) {
+        event.preventDefault();
+        selectCharacter(id);
+      }
+    }
+
+    document.addEventListener(`keydown`, (event) => {
+      if (event.key === `Escape`) {
+        resetSelection();
+      }
+    });
+
+    window.addEventListener(`resize`, () => {
+      renderEdges();
+    });
+
+    window.addEventListener(`DOMContentLoaded`, () => {
+      applyVisualStates();
+      setTimeout(renderEdges, 120);
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => {
+          renderEdges();
+        });
+      }
+    });
+  </script>
+</body>
+</html>
