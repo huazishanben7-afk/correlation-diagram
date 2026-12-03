@@ -1,0 +1,2004 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="artifact-type" content="dashboard">
+<meta name="design-style" content="maison">
+<title>此刻的生活 ― 人物相関図</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Noto+Serif+JP:wght@400;500;600&family=Shippori+Mincho:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: dark;
+
+  /* 1. Maison-derived nocturnal architectural tokens adapted to poured concrete */
+  --background: #202124;
+  --surface-container-low: #27292C;
+  --surface-container: #2E3035;
+  --surface-container-high: #383A40;
+  --concrete-light: #35373C;
+  --concrete-shadow: #17181A;
+
+  /* Type: Off-white / Kinari */
+  --on-surface: #F5F5F0;
+  --on-surface-variant: #ECEBE4;
+  --text-muted: #B6B2A8;
+
+  /* Rules */
+  --outline: #524F49;
+  --outline-variant: #3E3C38;
+
+  /* Accents: Bordeaux & Camel Leather */
+  --primary: #F5F5F0;
+  --on-primary: #202124;
+  --primary-container: #3D2026;
+  --on-primary-container: #F5F5F0;
+  --secondary: #C19A6B;
+  --tertiary: #9E6B38;
+  --bordeaux: #722F37;
+  --bordeaux-deep: #581825;
+  --bordeaux-line: #B55D67;
+  --camel: #C19A6B;
+  --camel-deep: #9E6B38;
+  --silver-line: #D4D1C7;
+  --error: #E08A7E;
+  --on-error: #202124;
+
+  /* Data series */
+  --data-1: #C19A6B;
+  --data-2: #F5F5F0;
+  --data-3: #B55D67;
+  --data-4: #9E6B38;
+  --data-context: #524F49;
+
+  /* Semantic & Focus */
+  --positive: #8FB39A;
+  --warning: #C19A6B;
+  --focus: #C19A6B;
+
+  /* Atmospheric Layer & Card Tints */
+  --shadow-elevated: rgba(0, 0, 0, 0.45);
+  --light-cast: rgba(76, 79, 86, 0.55);
+  --light-cast-zero: rgba(32, 33, 36, 0);
+  --sheen-top: rgba(255, 255, 255, 0.03);
+  --sheen-bottom: rgba(0, 0, 0, 0.24);
+  --seam-v: rgba(245, 245, 240, 0.028);
+  --seam-h: rgba(245, 245, 240, 0.025);
+  --box-bg-default: rgba(30, 31, 34, 0.62);
+  --box-bg-apex: rgba(34, 34, 38, 0.72);
+  --box-bg-core: rgba(35, 29, 31, 0.62);
+  --box-head-bg: rgba(24, 25, 27, 0.78);
+  --box-head-core: rgba(88, 24, 37, 0.38);
+  --node-bg: rgba(38, 40, 44, 0.92);
+  --node-bg-lead: rgba(54, 30, 35, 0.92);
+  --node-bg-hover: rgba(50, 52, 58, 0.98);
+  --node-bg-selected: rgba(88, 24, 37, 0.82);
+  --node-bg-related: rgba(48, 45, 42, 0.96);
+  --badge-bg-bordeaux: rgba(88, 24, 37, 0.65);
+  --badge-bg-camel: rgba(158, 107, 56, 0.22);
+  --node-divider: rgba(245, 245, 240, 0.08);
+
+  /* Typography */
+  --font-headline: 'Shippori Mincho', 'Noto Serif JP', serif;
+  --font-body: 'Noto Serif JP', 'Shippori Mincho', serif;
+  --font-label: 'Cormorant Garamond', 'Noto Serif JP', serif;
+
+  /* Type Scale */
+  --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+  --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+  --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+  --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+  --label-size: 0.75rem;
+
+  /* Shape (sharp editorial geometry) */
+  --rounded: 0;
+  --rounded-lg: 0;
+  --rounded-full: 0;
+
+  /* Hairlines & Tracking */
+  --hairline: 1px solid var(--outline);
+  --hairline-camel: 1px solid var(--camel-deep);
+  --hairline-bordeaux: 1px solid var(--bordeaux);
+  --tracking-mast: 0.28em;
+  --tracking-label: 0.16em;
+
+  /* Spacing scale (4pt base) */
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2.5rem;
+  --space-2xl: 4rem;
+  --space-3xl: 6rem;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+  --dur-long: 420ms;
+}
+
+/* Base reset */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { overflow-x: clip; margin: 0; padding: 0; }
+header { position: static !important; }
+
+body {
+  min-height: 100vh;
+  background-color: var(--background);
+  background-image:
+    radial-gradient(ellipse 85% 65% at 96% 12%, var(--concrete-light) 0%, transparent 62%),
+    linear-gradient(125deg, var(--background) 0%, var(--concrete-shadow) 100%);
+  color: var(--on-surface);
+  font-family: var(--font-body);
+  font-size: var(--body-size);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Subtle architectural noise overlay */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.055;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  z-index: 0;
+}
+
+.page-shell {
+  position: relative;
+  z-index: 1;
+  max-width: 600px;
+  margin: 0 auto;
+  padding: var(--space-md) var(--space-md) var(--space-2xl);
+  display: grid;
+  gap: var(--space-md);
+}
+.page-shell * { min-width: 0; }
+
+/* Action Toolbar (above the poster, excluded from PNG export) */
+.control-bar {
+  border-top: 2px solid var(--bordeaux);
+  border-bottom: var(--hairline);
+  background-color: var(--surface-container-low);
+  padding: var(--space-md);
+  display: grid;
+  gap: var(--space-sm);
+}
+
+.control-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+}
+
+.control-meta {
+  display: grid;
+  gap: 2px;
+}
+
+.control-kicker {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--camel);
+}
+
+.control-hint {
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+
+.btn-export {
+  font-family: inherit;
+  appearance: none;
+  cursor: pointer;
+  background-color: var(--bordeaux-deep);
+  color: var(--on-surface);
+  border: 1px solid var(--camel);
+  padding: 0.75rem 1.25rem;
+  min-height: 44px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  transition: background-color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+}
+
+.btn-export:hover {
+  background-color: var(--bordeaux);
+  border-color: var(--on-surface);
+}
+
+.btn-export:active {
+  transform: translateY(1px);
+}
+
+.btn-export:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+.btn-export:focus-visible,
+.filter-chip:focus-visible,
+.char-node:focus-visible,
+.btn-reset-sel:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  padding-top: var(--space-xs);
+  border-top: 1px solid var(--outline-variant);
+}
+
+.filter-chip {
+  font-family: inherit;
+  appearance: none;
+  cursor: pointer;
+  background: transparent;
+  color: var(--text-muted);
+  border: 1px solid var(--outline);
+  padding: 0.375rem 0.6875rem;
+  min-height: 36px;
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+}
+
+.filter-chip:hover {
+  color: var(--on-surface);
+  border-color: var(--camel-deep);
+}
+
+.filter-chip.is-active {
+  background-color: var(--bordeaux-deep);
+  color: var(--on-surface);
+  border-color: var(--camel);
+}
+
+.export-status {
+  font-size: 0.75rem;
+  color: var(--camel);
+  min-height: 1.1em;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+}
+
+/* Fallback inline PNG preview drawer when clicked */
+.png-preview-box {
+  display: none;
+  border: var(--hairline-camel);
+  background-color: var(--concrete-shadow);
+  padding: var(--space-sm);
+  gap: var(--space-sm);
+}
+
+.png-preview-box.is-open {
+  display: grid;
+}
+
+.png-preview-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  font-size: 0.75rem;
+  color: var(--on-surface-variant);
+}
+
+.png-preview-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border: 1px solid var(--outline);
+}
+
+/* Poster Viewport (auto-scales 560x1150 cleanly down to mobile screens) */
+.poster-viewport {
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--outline);
+  box-shadow: 0 24px 60px var(--shadow-elevated);
+}
+
+.poster-stage {
+  width: 560px;
+  height: 1150px;
+  position: relative;
+  transform-origin: top left;
+  background-color: var(--background);
+  background-image:
+    radial-gradient(circle at 92% 14%, var(--light-cast) 0%, var(--light-cast-zero) 58%),
+    linear-gradient(115deg, var(--sheen-top) 0%, var(--sheen-bottom) 100%);
+  overflow: hidden;
+}
+
+/* Formwork concrete seam lines inside stage */
+.concrete-grid-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, var(--seam-v) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--seam-h) 1px, transparent 1px);
+  background-size: 140px 140px;
+}
+
+/* Masthead inside poster */
+.poster-masthead {
+  position: absolute;
+  left: 22px;
+  right: 22px;
+  top: 18px;
+  height: 76px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-bottom: 1px solid var(--camel-deep);
+}
+
+.poster-masthead::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 1px;
+  background-color: var(--bordeaux);
+}
+
+.mast-kicker {
+  font-family: var(--font-label);
+  font-size: 10px;
+  letter-spacing: var(--tracking-mast);
+  text-transform: uppercase;
+  color: var(--camel);
+  margin-bottom: 2px;
+}
+
+.mast-title {
+  margin: 0;
+  font-family: var(--font-headline);
+  font-weight: 500;
+  font-size: 27px;
+  line-height: 1.15;
+  letter-spacing: 0.14em;
+  color: var(--on-surface);
+}
+
+.mast-sub {
+  font-size: 10.5px;
+  letter-spacing: 0.22em;
+  color: var(--on-surface-variant);
+  margin-top: 3px;
+}
+
+/* Faction Group Boxes */
+.faction-box {
+  position: absolute;
+  left: 22px;
+  width: 516px;
+  border: 1px solid var(--outline);
+  background-color: var(--box-bg-default);
+}
+
+.faction-box.is-apex {
+  border-color: var(--camel-deep);
+  background-color: var(--box-bg-apex);
+}
+
+.faction-box.is-core {
+  border-color: var(--bordeaux);
+  background-color: var(--box-bg-core);
+}
+
+.faction-header {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 10px;
+  border-bottom: 1px solid var(--outline-variant);
+  background-color: var(--box-head-bg);
+}
+
+.faction-box.is-apex .faction-header {
+  border-left: 3px solid var(--camel);
+}
+
+.faction-box.is-core .faction-header {
+  border-left: 3px solid var(--bordeaux-line);
+  background-color: var(--box-head-core);
+}
+
+.faction-box.is-salon .faction-header {
+  border-left: 3px solid var(--bordeaux);
+}
+
+.faction-box.is-outer .faction-header {
+  border-left: 3px solid var(--outline);
+}
+
+.faction-title {
+  font-family: var(--font-headline);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: var(--on-surface);
+}
+
+.faction-en {
+  font-family: var(--font-label);
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--camel);
+}
+
+/* SVG Relationship Layer */
+.relations-svg {
+  position: absolute;
+  inset: 0;
+  width: 560px;
+  height: 1150px;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.rel-path {
+  fill: none;
+  transition: opacity var(--dur-short) var(--ease-out), stroke-width var(--dur-short) var(--ease-out);
+}
+
+.rel-tag-group {
+  transition: opacity var(--dur-short) var(--ease-out);
+}
+
+/* Character Nodes (Interactive buttons) */
+.char-node {
+  position: absolute;
+  z-index: 3;
+  appearance: none;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  margin: 0;
+  padding: 6px 8px 5px;
+  background-color: var(--node-bg);
+  border: 1px solid var(--outline);
+  color: var(--on-surface);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition:
+    opacity var(--dur-short) var(--ease-out),
+    border-color var(--dur-short) var(--ease-out),
+    background-color var(--dur-short) var(--ease-out),
+    box-shadow var(--dur-short) var(--ease-out);
+}
+
+.char-node::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background-color: var(--camel-deep);
+  transition: background-color var(--dur-short) var(--ease-out);
+}
+
+.char-node[data-faction="apex"]::before {
+  background-color: var(--camel);
+}
+
+.char-node[data-faction="core"]::before {
+  background-color: var(--bordeaux-line);
+}
+
+.char-node[data-faction="salon"]::before {
+  background-color: var(--bordeaux);
+}
+
+.char-node[data-faction="outer"]::before {
+  background-color: var(--text-muted);
+}
+
+.char-node.is-lead {
+  border-color: var(--bordeaux-line);
+  background-color: var(--node-bg-lead);
+}
+
+.char-node:hover {
+  border-color: var(--camel);
+  background-color: var(--node-bg-hover);
+}
+
+.char-node.is-selected {
+  border-color: var(--on-surface);
+  background-color: var(--node-bg-selected);
+  box-shadow: 0 0 0 1px var(--camel);
+}
+
+.char-node.is-related {
+  border-color: var(--camel);
+  background-color: var(--node-bg-related);
+}
+
+.char-node.is-dimmed {
+  opacity: 0.24;
+}
+
+.node-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.node-name {
+  font-family: var(--font-headline);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: 0.04em;
+  color: var(--on-surface);
+  white-space: nowrap;
+}
+
+.node-badge {
+  font-size: 8.5px;
+  line-height: 1;
+  padding: 2px 4px;
+  border: 1px solid var(--bordeaux);
+  background-color: var(--badge-bg-bordeaux);
+  color: var(--on-surface-variant);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.node-badge.is-camel {
+  border-color: var(--camel-deep);
+  background-color: var(--badge-bg-camel);
+  color: var(--camel);
+}
+
+.node-pinyin-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin-top: 2px;
+}
+
+.node-kana {
+  font-size: 9px;
+  line-height: 1.15;
+  color: var(--on-surface-variant);
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.node-latin {
+  font-family: var(--font-label);
+  font-style: italic;
+  font-size: 9.5px;
+  line-height: 1.1;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.node-cast {
+  font-size: 10px;
+  line-height: 1.2;
+  color: var(--camel);
+  letter-spacing: 0.03em;
+  margin-top: 2px;
+  border-top: 1px solid var(--node-divider);
+  padding-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Poster Footer Legend */
+.poster-footer {
+  position: absolute;
+  left: 22px;
+  right: 22px;
+  bottom: 14px;
+  height: 46px;
+  border-top: 1px solid var(--outline);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+}
+
+.legend-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 9.5px;
+  color: var(--on-surface-variant);
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.legend-swatch {
+  display: inline-block;
+  width: 18px;
+  height: 2px;
+}
+
+.legend-swatch.is-camel { background-color: var(--camel); }
+.legend-swatch.is-silver { background-color: var(--silver-line); }
+.legend-swatch.is-bordeaux {
+  background: repeating-linear-gradient(to right, var(--bordeaux-line) 0, var(--bordeaux-line) 4px, transparent 4px, transparent 7px);
+  height: 2px;
+}
+
+.source-credit {
+  font-size: 8.5px;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  display: flex;
+  justify-content: space-between;
+}
+
+/* Character Dossier Inspector (below poster, interactive) */
+.dossier-panel {
+  border-top: 2px solid var(--camel-deep);
+  border-bottom: var(--hairline);
+  background-color: var(--surface-container-low);
+  padding: var(--space-md);
+  display: grid;
+  gap: var(--space-sm);
+}
+
+.dossier-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.dossier-name-group {
+  display: grid;
+  gap: 2px;
+}
+
+.dossier-kicker {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--camel);
+}
+
+.dossier-title {
+  margin: 0;
+  font-family: var(--font-headline);
+  font-size: var(--headline-size);
+  font-weight: 500;
+  color: var(--on-surface);
+}
+
+.dossier-sub {
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+
+.btn-reset-sel {
+  font-family: inherit;
+  appearance: none;
+  cursor: pointer;
+  background: transparent;
+  color: var(--camel);
+  border: 1px solid var(--outline);
+  padding: 0.375rem 0.75rem;
+  min-height: 36px;
+  font-size: 0.75rem;
+  transition: border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+}
+
+.btn-reset-sel:hover {
+  border-color: var(--camel);
+  color: var(--on-surface);
+}
+
+.dossier-bio {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.65;
+  color: var(--on-surface-variant);
+}
+
+.dossier-rels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  padding-top: var(--space-xs);
+  border-top: 1px solid var(--outline-variant);
+}
+
+.rel-pill {
+  font-size: 0.75rem;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--outline);
+  background-color: var(--surface-container);
+  color: var(--on-surface-variant);
+}
+
+.rel-pill strong {
+  color: var(--camel);
+  font-weight: 500;
+}
+
+@media (max-width: 640px) {
+  .page-shell {
+    padding: var(--space-sm) var(--space-sm) var(--space-xl);
+  }
+  .control-top {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .btn-export {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+<main class="page-shell">
+  <section class="control-bar" aria-label="相関図コントロール">
+    <div class="control-top">
+      <div class="control-meta">
+        <span class="control-kicker">X / Smartphone Vertical Chart · 24 Cast</span>
+        <span class="control-hint">人物をタップすると関係線と詳細プロフィールをハイライト</span>
+      </div>
+      <button type="button" id="btn-export-png" class="btn-export" onclick="exportCorrelationPNG()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="7 10 12 15 17 10"/>
+          <line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+        <span>此刻的生活人物相関図</span>
+      </button>
+    </div>
+
+    <div class="filter-row" role="group" aria-label="陣営フィルター">
+      <button type="button" class="filter-chip is-active" data-filter="all" onclick="setFactionFilter('all', this)">全員表示（24名）</button>
+      <button type="button" class="filter-chip" data-filter="core" onclick="setFactionFilter('core', this)">陳岩・宋家／昭策資本</button>
+      <button type="button" class="filter-chip" data-filter="apex" onclick="setFactionFilter('apex', this)">碧宮頂点・嵐国</button>
+      <button type="button" class="filter-chip" data-filter="salon" onclick="setFactionFilter('salon', this)">碧宮太太グループ</button>
+      <button type="button" class="filter-chip" data-filter="outer" onclick="setFactionFilter('outer', this)">金融・周辺関係者</button>
+    </div>
+
+    <div id="export-status" class="export-status" aria-live="polite"></div>
+
+  <section class="poster-viewport" id="poster-viewport" aria-label="ドラマ『此刻的生活』人物相関図">
+    <div class="poster-stage" id="poster-stage">
+      <div class="concrete-grid-overlay" aria-hidden="true"></div>
+
+      <header class="poster-masthead">
+        <span class="mast-kicker">Dramatic Character Architecture</span>
+        <h1 class="mast-title">此刻的生活</h1>
+        <span class="mast-sub">人物相関図 ― 都市と階級、虚栄の網 ―</span>
+      </header>
+
+      <!-- Faction Frames -->
+      <div class="faction-box is-apex" style="top: 104px; height: 106px;">
+        <div class="faction-header">
+          <span class="faction-title">II. 碧宮の頂点・嵐国集団</span>
+          <span class="faction-en">The Apex · Lánguó Group</span>
+        </div>
+      </div>
+
+      <div class="faction-box is-salon" style="top: 248px; height: 248px;">
+        <div class="faction-header">
+          <span class="faction-title">III. 碧宮太太グループ ＆ その家庭</span>
+          <span class="faction-en">Vanity, Salon &amp; Domestic Friction</span>
+        </div>
+      </div>
+
+      <div class="faction-box is-core" style="top: 538px; height: 300px;">
+        <div class="faction-header">
+          <span class="faction-title">I. 陳岩・宋家 ＆ 昭策資本（主人公陣営）</span>
+          <span class="faction-en">Protagonist Axis · Zhāocè Capital</span>
+        </div>
+      </div>
+
+      <div class="faction-box is-outer" style="top: 876px; height: 204px;">
+        <div class="faction-header">
+          <span class="faction-title">IV. 金融・ビジネス・周辺関係者</span>
+          <span class="faction-en">Capital, Social &amp; Peripheral Network</span>
+        </div>
+      </div>
+
+      <!-- SVG Relationships Layer -->
+      <svg id="relations-svg" class="relations-svg" viewBox="0 0 560 1150" aria-hidden="true"></svg>
+
+      <!-- Character Nodes Container -->
+      <div id="nodes-layer"></div>
+
+      <!-- Footer Legend & Credit -->
+      <footer class="poster-footer">
+        <div class="legend-row">
+          <span class="legend-item"><span class="legend-swatch is-camel"></span>家族・婚姻・親交</span>
+          <span class="legend-item"><span class="legend-swatch is-silver"></span>師弟・業務・人脈</span>
+          <span class="legend-item"><span class="legend-swatch is-bordeaux"></span>牽制・圧力・虚栄・孤立</span>
+        </div>
+        <div class="source-credit">
+          <span>出典：ドラマ『此刻的生活』脚本抜粋 ＆ 公式キャスト情報</span>
+          <span>ALL 24 CAST</span>
+        </div>
+      </footer>
+    </div>
+  </section>
+
+  <section class="dossier-panel" id="dossier-panel" aria-live="polite">
+    <div class="dossier-head">
+      <div class="dossier-name-group">
+        <span class="dossier-kicker" id="dossier-kicker">Character Dossier</span>
+        <h2 class="dossier-title" id="dossier-title">陳岩（チェン・イエン / Chén Yán）</h2>
+        <span class="dossier-sub" id="dossier-sub">演：唐嫣 ｜ 所属：陳岩・宋家 ＆ 昭策資本</span>
+      </div>
+      <button type="button" class="btn-reset-sel" onclick="resetSelection()">全体表示に戻す</button>
+    </div>
+    <p class="dossier-bio" id="dossier-bio"></p>
+    <div class="dossier-rels" id="dossier-rels"></div>
+  </section>
+</main>
+
+<script>
+const CHARACTERS = [
+  /* Block II: 碧宮の頂点・嵐国集団 (y=134..202) */
+  {
+    id: `deng_lan`,
+    name: `鄧嵐`,
+    kana: `ダン・ラン`,
+    latin: `Dèng Lán`,
+    cast: `演：兪飛鴻`,
+    faction: `apex`,
+    badge: `頂点`,
+    badgeTone: `camel`,
+    x: 42, y: 134, w: 204, h: 68,
+    bio: `上場企業「嵐国集団」創業者であり、碧宮一期に住むコミュニティの頂点。元司会者の知性と冷徹な判断力を併せ持ち、陳岩が上昇志向の中で見据える存在。`
+  },
+  {
+    id: `jiang_nanguo`,
+    name: `蒋南国`,
+    kana: `ジアン・ナングオ`,
+    latin: `Jiǎng Nánguó`,
+    cast: `演：于謹維`,
+    faction: `apex`,
+    badge: `共同創業`,
+    badgeTone: `camel`,
+    x: 314, y: 134, w: 204, h: 68,
+    bio: `鄧嵐の夫であり、嵐国集団の共同創業者。企業価値と利益を最優先し、福李集団との提携や株価リスクをめぐって妻・鄧嵐とも冷ややかな駆け引きを行う。`
+  },
+
+  /* Block III: 碧宮太太グループ ＆ その家庭 */
+  /* Row 3A (y=280..348) */
+  {
+    id: `feng_jiajing`,
+    name: `馮佳晶`,
+    kana: `フォン・ジアジン`,
+    latin: `Féng Jiājīng`,
+    cast: `演：古力娜扎`,
+    faction: `salon`,
+    badge: `親交`,
+    badgeTone: `camel`,
+    x: 34, y: 280, w: 152, h: 68,
+    bio: `小雪の母で元舞踊家。近隣の住まいを陳岩に紹介し親交を深めるが、夫・叶其聡と姑・田暁華からの「男児出産」の重圧に静かに追い詰められている。`
+  },
+  {
+    id: `ye_qicong`,
+    name: `叶其聡`,
+    kana: `イエ・チーツォン`,
+    latin: `Yè Qícōng`,
+    cast: `演：劉芮麟`,
+    faction: `salon`,
+    badge: `夫`,
+    badgeTone: `bordeaux`,
+    x: 204, y: 280, w: 152, h: 68,
+    bio: `馮佳晶の夫、若手実業家（小叶総）。母・田暁華の意向に逆らえず、妻に対して「息子を産んでこそ家庭に居場所ができる」と高圧的に迫る。`
+  },
+  {
+    id: `tian_xiaohua`,
+    name: `田暁華`,
+    kana: `ティエン・シャオフア`,
+    latin: `Tián Xiǎohuá`,
+    cast: `演：恬妞`,
+    faction: `salon`,
+    badge: `義母`,
+    badgeTone: `bordeaux`,
+    x: 374, y: 280, w: 152, h: 68,
+    bio: `叶其聡の母で馮佳晶の姑。跡継ぎの男児誕生に執着し、嫁の化粧を禁じ、占いで決めた日時・方角まで指示して子作りを管理する支配的な存在。`
+  },
+
+  /* Row 3B (y=390..460) */
+  {
+    id: `wang_shujuan`,
+    name: `王淑娟`,
+    kana: `ワン・シュージュエン`,
+    latin: `Wáng Shūjuān`,
+    cast: `演：隋俊波`,
+    faction: `salon`,
+    badge: `奎尼`,
+    badgeTone: `bordeaux`,
+    x: 32, y: 390, w: 118, h: 70,
+    bio: `李子陽の母（通称・奎尼）。高級シャンパンで虚栄を張るが、夫の仕組んだ写真流出と株価操作の罠で孤立。暖冬宴の夜、陳岩に送られた直後に悲劇を迎える。`
+  },
+  {
+    id: `zhao_yaxin`,
+    name: `趙雅心`,
+    kana: `ジャオ・ヤーシン`,
+    latin: `Zhào Yǎxīn`,
+    cast: `演：朱珠`,
+    faction: `salon`,
+    badge: `美食`,
+    badgeTone: `camel`,
+    x: 158, y: 390, w: 118, h: 70,
+    bio: `美食と社交に長けた碧宮の住人。オークション級の葡萄や苺を持ち込み、暖冬宴の仕切りを通じて鄧嵐との距離を巧みに保ち続ける。`
+  },
+  {
+    id: `zhao_fu`,
+    name: `趙父`,
+    kana: `ジャオ・フー`,
+    latin: `Zhào Fù`,
+    cast: `演：李洪濤`,
+    faction: `salon`,
+    badge: `父`,
+    badgeTone: `camel`,
+    x: 284, y: 390, w: 118, h: 70,
+    bio: `趙雅心の父。華やかな碧宮社交圏の背後で、趙家の家族基盤を支える存在。`
+  },
+  {
+    id: `zheng_wanting`,
+    name: `鄭晩亭`,
+    kana: `ジェン・ワンティン`,
+    latin: `Zhèng Wǎntíng`,
+    cast: `演：張歆芸`,
+    faction: `salon`,
+    badge: `サロン`,
+    badgeTone: `bordeaux`,
+    x: 410, y: 390, w: 118, h: 70,
+    bio: `洗練された生活を送る碧宮のサロン仲間。新参の陳岩や王淑娟に対して優越感や牽制を滲ませ、コミュニティの序列を象徴する。`
+  },
+
+  /* Block I: 陳岩・宋家 ＆ 昭策資本（主人公陣営） */
+  /* Row 1A (y=570..640) */
+  {
+    id: `qin_zong`,
+    name: `秦総`,
+    kana: `チン・ゾン`,
+    latin: `Qín Zǒng`,
+    cast: `演：王同輝`,
+    faction: `core`,
+    badge: `総裁`,
+    badgeTone: `camel`,
+    x: 32, y: 570, w: 128, h: 70,
+    bio: `昭策資本の総裁で陳岩の上司。碧宮購入を知り陳岩の昇進推薦書を提出する一方、「看板となる大型案件」や厳しい責任処理を求める現実主義者。`
+  },
+  {
+    id: `chen_yan`,
+    name: `陳岩`,
+    kana: `チェン・イエン`,
+    latin: `Chén Yán`,
+    cast: `演：唐嫣`,
+    faction: `core`,
+    isLead: true,
+    badge: `主人公`,
+    badgeTone: `bordeaux`,
+    x: 218, y: 570, w: 140, h: 70,
+    bio: `本作の主人公。昭策資本ディレクター、宋河の妻。地方都市から這い上がり碧宮三期を購入して上流階級へ踏み込むが、資本ゲームの闇と人脈の渦に直面する。`
+  },
+  {
+    id: `song_he`,
+    name: `宋河`,
+    kana: `ソン・ハー`,
+    latin: `Sòng Hé`,
+    cast: `演：彭冠英`,
+    faction: `core`,
+    badge: `夫`,
+    badgeTone: `camel`,
+    x: 396, y: 570, w: 132, h: 70,
+    bio: `陳岩の夫（建築設計士／技術者）。堅実派ながら妻の上昇志向を受け止め、住宅購入を支えるため持株を手放して新天地への転職を決断する。`
+  },
+
+  /* Row 1B (y=668..738) */
+  {
+    id: `fu_jie`,
+    name: `付姐`,
+    kana: `フー・ジエ`,
+    latin: `Fù Jiě`,
+    cast: `演：鄔君梅`,
+    faction: `core`,
+    badge: `メンター`,
+    badgeTone: `camel`,
+    x: 34, y: 668, w: 152, h: 70,
+    bio: `上海投資界の重鎮で陳岩が最も信頼する恩師。かつて陳岩の大学進学を支援し、碧宮三期購入を勧めたが、自身も資金難に陥り陳岩へ借金を申し出る。`
+  },
+  {
+    id: `song_mu`,
+    name: `宋母`,
+    kana: `ソン・ムー`,
+    latin: `Sòng Mǔ`,
+    cast: `演：岳紅`,
+    faction: `core`,
+    badge: `実母`,
+    badgeTone: `camel`,
+    x: 204, y: 668, w: 152, h: 70,
+    bio: `宋河の実母であり、陳岩の姑。息子夫婦の暮らしと家族の節目を支える存在。`
+  },
+  {
+    id: `gang_zi`,
+    name: `剛子`,
+    kana: `ガンズー`,
+    latin: `Gāng Zǐ`,
+    cast: `演：王自健`,
+    faction: `core`,
+    badge: `親友`,
+    badgeTone: `camel`,
+    x: 374, y: 668, w: 152, h: 70,
+    bio: `宋河の親友・共同経営者。碧宮の煌びやかな虚栄とは対照的な、等身大で温かい家庭の日常を体現する。`
+  },
+
+  /* Row 1C (y=758..826) */
+  {
+    id: `gangzi_ba`,
+    name: `剛子爸`,
+    kana: `ガンズー・バー`,
+    latin: `Gāngzǐ Bà`,
+    cast: `演：朱時茂`,
+    faction: `core`,
+    badge: `父`,
+    badgeTone: `camel`,
+    x: 204, y: 758, w: 152, h: 68,
+    bio: `剛子の父。孫の世話や家族の食卓を囲む、庶民的で堅実な家族の柱。`
+  },
+  {
+    id: `gangzi_ma`,
+    name: `剛子媽`,
+    kana: `ガンズー・マー`,
+    latin: `Gāngzǐ Mā`,
+    cast: `演：艾麗婭`,
+    faction: `core`,
+    badge: `母`,
+    badgeTone: `camel`,
+    x: 374, y: 758, w: 152, h: 68,
+    bio: `剛子の母。家族の暮らしを温かく見守り、孫に愛情を注ぐ存在。`
+  },
+
+  /* Block IV: 金融・ビジネス・周辺関係者 */
+  /* Row 4A (y=908..976) */
+  {
+    id: `zhou_qiyan`,
+    name: `周啓言`,
+    kana: `ジョウ・チーイエン`,
+    latin: `Zhōu Qǐyán`,
+    cast: `演：付辛博`,
+    faction: `outer`,
+    badge: `金融`,
+    badgeTone: `camel`,
+    x: 32, y: 908, w: 118, h: 68,
+    bio: `投資・金融界に関わるキーパーソン。昭策資本や陳岩をめぐる資本市場の動きに接点を持つ。`
+  },
+  {
+    id: `lao_zhu`,
+    name: `老朱`,
+    kana: `ラオ・ジュー`,
+    latin: `Lǎo Zhū`,
+    cast: `演：沙宝亮`,
+    faction: `outer`,
+    badge: `人脈`,
+    badgeTone: `camel`,
+    x: 158, y: 908, w: 118, h: 68,
+    bio: `ビジネスと人脈を繋ぐ実力者。碧宮の暖冬宴でも鄧嵐から料理と評判を託されるなど上流圏の信頼が厚い。`
+  },
+  {
+    id: `yang_yi`,
+    name: `楊意`,
+    kana: `ヤン・イー`,
+    latin: `Yáng Yì`,
+    cast: `演：王曉晨`,
+    faction: `outer`,
+    badge: `社交`,
+    badgeTone: `camel`,
+    x: 284, y: 908, w: 118, h: 68,
+    bio: `ビジネス・社交圏の関係者。都市のキャリアと人間関係のネットワークを繋ぐ存在。`
+  },
+  {
+    id: `zhai_weiwei`,
+    name: `翟薇薇`,
+    kana: `ジャイ・ウェイウェイ`,
+    latin: `Zhái Wēiwēi`,
+    cast: `演：曾一萱`,
+    faction: `outer`,
+    badge: `投資`,
+    badgeTone: `camel`,
+    x: 410, y: 908, w: 118, h: 68,
+    bio: `投資・ビジネス関係者。金融の最前線で交差するプレイヤーのひとり。`
+  },
+
+  /* Row 4B (y=994..1064) */
+  {
+    id: `tao_shan`,
+    name: `陶姍`,
+    kana: `タオ・シャン`,
+    latin: `Táo Shān`,
+    cast: `演：童蕾`,
+    faction: `outer`,
+    badge: `社交`,
+    badgeTone: `camel`,
+    x: 34, y: 994, w: 152, h: 70,
+    bio: `社交圏に属する女性。碧宮およびビジネス周辺のコミュニティに連なる人物。`
+  },
+  {
+    id: `xiao_wei`,
+    name: `小威`,
+    kana: `シャオ・ウェイ`,
+    latin: `Xiǎo Wēi`,
+    cast: `演：単敬堯`,
+    faction: `outer`,
+    badge: `ジム`,
+    badgeTone: `camel`,
+    x: 204, y: 994, w: 152, h: 70,
+    bio: `周辺関係者。碧宮のジムに新しく着任したフィットネスコーチとして太太たちの空間に出入りする。`
+  },
+  {
+    id: `chang_yin`,
+    name: `常音`,
+    kana: `チャン・イン`,
+    latin: `Cháng Yīn`,
+    cast: `演：趙倩`,
+    faction: `outer`,
+    badge: `周辺`,
+    badgeTone: `camel`,
+    x: 374, y: 994, w: 152, h: 70,
+    bio: `周辺関係者。庶民的な生活圏で家族の日常を支え、都市のもう一つのリアルを映す。`
+  }
+];
+
+/* Orthogonal clean routes & labels */
+const RELATIONS = [
+  {
+    id: `rel_deng_jiang`,
+    from: `deng_lan`,
+    to: `jiang_nanguo`,
+    label: `夫婦・共同創業`,
+    tone: `camel`,
+    dashed: false,
+    pts: [[246, 168], [314, 168]],
+    lx: 280, ly: 168, lw: 84
+  },
+  {
+    id: `rel_deng_wang`,
+    from: `deng_lan`,
+    to: `wang_shujuan`,
+    label: `旧友・訣別`,
+    tone: `bordeaux`,
+    dashed: true,
+    pts: [[100, 202], [100, 229], [14, 229], [14, 425], [32, 425]],
+    lx: 62, ly: 229, lw: 62
+  },
+  {
+    id: `rel_deng_chen`,
+    from: `deng_lan`,
+    to: `chen_yan`,
+    label: `資本・憧憬と牽制`,
+    tone: `silver`,
+    dashed: false,
+    pts: [[200, 202], [200, 229], [364, 229], [364, 514], [308, 514], [308, 570]],
+    lx: 310, ly: 514, lw: 96
+  },
+  {
+    id: `rel_feng_ye`,
+    from: `feng_jiajing`,
+    to: `ye_qicong`,
+    label: `夫婦`,
+    tone: `camel`,
+    dashed: false,
+    pts: [[124, 348], [124, 358], [244, 358], [244, 348]],
+    lx: 184, ly: 358, lw: 34
+  },
+  {
+    id: `rel_ye_tian`,
+    from: `ye_qicong`,
+    to: `tian_xiaohua`,
+    label: `親子`,
+    tone: `camel`,
+    dashed: false,
+    pts: [[316, 348], [316, 358], [416, 358], [416, 348]],
+    lx: 366, ly: 358, lw: 34
+  },
+  {
+    id: `rel_feng_tian`,
+    from: `feng_jiajing`,
+    to: `tian_xiaohua`,
+    label: `義理の親子・跡継ぎ圧力`,
+    tone: `bordeaux`,
+    dashed: true,
+    pts: [[82, 348], [82, 375], [472, 375], [472, 348]],
+    lx: 280, ly: 375, lw: 124
+  },
+  {
+    id: `rel_zhao_pair`,
+    from: `zhao_yaxin`,
+    to: `zhao_fu`,
+    label: `親子`,
+    tone: `camel`,
+    dashed: false,
+    pts: [[236, 460], [236, 470], [343, 470], [343, 460]],
+    lx: 290, ly: 470, lw: 34
+  },
+  {
+    id: `rel_wang_zheng`,
+    from: `wang_shujuan`,
+    to: `zheng_wanting`,
+    label: `虚栄と社交仲間・牽制`,
+    tone: `bordeaux`,
+    dashed: true,
+    pts: [[110, 460], [110, 487], [469, 487], [469, 460]],
+    lx: 290, ly: 487, lw: 120
+  },
+  {
+    id: `rel_feng_chen`,
+    from: `feng_jiajing`,
+    to: `chen_yan`,
+    label: `親交・隣人`,
+    tone: `camel`,
+    dashed: false,
+    pts: [[195, 348], [195, 514], [258, 514], [258, 570]],
+    lx: 196, ly: 514, lw: 66
+  },
+  {
+    id: `rel_wang_chen`,
+    from: `wang_shujuan`,
+    to: `chen_yan`,
+    label: `孤立と救援`,
+    tone: `bordeaux`,
+    dashed: false,
+    pts: [[68, 460], [68, 514], [232, 514], [232, 570]],
+    lx: 98, ly: 514, lw: 66
+  },
+  {
+    id: `rel_deng_zheng`,
+    from: `deng_lan`,
+    to: `zheng_wanting`,
+    label: `頂点・追従`,
+    tone: `bordeaux`,
+    dashed: true,
+    pts: [[230, 202], [230, 229], [540, 229], [540, 425], [528, 425]],
+    lx: 458, ly: 229, lw: 64
+  },
+  {
+    id: `rel_qin_chen`,
+    from: `qin_zong`,
+    to: `chen_yan`,
+    label: `上司と部下`,
+    tone: `silver`,
+    dashed: false,
+    pts: [[160, 605], [218, 605]],
+    lx: 189, ly: 605, lw: 52
+  },
+  {
+    id: `rel_chen_song`,
+    from: `chen_yan`,
+    to: `song_he`,
+    label: `夫婦`,
+    tone: `camel`,
+    dashed: false,
+    pts: [[358, 605], [396, 605]],
+    lx: 377, ly: 605, lw: 30
+  },
+  {
+    id: `rel_fu_chen`,
+    from: `fu_jie`,
+    to: `chen_yan`,
+    label: `メンター`,
+    tone: `silver`,
+    dashed: false,
+    pts: [[110, 668], [110, 654], [244, 654], [244, 640]],
+    lx: 152, ly: 654, lw: 56
+  },
+  {
+    id: `rel_chen_songmu`,
+    from: `chen_yan`,
+    to: `song_mu`,
+    label: `義理の親子`,
+    tone: `camel`,
+    dashed: true,
+    pts: [[286, 640], [286, 668]],
+    lx: 286, ly: 654, lw: 62
+  },
+  {
+    id: `rel_song_songmu`,
+    from: `song_he`,
+    to: `song_mu`,
+    label: `親子`,
+    tone: `camel`,
+    dashed: false,
+    pts: [[418, 640], [418, 654], [338, 654], [338, 668]],
+    lx: 382, ly: 654, lw: 34
+  },
+  {
+    id: `rel_song_gang`,
+    from: `song_he`,
+    to: `gang_zi`,
+    label: `親友・協業`,
+    tone: `camel`,
+    dashed: false,
+    pts: [[476, 640], [476, 668]],
+    lx: 476, ly: 654, lw: 62
+  },
+  {
+    id: `rel_gang_parents`,
+    from: `gang_zi`,
+    to: `gangzi_ba`,
+    label: `親子`,
+    tone: `camel`,
+    dashed: false,
+    pts: [[442, 738], [442, 748], [280, 748], [280, 758]],
+    lx: 338, ly: 748, lw: 34
+  },
+  {
+    id: `rel_gang_ma`,
+    from: `gang_zi`,
+    to: `gangzi_ma`,
+    label: `親子`,
+    tone: `camel`,
+    dashed: false,
+    pts: [[462, 738], [462, 758]],
+    lx: 462, ly: 748, lw: 34
+  },
+  {
+    id: `rel_chen_zhou`,
+    from: `chen_yan`,
+    to: `zhou_qiyan`,
+    label: `金融・資本網`,
+    tone: `silver`,
+    dashed: false,
+    pts: [[228, 640], [228, 654], [192, 654], [192, 856], [91, 856], [91, 908]],
+    lx: 118, ly: 856, lw: 72
+  },
+  {
+    id: `rel_deng_laozhu`,
+    from: `zhao_yaxin`,
+    to: `lao_zhu`,
+    label: `人脈・暖冬宴`,
+    tone: `silver`,
+    dashed: false,
+    pts: [[199, 460], [199, 856], [217, 856], [217, 908]],
+    lx: 226, ly: 856, lw: 72
+  },
+  {
+    id: `rel_chen_zhai`,
+    from: `qin_zong`,
+    to: `zhai_weiwei`,
+    label: `投資・ビジネス`,
+    tone: `silver`,
+    dashed: true,
+    pts: [[96, 640], [96, 654], [26, 654], [26, 856], [469, 856], [469, 908]],
+    lx: 368, ly: 856, lw: 82
+  },
+  {
+    id: `rel_salon_xiaowei`,
+    from: `zheng_wanting`,
+    to: `xiao_wei`,
+    label: `碧宮ジム`,
+    tone: `silver`,
+    dashed: true,
+    pts: [[528, 444], [548, 444], [548, 985], [280, 985], [280, 994]],
+    lx: 332, ly: 985, lw: 58
+  },
+  {
+    id: `rel_gang_changyin`,
+    from: `gang_zi`,
+    to: `chang_yin`,
+    label: `生活圏・周辺`,
+    tone: `camel`,
+    dashed: true,
+    pts: [[526, 703], [538, 703], [538, 1072], [450, 1072], [450, 1064]],
+    lx: 494, ly: 1072, lw: 66
+  },
+  {
+    id: `rel_yang_tao`,
+    from: `yang_yi`,
+    to: `tao_shan`,
+    label: `社交圏`,
+    tone: `silver`,
+    dashed: true,
+    pts: [[343, 976], [343, 985], [110, 985], [110, 994]],
+    lx: 196, ly: 985, lw: 48
+  }
+];
+
+let selectedCharId = null;
+let currentFilter = `all`;
+
+function getToken(name, fallback) {
+  const val = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  return val || fallback;
+}
+
+function getToneStroke(tone) {
+  if (tone === `camel`) return getToken(`--camel`, `#C19A6B`);
+  if (tone === `bordeaux`) return getToken(`--bordeaux-line`, `#B55D67`);
+  return getToken(`--silver-line`, `#D4D1C7`);
+}
+
+function renderNodes() {
+  const container = document.getElementById(`nodes-layer`);
+  if (!container) return;
+  container.innerHTML = ``;
+
+  CHARACTERS.forEach((ch) => {
+    const btn = document.createElement(`button`);
+    btn.type = `button`;
+    btn.className = `char-node` + (ch.isLead ? ` is-lead` : ``);
+    btn.id = `node-${ch.id}`;
+    btn.dataset.id = ch.id;
+    btn.dataset.faction = ch.faction;
+    btn.style.left = ch.x + `px`;
+    btn.style.top = ch.y + `px`;
+    btn.style.width = ch.w + `px`;
+    btn.style.height = ch.h + `px`;
+    btn.setAttribute(`aria-label`, `${ch.name}（${ch.kana} / ${ch.latin}）${ch.cast}`);
+    btn.onclick = function () { selectCharacter(ch.id); };
+
+    const badgeClass = ch.badgeTone === `camel` ? `node-badge is-camel` : `node-badge`;
+    btn.innerHTML = `
+      <div class="node-top">
+        <span class="node-name">${ch.name}</span>
+        <span class="${badgeClass}">${ch.badge}</span>
+      </div>
+      <div class="node-pinyin-wrap">
+        <span class="node-kana">${ch.kana}</span>
+        <span class="node-latin">${ch.latin}</span>
+      </div>
+      <div class="node-cast">${ch.cast}</div>
+    `;
+    container.appendChild(btn);
+  });
+}
+
+function renderRelationsSvg() {
+  const svg = document.getElementById(`relations-svg`);
+  if (!svg) return;
+  const ns = `http://www.w3.org/2000/svg`;
+  svg.innerHTML = ``;
+
+  const bgPillColor = getToken(`--background`, `#202124`);
+
+  RELATIONS.forEach((rel) => {
+    const stroke = getToneStroke(rel.tone);
+    const d = rel.pts.map((pt, idx) => (idx === 0 ? `M` : `L`) + pt[0] + ` ` + pt[1]).join(` `);
+
+    const path = document.createElementNS(ns, `path`);
+    path.setAttribute(`d`, d);
+    path.setAttribute(`class`, `rel-path`);
+    path.setAttribute(`id`, rel.id);
+    path.setAttribute(`data-from`, rel.from);
+    path.setAttribute(`data-to`, rel.to);
+    path.setAttribute(`stroke`, stroke);
+    path.setAttribute(`stroke-width`, `1.25`);
+    path.setAttribute(`stroke-opacity`, `0.84`);
+    if (rel.dashed) {
+      path.setAttribute(`stroke-dasharray`, `4 3`);
+    }
+    svg.appendChild(path);
+
+    const g = document.createElementNS(ns, `g`);
+    g.setAttribute(`class`, `rel-tag-group`);
+    g.setAttribute(`id`, `tag-${rel.id}`);
+    g.setAttribute(`data-from`, rel.from);
+    g.setAttribute(`data-to`, rel.to);
+
+    const rect = document.createElementNS(ns, `rect`);
+    const rw = rel.lw;
+    const rh = 15;
+    rect.setAttribute(`x`, String(rel.lx - rw / 2));
+    rect.setAttribute(`y`, String(rel.ly - rh / 2));
+    rect.setAttribute(`width`, String(rw));
+    rect.setAttribute(`height`, String(rh));
+    rect.setAttribute(`fill`, bgPillColor);
+    rect.setAttribute(`stroke`, stroke);
+    rect.setAttribute(`stroke-width`, `0.85`);
+    g.appendChild(rect);
+
+    const text = document.createElementNS(ns, `text`);
+    text.setAttribute(`x`, String(rel.lx));
+    text.setAttribute(`y`, String(rel.ly + 3.2));
+    text.setAttribute(`text-anchor`, `middle`);
+    text.setAttribute(`font-family`, `'Noto Serif JP', serif`);
+    text.setAttribute(`font-size`, `8.5`);
+    text.setAttribute(`fill`, stroke);
+    text.textContent = rel.label;
+    g.appendChild(text);
+
+    svg.appendChild(g);
+  });
+}
+
+function updateDossier(charId) {
+  const ch = CHARACTERS.find((c) => c.id === charId) || CHARACTERS.find((c) => c.id === `chen_yan`);
+  if (!ch) return;
+
+  const factionLabels = {
+    core: `所属：陳岩・宋家 ＆ 昭策資本（主人公陣営）`,
+    apex: `所属：碧宮の頂点・嵐国集団`,
+    salon: `所属：碧宮太太グループ ＆ その家庭`,
+    outer: `所属：金融・ビジネス・周辺関係者`
+  };
+
+  const titleEl = document.getElementById(`dossier-title`);
+  const subEl = document.getElementById(`dossier-sub`);
+  const bioEl = document.getElementById(`dossier-bio`);
+  const relsEl = document.getElementById(`dossier-rels`);
+  const kickerEl = document.getElementById(`dossier-kicker`);
+
+  if (kickerEl) kickerEl.textContent = selectedCharId ? `Selected Profile` : `Lead Spotlight`;
+  if (titleEl) titleEl.textContent = `${ch.name}（${ch.kana} / ${ch.latin}）`;
+  if (subEl) subEl.textContent = `${ch.cast} ｜ ${factionLabels[ch.faction] || ``}`;
+  if (bioEl) bioEl.textContent = ch.bio;
+
+  if (relsEl) {
+    const linked = RELATIONS.filter((r) => r.from === ch.id || r.to === ch.id);
+    if (linked.length === 0) {
+      relsEl.innerHTML = `<span class="rel-pill">相関図上の周辺ネットワーク人物</span>`;
+    } else {
+      relsEl.innerHTML = linked.map((r) => {
+        const otherId = r.from === ch.id ? r.to : r.from;
+        const other = CHARACTERS.find((c) => c.id === otherId);
+        const otherName = other ? other.name : otherId;
+        return `<span class="rel-pill"><strong>【${r.label}】</strong> ${otherName}</span>`;
+      }).join(``);
+    }
+  }
+}
+
+function applyVisualState() {
+  const relatedIds = new Set();
+  if (selectedCharId) {
+    relatedIds.add(selectedCharId);
+    RELATIONS.forEach((r) => {
+      if (r.from === selectedCharId) relatedIds.add(r.to);
+      if (r.to === selectedCharId) relatedIds.add(r.from);
+    });
+  }
+
+  CHARACTERS.forEach((ch) => {
+    const el = document.getElementById(`node-${ch.id}`);
+    if (!el) return;
+    el.classList.remove(`is-selected`, `is-related`, `is-dimmed`);
+
+    if (selectedCharId) {
+      if (ch.id === selectedCharId) {
+        el.classList.add(`is-selected`);
+      } else if (relatedIds.has(ch.id)) {
+        el.classList.add(`is-related`);
+      } else {
+        el.classList.add(`is-dimmed`);
+      }
+    } else if (currentFilter !== `all` && ch.faction !== currentFilter) {
+      el.classList.add(`is-dimmed`);
+    }
+  });
+
+  RELATIONS.forEach((r) => {
+    const pathEl = document.getElementById(r.id);
+    const tagEl = document.getElementById(`tag-${r.id}`);
+    const fromCh = CHARACTERS.find((c) => c.id === r.from);
+    const toCh = CHARACTERS.find((c) => c.id === r.to);
+
+    let active = true;
+    if (selectedCharId) {
+      active = (r.from === selectedCharId || r.to === selectedCharId);
+    } else if (currentFilter !== `all`) {
+      active = Boolean((fromCh && fromCh.faction === currentFilter) || (toCh && toCh.faction === currentFilter));
+    }
+
+    if (pathEl) {
+      pathEl.setAttribute(`stroke-opacity`, active ? `0.95` : `0.15`);
+      pathEl.setAttribute(`stroke-width`, selectedCharId && active ? `2` : `1.25`);
+    }
+    if (tagEl) {
+      tagEl.style.opacity = active ? `1` : `0.18`;
+    }
+  });
+}
+
+function selectCharacter(id) {
+  selectedCharId = (selectedCharId === id) ? null : id;
+  applyVisualState();
+  updateDossier(selectedCharId || `chen_yan`);
+}
+
+function resetSelection() {
+  selectedCharId = null;
+  currentFilter = `all`;
+  document.querySelectorAll(`.filter-chip`).forEach((chip) => {
+    chip.classList.toggle(`is-active`, chip.dataset.filter === `all`);
+  });
+  applyVisualState();
+  updateDossier(`chen_yan`);
+}
+
+function setFactionFilter(faction, btnEl) {
+  selectedCharId = null;
+  currentFilter = faction;
+  document.querySelectorAll(`.filter-chip`).forEach((chip) => {
+    chip.classList.remove(`is-active`);
+  });
+  if (btnEl) btnEl.classList.add(`is-active`);
+  applyVisualState();
+  const firstInFaction = faction === `all`
+    ? `chen_yan`
+    : (CHARACTERS.find((c) => c.faction === faction) || CHARACTERS[0]).id;
+  updateDossier(firstInFaction);
+}
+
+function scalePosterToViewport() {
+  const viewport = document.getElementById(`poster-viewport`);
+  const stage = document.getElementById(`poster-stage`);
+  if (!viewport || !stage) return;
+  const availW = viewport.clientWidth || 560;
+  const scale = Math.min(1, availW / 560);
+  stage.style.transform = `scale(${scale})`;
+  viewport.style.height = Math.round(1150 * scale) + `px`;
+}
+
+function closePreviewBox() {
+  const box = document.getElementById(`png-preview-box`);
+  if (box) box.classList.remove(`is-open`);
+}
+
+/* High-Resolution 3x Client-Side PNG Canvas Renderer (1680 x 3450px) */
+function drawRoundedOrSharpBox(ctx, x, y, w, h, fill, stroke, lineW) {
+  if (fill) {
+    ctx.fillStyle = fill;
+    ctx.fillRect(x, y, w, h);
+  }
+  if (stroke) {
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = lineW || 1;
+    ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
+  }
+}
+
+function drawTextClipped(ctx, text, x, y, maxW) {
+  let out = text;
+  if (ctx.measureText(out).width <= maxW) {
+    ctx.fillText(out, x, y);
+    return;
+  }
+  while (out.length > 1 && ctx.measureText(out + `…`).width > maxW) {
+    out = out.slice(0, -1);
+  }
+  ctx.fillText(out + `…`, x, y);
+}
+
+async function exportCorrelationPNG() {
+  const btn = document.getElementById(`btn-export-png`);
+  const statusEl = document.getElementById(`export-status`);
+  if (btn) btn.disabled = true;
+  if (statusEl) statusEl.textContent = `高解像度PNG（3x / X投稿用）を生成中…`;
+
+  try {
+    if (document.fonts && document.fonts.ready) {
+      await document.fonts.ready;
+    }
+
+    const SCALE = 3;
+    const W = 560;
+    const H = 1150;
+    const canvas = document.createElement(`canvas`);
+    canvas.width = W * SCALE;
+    canvas.height = H * SCALE;
+    const ctx = canvas.getContext(`2d`);
+    if (!ctx) throw new Error(`Canvas context unavailable`);
+
+    ctx.scale(SCALE, SCALE);
+
+    const cBg = getToken(`--background`, `#202124`);
+    const cLight = getToken(`--concrete-light`, `#35373C`);
+    const cShadow = getToken(`--concrete-shadow`, `#17181A`);
+    const cIvory = getToken(`--on-surface`, `#F5F5F0`);
+    const cIvoryVar = getToken(`--on-surface-variant`, `#ECEBE4`);
+    const cMuted = getToken(`--text-muted`, `#B6B2A8`);
+    const cOutline = getToken(`--outline`, `#524F49`);
+    const cOutlineSoft = getToken(`--outline-variant`, `#3E3C38`);
+    const cCamel = getToken(`--camel`, `#C19A6B`);
+    const cCamelDeep = getToken(`--camel-deep`, `#9E6B38`);
+    const cBordeaux = getToken(`--bordeaux`, `#722F37`);
+    const cBordeauxDeep = getToken(`--bordeaux-deep`, `#581825`);
+    const cBordeauxLine = getToken(`--bordeaux-line`, `#B55D67`);
+    const cSilver = getToken(`--silver-line`, `#D4D1C7`);
+
+    /* 1. Concrete background + natural light gradient from upper-right */
+    const baseGrad = ctx.createLinearGradient(0, 0, W, H);
+    baseGrad.addColorStop(0, cBg);
+    baseGrad.addColorStop(1, cShadow);
+    ctx.fillStyle = baseGrad;
+    ctx.fillRect(0, 0, W, H);
+
+    const lightGrad = ctx.createRadialGradient(W * 0.94, H * 0.12, 10, W * 0.94, H * 0.12, W * 0.85);
+    lightGrad.addColorStop(0, getToken(`--light-cast`, `rgba(76, 79, 86, 0.55)`));
+    lightGrad.addColorStop(1, getToken(`--light-cast-zero`, `rgba(32, 33, 36, 0)`));
+    ctx.fillStyle = lightGrad;
+    ctx.fillRect(0, 0, W, H);
+
+    /* Subtle concrete grain */
+    ctx.fillStyle = getToken(`--sheen-top`, `rgba(255, 255, 255, 0.03)`);
+    for (let gx = 0; gx < W; gx += 4) {
+      for (let gy = 0; gy < H; gy += 4) {
+        if (((gx * 37 + gy * 17) % 11) === 0) {
+          ctx.fillRect(gx, gy, 1.5, 1.5);
+        }
+      }
+    }
+
+    /* Subtle architectural formwork gridlines */
+    ctx.strokeStyle = getToken(`--seam-v`, `rgba(245, 245, 240, 0.028)`);
+    ctx.lineWidth = 1;
+    for (let x = 140; x < W; x += 140) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+    }
+    for (let y = 140; y < H; y += 140) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+    }
+
+    /* Outer hairline frame */
+    drawRoundedOrSharpBox(ctx, 0, 0, W, H, null, cOutline, 1);
+
+    /* 2. Masthead */
+    ctx.textAlign = `center`;
+    ctx.textBaseline = `alphabetic`;
+    ctx.font = `400 10px "Cormorant Garamond", "Noto Serif JP", serif`;
+    ctx.fillStyle = cCamel;
+    ctx.fillText(`D R A M A T I C   C H A R A C T E R   A R C H I T E C T U R E`, W / 2, 34);
+
+    ctx.font = `500 27px "Shippori Mincho", "Noto Serif JP", serif`;
+    ctx.fillStyle = cIvory;
+    ctx.fillText(`此 刻 的 生 活`, W / 2, 64);
+
+    ctx.font = `400 10.5px "Noto Serif JP", serif`;
+    ctx.fillStyle = cIvoryVar;
+    ctx.fillText(`人 物 相 関 図  ―  都 市 と 階 級 、 虚 栄 の 網  ―`, W / 2, 83);
+
+    ctx.strokeStyle = cCamelDeep;
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(22, 94); ctx.lineTo(W - 22, 94); ctx.stroke();
+    ctx.strokeStyle = cBordeaux;
+    ctx.beginPath(); ctx.moveTo(22, 98); ctx.lineTo(W - 22, 98); ctx.stroke();
+
+    /* 3. Faction Boxes */
+    const boxDefault = getToken(`--box-bg-default`, `rgba(30, 31, 34, 0.62)`);
+    const boxApex = getToken(`--box-bg-apex`, `rgba(34, 34, 38, 0.72)`);
+    const boxCore = getToken(`--box-bg-core`, `rgba(35, 29, 31, 0.62)`);
+    const headDefault = getToken(`--box-head-bg`, `rgba(24, 25, 27, 0.78)`);
+    const headCore = getToken(`--box-head-core`, `rgba(88, 24, 37, 0.38)`);
+    const factions = [
+      { top: 104, h: 106, title: `II. 碧宮の頂点・嵐国集団`, en: `THE APEX · LÁNGUÓ GROUP`, border: cCamelDeep, spine: cCamel, fill: boxApex, headBg: headDefault },
+      { top: 248, h: 248, title: `III. 碧宮太太グループ ＆ その家庭`, en: `VANITY, SALON & DOMESTIC FRICTION`, border: cOutline, spine: cBordeaux, fill: boxDefault, headBg: headDefault },
+      { top: 538, h: 300, title: `I. 陳岩・宋家 ＆ 昭策資本（主人公陣営）`, en: `PROTAGONIST AXIS · ZHĀOCÈ CAPITAL`, border: cBordeaux, spine: cBordeauxLine, fill: boxCore, headBg: headCore },
+      { top: 876, h: 204, title: `IV. 金融・ビジネス・周辺関係者`, en: `CAPITAL, SOCIAL & PERIPHERAL`, border: cOutline, spine: cMuted, fill: boxDefault, headBg: headDefault }
+    ];
+
+    factions.forEach((f) => {
+      drawRoundedOrSharpBox(ctx, 22, f.top, 516, f.h, f.fill, f.border, 1);
+      ctx.fillStyle = f.headBg;
+      ctx.fillRect(23, f.top + 1, 514, 23);
+      ctx.fillStyle = f.spine;
+      ctx.fillRect(22, f.top, 3, 24);
+      ctx.strokeStyle = cOutlineSoft;
+      ctx.beginPath(); ctx.moveTo(22, f.top + 24); ctx.lineTo(538, f.top + 24); ctx.stroke();
+
+      ctx.textAlign = `left`;
+      ctx.font = `500 11px "Shippori Mincho", "Noto Serif JP", serif`;
+      ctx.fillStyle = cIvory;
+      ctx.fillText(f.title, 33, f.top + 16);
+
+      ctx.textAlign = `right`;
+      ctx.font = `400 8.5px "Cormorant Garamond", "Noto Serif JP", serif`;
+      ctx.fillStyle = cCamel;
+      ctx.fillText(f.en, 528, f.top + 15.5);
+    });
+
+    /* 4. Relationship Lines & Labels */
+    RELATIONS.forEach((rel) => {
+      const stroke = rel.tone === `camel` ? cCamel : (rel.tone === `bordeaux` ? cBordeauxLine : cSilver);
+      ctx.save();
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = 1.25;
+      ctx.globalAlpha = 0.88;
+      if (rel.dashed) ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      rel.pts.forEach((pt, idx) => {
+        if (idx === 0) ctx.moveTo(pt[0], pt[1]);
+        else ctx.lineTo(pt[0], pt[1]);
+      });
+      ctx.stroke();
+      ctx.restore();
+
+      const rw = rel.lw;
+      const rh = 15;
+      drawRoundedOrSharpBox(ctx, rel.lx - rw / 2, rel.ly - rh / 2, rw, rh, cBg, stroke, 0.9);
+      ctx.textAlign = `center`;
+      ctx.font = `400 8.5px "Noto Serif JP", serif`;
+      ctx.fillStyle = stroke;
+      ctx.fillText(rel.label, rel.lx, rel.ly + 3.2);
+    });
+
+    /* 5. Character Nodes */
+    const nodeBg = getToken(`--node-bg`, `rgba(38, 40, 44, 0.92)`);
+    const nodeLeadBg = getToken(`--node-bg-lead`, `rgba(54, 30, 35, 0.92)`);
+    const badgeCamelBg = getToken(`--badge-bg-camel`, `rgba(158, 107, 56, 0.22)`);
+    const badgeBordeauxBg = getToken(`--badge-bg-bordeaux`, `rgba(88, 24, 37, 0.65)`);
+    const nodeDivColor = getToken(`--node-divider`, `rgba(245, 245, 240, 0.08)`);
+
+    CHARACTERS.forEach((ch) => {
+      const bg = ch.isLead ? nodeLeadBg : nodeBg;
+      const border = ch.isLead ? cBordeauxLine : cOutline;
+      const spine = ch.faction === `apex` ? cCamel
+        : (ch.faction === `core` ? cBordeauxLine
+        : (ch.faction === `salon` ? cBordeaux : cMuted));
+
+      drawRoundedOrSharpBox(ctx, ch.x, ch.y, ch.w, ch.h, bg, border, 1);
+      ctx.fillStyle = spine;
+      ctx.fillRect(ch.x, ch.y, 2, ch.h);
+
+      /* Name */
+      ctx.textAlign = `left`;
+      ctx.font = `600 14px "Shippori Mincho", "Noto Serif JP", serif`;
+      ctx.fillStyle = cIvory;
+      ctx.fillText(ch.name, ch.x + 8, ch.y + 18);
+
+      /* Role Badge */
+      ctx.font = `400 8.5px "Noto Serif JP", serif`;
+      const bw = Math.ceil(ctx.measureText(ch.badge).width) + 8;
+      const bx = ch.x + ch.w - bw - 7;
+      const by = ch.y + 7;
+      const bFill = ch.badgeTone === `camel` ? badgeCamelBg : badgeBordeauxBg;
+      const bStroke = ch.badgeTone === `camel` ? cCamelDeep : cBordeaux;
+      drawRoundedOrSharpBox(ctx, bx, by, bw, 13, bFill, bStroke, 0.85);
+      ctx.textAlign = `center`;
+      ctx.fillStyle = ch.badgeTone === `camel` ? cCamel : cIvoryVar;
+      ctx.fillText(ch.badge, bx + bw / 2, by + 9.5);
+
+      /* Pinyin Katakana & Romanized */
+      ctx.textAlign = `left`;
+      const textMaxW = ch.w - 16;
+      ctx.font = `400 9px "Noto Serif JP", serif`;
+      ctx.fillStyle = cIvoryVar;
+      drawTextClipped(ctx, ch.kana, ch.x + 8, ch.y + 32, textMaxW);
+
+      ctx.font = `italic 400 9.5px "Cormorant Garamond", "Noto Serif JP", serif`;
+      ctx.fillStyle = cMuted;
+      drawTextClipped(ctx, ch.latin, ch.x + 8, ch.y + 43.5, textMaxW);
+
+      /* Divider + Cast */
+      ctx.strokeStyle = nodeDivColor;
+      ctx.lineWidth = 0.8;
+      ctx.beginPath();
+      ctx.moveTo(ch.x + 8, ch.y + 49);
+      ctx.lineTo(ch.x + ch.w - 7, ch.y + 49);
+      ctx.stroke();
+
+      ctx.font = `400 10px "Noto Serif JP", serif`;
+      ctx.fillStyle = cCamel;
+      drawTextClipped(ctx, ch.cast, ch.x + 8, ch.y + 61, textMaxW);
+    });
+
+    /* 6. Footer Legend & Credit */
+    ctx.strokeStyle = cOutline;
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(22, 1090); ctx.lineTo(W - 22, 1090); ctx.stroke();
+
+    const legItems = [
+      { x: 24, color: cCamel, dashed: false, label: `家族・婚姻・親交` },
+      { x: 192, color: cSilver, dashed: false, label: `師弟・業務・人脈` },
+      { x: 364, color: cBordeauxLine, dashed: true, label: `牽制・圧力・虚栄・孤立` }
+    ];
+    legItems.forEach((item) => {
+      ctx.save();
+      ctx.strokeStyle = item.color;
+      ctx.lineWidth = 2;
+      if (item.dashed) ctx.setLineDash([4, 3]);
+      ctx.beginPath(); ctx.moveTo(item.x, 1106); ctx.lineTo(item.x + 18, 1106); ctx.stroke();
+      ctx.restore();
+      ctx.textAlign = `left`;
+      ctx.font = `400 9.5px "Noto Serif JP", serif`;
+      ctx.fillStyle = cIvoryVar;
+      ctx.fillText(item.label, item.x + 24, 1109.5);
+    });
+
+    ctx.textAlign = `left`;
+    ctx.font = `400 8.5px "Noto Serif JP", serif`;
+    ctx.fillStyle = cMuted;
+    ctx.fillText(`出典：ドラマ『此刻的生活』脚本抜粋 ＆ 公式キャスト情報`, 24, 1129);
+
+    ctx.textAlign = `right`;
+    ctx.fillText(`ALL 24 CAST · X VERTICAL EDITION`, W - 24, 1129);
+
+    /* Export & Download */
+    const dataUrl = canvas.toDataURL(`image/png`);
+    const previewImg = document.getElementById(`png-preview-img`);
+    const previewBox = document.getElementById(`png-preview-box`);
+    if (previewImg) previewImg.src = dataUrl;
+    if (previewBox) previewBox.classList.add(`is-open`);
+
+    const link = document.createElement(`a`);
+    link.download = `此刻的生活_人物相関図_X投稿用.png`;
+    link.href = dataUrl;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+
+    if (statusEl) {
+      statusEl.textContent = `PNG生成完了（1680×3450px）― ダウンロード＆下欄プレビューから保存できます`;
+    }
+  } catch (err) {
+    if (statusEl) {
+      statusEl.textContent = `PNG生成エラー：ブラウザ環境をご確認のうえ再試行してください`;
+    }
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+document.addEventListener(`DOMContentLoaded`, function () {
+  renderNodes();
+  renderRelationsSvg();
+  updateDossier(`chen_yan`);
+  scalePosterToViewport();
+  window.addEventListener(`resize`, scalePosterToViewport);
+});
+</script>
+</body>
+</html>
