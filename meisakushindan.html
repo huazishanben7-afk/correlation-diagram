@@ -1,0 +1,2060 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="showroom">
+  <title>中国ドラマ名作 4大タイプ別推薦フローチャート</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page & pearl frosted surfaces */
+      --background: #f7f8fc;
+      --surface-container-low: #ffffff;
+      --surface-container: #eef0f6;
+      --surface-container-high: #e3e6f0;
+
+      /* White glassmorphism tokens */
+      --glass-bg: rgba(255, 255, 255, 0.80);
+      --glass-node-bg: rgba(255, 255, 255, 0.92);
+      --glass-border: rgba(255, 255, 255, 0.94);
+      --glass-edge: rgba(203, 213, 225, 0.55);
+      --glass-shadow:
+        0 4px 16px rgba(17, 24, 39, 0.04),
+        0 20px 52px rgba(17, 24, 39, 0.07),
+        inset 0 1px 0 rgba(255, 255, 255, 0.98);
+      --glass-node-shadow:
+        0 2px 8px rgba(17, 24, 39, 0.04),
+        0 8px 24px rgba(17, 24, 39, 0.05);
+      --glass-node-shadow-hover:
+        0 8px 20px rgba(17, 24, 39, 0.07),
+        0 16px 36px rgba(17, 24, 39, 0.08);
+      --glass-blur: blur(20px) saturate(150%);
+
+      /* Pastel ambient bokeh orbs */
+      --orb-gold: rgba(217, 179, 102, 0.20);
+      --orb-navy: rgba(110, 148, 222, 0.16);
+      --orb-coral: rgba(232, 134, 158, 0.18);
+      --orb-teal: rgba(94, 194, 182, 0.16);
+      --orb-lavender: rgba(168, 139, 228, 0.18);
+
+      /* Ink - high contrast dark charcoal */
+      --on-surface: #111827;
+      --on-surface-secondary: #1f2937;
+      --on-surface-variant: #374151;
+      --on-surface-subtle: #4b5563;
+
+      /* Rules */
+      --outline: #cbd5e1;
+      --outline-variant: #e2e8f0;
+
+      /* Base Showroom accents */
+      --primary: #1e3a8a;
+      --on-primary: #ffffff;
+      --primary-container: #eff4fb;
+      --on-primary-container: #172c6b;
+      --secondary: #9a6d18;
+      --tertiary: #111827;
+      --error: #b91c1c;
+      --on-error: #ffffff;
+
+      /* Semantic */
+      --positive: #0f766e;
+      --positive-bg: #ecfdf5;
+      --warning: #b45309;
+      --focus: #1d4ed8;
+
+      /* Theme 1: Champagne Gold (Overall) */
+      --gold-accent: #b48327;
+      --gold-ink: #7c560d;
+      --gold-tint: #fbf6ea;
+      --gold-border: #e5cfa0;
+      --gold-badge-bg: #9a6d18;
+      --gold-badge-text: #ffffff;
+      --gold-glow: rgba(180, 131, 39, 0.18);
+
+      /* Theme 2: Deep Navy (Pattern 1) */
+      --navy-accent: #1e3a8a;
+      --navy-ink: #172c6b;
+      --navy-tint: #eff4fb;
+      --navy-border: #bdd0ee;
+      --navy-badge-bg: #1e3a8a;
+      --navy-badge-text: #ffffff;
+      --navy-glow: rgba(30, 58, 138, 0.16);
+
+      /* Theme 3: Coral Ruby Red (Pattern 2) */
+      --coral-accent: #be3455;
+      --coral-ink: #991f3d;
+      --coral-tint: #fdf1f4;
+      --coral-border: #f2c2cd;
+      --coral-badge-bg: #be3455;
+      --coral-badge-text: #ffffff;
+      --coral-glow: rgba(190, 52, 85, 0.16);
+
+      /* Theme 4: Teal (Pattern 3) */
+      --teal-accent: #0f766e;
+      --teal-ink: #0c5c56;
+      --teal-tint: #eefaf8;
+      --teal-border: #b2e2dc;
+      --teal-badge-bg: #0f766e;
+      --teal-badge-text: #ffffff;
+      --teal-glow: rgba(15, 118, 110, 0.16);
+
+      /* Theme 5: Lavender Purple (Pattern 4) */
+      --lavender-accent: #6d44b8;
+      --lavender-ink: #553196;
+      --lavender-tint: #f5f1fc;
+      --lavender-border: #d5c4f1;
+      --lavender-badge-bg: #6d44b8;
+      --lavender-badge-text: #ffffff;
+      --lavender-glow: rgba(109, 68, 184, 0.16);
+
+      /* Data series */
+      --data-1: #9a6d18;
+      --data-2: #1e3a8a;
+      --data-3: #be3455;
+      --data-4: #0f766e;
+      --data-5: #6d44b8;
+      --data-context: #94a3b8;
+
+      /* Active card theme defaults (overridden per card) */
+      --chart-accent: var(--gold-accent);
+      --chart-ink: var(--gold-ink);
+      --chart-tint: var(--gold-tint);
+      --chart-border: var(--gold-border);
+      --chart-badge-bg: var(--gold-badge-bg);
+      --chart-badge-text: var(--gold-badge-text);
+      --chart-glow: var(--gold-glow);
+
+      /* Fonts (Noto Sans JP first for non-Latin) */
+      --font-headline: 'Noto Sans JP', 'Inter Tight', sans-serif;
+      --font-body: 'Noto Sans JP', 'Inter', sans-serif;
+      --font-label: 'Noto Sans JP', 'Inter', sans-serif;
+
+      /* Type scale */
+      --display-size: clamp(1.875rem, 1.35rem + 2.2vw, 2.75rem);
+      --headline-size: clamp(1.375rem, 1.15rem + 0.9vw, 1.75rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+      --body-size: clamp(1rem, 0.96rem + 0.18vw, 1.0625rem);
+      --label-size: 0.8125rem;
+
+      /* Shape */
+      --rounded: 9999px;
+      --rounded-md: 0.875rem;
+      --rounded-lg: 1.25rem;
+      --rounded-xl: 1.5rem;
+      --rounded-full: 9999px;
+
+      /* Style effects */
+      --headline-tracking: -0.015em;
+      --tile-shadow-hover: var(--glass-node-shadow-hover);
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 140ms;
+      --dur-short: 240ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html {
+      scroll-behavior: smooth;
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      position: relative;
+      min-height: 100vh;
+    }
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    /* Ambient pearlescent background glow layer */
+    .ambient-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 12% 10%, var(--orb-gold) 0%, transparent 42%),
+        radial-gradient(circle at 88% 16%, var(--orb-navy) 0%, transparent 40%),
+        radial-gradient(circle at 18% 52%, var(--orb-coral) 0%, transparent 42%),
+        radial-gradient(circle at 86% 62%, var(--orb-teal) 0%, transparent 42%),
+        radial-gradient(circle at 48% 92%, var(--orb-lavender) 0%, transparent 45%),
+        var(--background);
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-xl);
+      padding: var(--space-lg) var(--space-lg) var(--space-3xl);
+      max-width: 1240px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Hero header stack */
+    .headline-stack {
+      text-align: center;
+      padding-block: var(--space-xl) var(--space-md);
+    }
+    .headline-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      background: var(--glass-bg);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-node-shadow);
+      color: var(--gold-ink);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      letter-spacing: 0;
+      margin-bottom: var(--space-md);
+    }
+    .headline-stack h1 {
+      margin: 0 auto;
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 900;
+      letter-spacing: var(--headline-tracking);
+      line-height: 1.2;
+      color: var(--on-surface);
+      max-width: 24ch;
+    }
+    .headline-stack .lede {
+      color: var(--on-surface-variant);
+      font-size: var(--body-size);
+      font-weight: 500;
+      max-width: 54ch;
+      margin: var(--space-md) auto 0;
+    }
+
+    /* Quick jump navigation pills */
+    .quick-nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: var(--space-sm);
+      margin-top: var(--space-lg);
+    }
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded-full);
+      background: var(--glass-bg);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-node-shadow);
+      color: var(--on-surface);
+      font-size: 0.875rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+    .nav-pill:hover {
+      transform: translateY(-2px);
+      background: var(--surface-container-low);
+      box-shadow: var(--glass-node-shadow-hover);
+    }
+    .nav-pill:focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+    .nav-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: var(--rounded-full);
+      flex-shrink: 0;
+    }
+    .nav-dot--gold { background-color: var(--gold-accent); }
+    .nav-dot--navy { background-color: var(--navy-accent); }
+    .nav-dot--coral { background-color: var(--coral-accent); }
+    .nav-dot--teal { background-color: var(--teal-accent); }
+    .nav-dot--lavender { background-color: var(--lavender-accent); }
+
+    /* Theme assignment classes */
+    .theme-gold {
+      --chart-accent: var(--gold-accent);
+      --chart-ink: var(--gold-ink);
+      --chart-tint: var(--gold-tint);
+      --chart-border: var(--gold-border);
+      --chart-badge-bg: var(--gold-badge-bg);
+      --chart-badge-text: var(--gold-badge-text);
+      --chart-glow: var(--gold-glow);
+    }
+    .theme-navy {
+      --chart-accent: var(--navy-accent);
+      --chart-ink: var(--navy-ink);
+      --chart-tint: var(--navy-tint);
+      --chart-border: var(--navy-border);
+      --chart-badge-bg: var(--navy-badge-bg);
+      --chart-badge-text: var(--navy-badge-text);
+      --chart-glow: var(--navy-glow);
+    }
+    .theme-coral {
+      --chart-accent: var(--coral-accent);
+      --chart-ink: var(--coral-ink);
+      --chart-tint: var(--coral-tint);
+      --chart-border: var(--coral-border);
+      --chart-badge-bg: var(--coral-badge-bg);
+      --chart-badge-text: var(--coral-badge-text);
+      --chart-glow: var(--coral-glow);
+    }
+    .theme-teal {
+      --chart-accent: var(--teal-accent);
+      --chart-ink: var(--teal-ink);
+      --chart-tint: var(--teal-tint);
+      --chart-border: var(--teal-border);
+      --chart-badge-bg: var(--teal-badge-bg);
+      --chart-badge-text: var(--teal-badge-text);
+      --chart-glow: var(--teal-glow);
+    }
+    .theme-lavender {
+      --chart-accent: var(--lavender-accent);
+      --chart-ink: var(--lavender-ink);
+      --chart-tint: var(--lavender-tint);
+      --chart-border: var(--lavender-border);
+      --chart-badge-bg: var(--lavender-badge-bg);
+      --chart-badge-text: var(--lavender-badge-text);
+      --chart-glow: var(--lavender-glow);
+    }
+
+    /* Charts stack */
+    .charts-stack {
+      display: grid;
+      gap: var(--space-2xl);
+    }
+
+    /* Frosted white glass card */
+    .chart-card {
+      position: relative;
+      background: var(--glass-bg);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--rounded-xl);
+      box-shadow: var(--glass-shadow);
+      padding: var(--space-xl);
+      container-type: inline-size;
+      transition: box-shadow var(--dur-long) var(--ease-out), transform var(--dur-long) var(--ease-out);
+    }
+    .chart-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 4px;
+      border-radius: var(--rounded-xl) var(--rounded-xl) 0 0;
+      background-color: var(--chart-accent);
+      opacity: 0.9;
+      pointer-events: none;
+    }
+    .chart-card.is-highlighted {
+      box-shadow:
+        0 0 0 3px var(--chart-accent),
+        var(--glass-shadow);
+    }
+
+    /* Card header */
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding-bottom: var(--space-lg);
+      border-bottom: 1px solid var(--outline-variant);
+      margin-bottom: var(--space-xl);
+    }
+    .card-title-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .card-badge {
+      display: inline-flex;
+      align-items: center;
+      align-self: flex-start;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      background-color: var(--chart-badge-bg);
+      color: var(--chart-badge-text);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      letter-spacing: 0;
+      line-height: 1.3;
+    }
+    .card-title {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 900;
+      color: var(--on-surface);
+      line-height: 1.25;
+      letter-spacing: var(--headline-tracking);
+    }
+
+    /* Action controls inside card header */
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .btn-reset {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded-full);
+      background: var(--glass-node-bg);
+      border: 1px solid var(--outline);
+      color: var(--on-surface-variant);
+      font-size: 0.875rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .btn-reset:hover {
+      background: var(--surface-container);
+      color: var(--on-surface);
+    }
+    .btn-reset:focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+    .btn-reset[hidden] {
+      display: none;
+    }
+
+    .btn-save-png {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg);
+      border-radius: var(--rounded-full);
+      border: 1px solid var(--chart-border);
+      background-color: var(--chart-badge-bg);
+      color: var(--chart-badge-text);
+      font-size: 0.9375rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 2px 10px var(--chart-glow);
+      transition: transform var(--dur-micro) var(--ease-out), opacity var(--dur-micro) var(--ease-out), box-shadow var(--dur-short) var(--ease-out);
+    }
+    .btn-save-png:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px var(--chart-glow);
+      opacity: 0.94;
+    }
+    .btn-save-png:active:not(:disabled) {
+      transform: translateY(0);
+    }
+    .btn-save-png:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+    .btn-save-png.is-success {
+      background-color: var(--positive);
+      border-color: var(--positive);
+      color: var(--on-primary);
+    }
+    .btn-save-png.is-error {
+      background-color: var(--error);
+      border-color: var(--error);
+      color: var(--on-error);
+    }
+    .btn-save-png:focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Binary tree layout */
+    .tree-stage {
+      position: relative;
+      display: grid;
+      gap: var(--space-xl);
+      padding-block: var(--space-xs);
+    }
+    .tree-svg-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+      overflow: visible;
+    }
+    .tree-connector {
+      fill: none;
+      stroke: var(--chart-border);
+      stroke-width: 2.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: stroke var(--dur-short) var(--ease-out), stroke-width var(--dur-short) var(--ease-out), opacity var(--dur-short) var(--ease-out);
+    }
+    .tree-connector.is-active {
+      stroke: var(--chart-accent);
+      stroke-width: 3.5;
+      opacity: 1;
+    }
+    .tree-connector.is-dimmed {
+      opacity: 0.35;
+    }
+    .tree-arrow {
+      fill: var(--chart-border);
+      transition: fill var(--dur-short) var(--ease-out), opacity var(--dur-short) var(--ease-out);
+    }
+    .tree-arrow.is-active {
+      fill: var(--chart-accent);
+      opacity: 1;
+    }
+    .tree-arrow.is-dimmed {
+      opacity: 0.35;
+    }
+
+    /* Tree rows */
+    .tree-row-root {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      justify-content: center;
+    }
+    .tree-row-branches {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-lg);
+      align-items: stretch;
+    }
+    .tree-row-leaves {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-md);
+      align-items: stretch;
+    }
+
+    /* Node cards */
+    .node-root-box {
+      width: min(500px, 100%);
+      background: var(--glass-node-bg);
+      border: 1.5px solid var(--chart-border);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--glass-node-shadow);
+      padding: var(--space-md) var(--space-lg);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .crown-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      background-color: var(--chart-tint);
+      border: 1px solid var(--chart-border);
+      color: var(--chart-ink);
+      font-size: 0.875rem;
+      font-weight: 900;
+      line-height: 1.3;
+    }
+    .drama-title-root {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: clamp(1.375rem, 1.2rem + 0.6vw, 1.625rem);
+      font-weight: 900;
+      color: var(--on-surface);
+      line-height: 1.25;
+    }
+    .question-box {
+      width: 100%;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded-md);
+      background-color: var(--chart-tint);
+      border: 1px solid var(--chart-border);
+      color: var(--on-surface);
+      font-size: 1rem;
+      font-weight: 700;
+      line-height: 1.45;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+    }
+    .q-mark {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: var(--rounded-full);
+      background-color: var(--chart-badge-bg);
+      color: var(--chart-badge-text);
+      font-size: 0.8125rem;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    /* Interactive branch & leaf buttons */
+    .node-btn {
+      width: 100%;
+      height: 100%;
+      text-align: center;
+      background: var(--glass-node-bg);
+      border: 1.5px solid var(--glass-edge);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--glass-node-shadow);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      cursor: pointer;
+      color: var(--on-surface);
+      transition:
+        transform var(--dur-short) var(--ease-out),
+        box-shadow var(--dur-short) var(--ease-out),
+        background-color var(--dur-micro) var(--ease-out),
+        opacity var(--dur-short) var(--ease-out);
+    }
+    .node-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--glass-node-shadow-hover);
+      background-color: var(--surface-container-low);
+    }
+    .node-btn:focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+    .node-btn.is-active {
+      background-color: var(--surface-container-low);
+      box-shadow:
+        0 0 0 2.5px var(--chart-accent),
+        0 10px 26px var(--chart-glow);
+    }
+    .node-btn.is-dimmed {
+      opacity: 0.56;
+    }
+
+    .choice-tag {
+      display: inline-block;
+      width: 100%;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded-md);
+      background-color: var(--chart-tint);
+      border: 1px solid var(--chart-border);
+      color: var(--chart-ink);
+      font-size: 0.9375rem;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+    .node-btn.is-active .choice-tag {
+      background-color: var(--chart-badge-bg);
+      border-color: var(--chart-badge-bg);
+      color: var(--chart-badge-text);
+    }
+
+    .drama-title-branch {
+      margin: var(--space-xs) 0;
+      font-family: var(--font-headline);
+      font-size: clamp(1.1875rem, 1.05rem + 0.45vw, 1.375rem);
+      font-weight: 900;
+      color: var(--on-surface);
+      line-height: 1.3;
+    }
+    .drama-title-leaf {
+      margin: var(--space-xs) 0;
+      font-family: var(--font-headline);
+      font-size: clamp(1.125rem, 1rem + 0.35vw, 1.25rem);
+      font-weight: 900;
+      color: var(--on-surface);
+      line-height: 1.35;
+    }
+    .sub-question {
+      width: 100%;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded-md);
+      background-color: var(--surface-container);
+      color: var(--on-surface-secondary);
+      font-size: 0.9375rem;
+      font-weight: 700;
+      line-height: 1.4;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+    }
+
+    /* Overall chart leaf destination styling */
+    .overall-dest-badge {
+      display: inline-block;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded-full);
+      font-size: var(--label-size);
+      font-weight: 700;
+      line-height: 1.3;
+    }
+    .overall-dest-badge--navy { background-color: var(--navy-badge-bg); color: var(--navy-badge-text); }
+    .overall-dest-badge--coral { background-color: var(--coral-badge-bg); color: var(--coral-badge-text); }
+    .overall-dest-badge--teal { background-color: var(--teal-badge-bg); color: var(--teal-badge-text); }
+    .overall-dest-badge--lavender { background-color: var(--lavender-badge-bg); color: var(--lavender-badge-text); }
+
+    .overall-jump-cue {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      color: var(--chart-ink);
+      font-size: var(--label-size);
+      font-weight: 700;
+      margin-top: var(--space-xs);
+    }
+
+    /* Inline PNG download preview drawer (appears only after export) */
+    .export-status-bar {
+      margin-top: var(--space-lg);
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded-md);
+      background-color: var(--positive-bg);
+      border: 1px solid var(--teal-border);
+      color: var(--teal-ink);
+      font-size: 0.875rem;
+      font-weight: 700;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .export-status-bar[hidden] {
+      display: none;
+    }
+    .export-reopen-link {
+      color: var(--teal-ink);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      font-weight: 700;
+      background: transparent;
+      border: 0;
+      padding: var(--space-xs) var(--space-sm);
+      cursor: pointer;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    /* Mobile / narrow container layout */
+    .mobile-tree-stack {
+      display: none;
+      gap: var(--space-md);
+    }
+
+    @container (max-width: 760px) {
+      .tree-stage {
+        display: none;
+      }
+      .mobile-tree-stack {
+        display: grid;
+      }
+    }
+
+    .mobile-branch-group {
+      display: grid;
+      gap: var(--space-sm);
+      padding: var(--space-md);
+      border-radius: var(--rounded-lg);
+      background: var(--glass-node-bg);
+      border: 1px solid var(--chart-border);
+    }
+    .mobile-leaves-pair {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+      padding-left: var(--space-md);
+      border-left: 3px solid var(--chart-accent);
+    }
+    @media (max-width: 520px) {
+      .mobile-leaves-pair {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Source note footer */
+    .source-footer {
+      text-align: center;
+      padding: var(--space-lg) var(--space-md);
+      color: var(--on-surface-subtle);
+      font-size: 0.875rem;
+      font-weight: 500;
+      border-top: 1px solid var(--outline-variant);
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md) var(--space-sm) var(--space-2xl);
+        gap: var(--space-lg);
+      }
+      .chart-card {
+        padding: var(--space-lg) var(--space-md);
+      }
+      .card-header {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .card-actions {
+        justify-content: flex-start;
+      }
+      .btn-save-png {
+        width: 100%;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-canvas" aria-hidden="true"></div>
+
+  <main class="page-grid">
+    <header class="headline-stack">
+      <div class="headline-eyebrow">名作中国ドラマ・ガイド図解</div>
+      <h1>4大タイプ別 推薦フローチャート</h1>
+      <p class="lede">気分や好みの選択肢をタップしておすすめ作品をたどれます。各チャートは高解像度PNG画像としてそのまま保存できます。</p>
+
+      <nav class="quick-nav" aria-label="フローチャート一覧へ移動">
+        <button type="button" class="nav-pill" onclick="scrollToChart('chart-overall')">
+          <span class="nav-dot nav-dot--gold" aria-hidden="true"></span>全体診断
+        </button>
+        <button type="button" class="nav-pill" onclick="scrollToChart('chart-pattern-1')">
+          <span class="nav-dot nav-dot--navy" aria-hidden="true"></span>パターン1 歴史・知略
+        </button>
+        <button type="button" class="nav-pill" onclick="scrollToChart('chart-pattern-2')">
+          <span class="nav-dot nav-dot--coral" aria-hidden="true"></span>パターン2 女性・後宮
+        </button>
+        <button type="button" class="nav-pill" onclick="scrollToChart('chart-pattern-3')">
+          <span class="nav-dot nav-dot--teal" aria-hidden="true"></span>パターン3 武侠・絆
+        </button>
+        <button type="button" class="nav-pill" onclick="scrollToChart('chart-pattern-4')">
+          <span class="nav-dot nav-dot--lavender" aria-hidden="true"></span>パターン4 仙侠ロマンス
+        </button>
+      </nav>
+    </header>
+
+    <section id="charts-container" class="charts-stack" aria-label="フローチャート集"></section>
+
+    <footer class="source-footer">
+      出典：『私の中の名作中国ドラマ』推薦集計データをもとに構成した4大タイプ別推薦フローチャート
+    </footer>
+  </main>
+
+  <script>
+    const CHARTS = [
+      {
+        id: `chart-overall`,
+        key: `overall`,
+        themeClass: `theme-gold`,
+        themeKey: `gold`,
+        badge: `全体診断`,
+        title: `今夜の気分で選ぶ 4大タイプ診断`,
+        filename: `中国ドラマ_全体診断_4大タイプ.png`,
+        isOverall: true,
+        root: {
+          crown: ``,
+          drama: ``,
+          question: `今夜、どんな世界に浸りたい？`
+        },
+        branches: {
+          L: {
+            choice: `［左］地に足のついた重厚な歴史・人間劇`,
+            drama: ``,
+            question: `次に求めるものは？`,
+            leaves: {
+              LL: {
+                choice: `［左］息もつかせぬ男たちの頭脳戦`,
+                badge: `【パターン1】`,
+                title: `本格歴史・知略系`,
+                destTheme: `navy`,
+                targetId: `chart-pattern-1`
+              },
+              LR: {
+                choice: `［右］逆境から立ち上がる女性の生き様と愛`,
+                badge: `【パターン2】`,
+                title: `女性サクセス・後宮・お屋敷劇`,
+                destTheme: `coral`,
+                targetId: `chart-pattern-2`
+              }
+            }
+          },
+          R: {
+            choice: `［右］日常を忘れる美しき虚構・ファンタジー`,
+            drama: ``,
+            question: `次に求めるものは？`,
+            leaves: {
+              RL: {
+                choice: `［左］背中を預け合う唯一無二の絆`,
+                badge: `【パターン3】`,
+                title: `武侠・絆・ブロマンス系`,
+                destTheme: `teal`,
+                targetId: `chart-pattern-3`
+              },
+              RR: {
+                choice: `［右］何世にもわたる切ない壮大な純愛`,
+                badge: `【パターン4】`,
+                title: `仙侠ファンタジーロマンス`,
+                destTheme: `lavender`,
+                targetId: `chart-pattern-4`
+              }
+            }
+          }
+        }
+      },
+      {
+        id: `chart-pattern-1`,
+        key: `pattern1`,
+        themeClass: `theme-navy`,
+        themeKey: `navy`,
+        badge: `パターン1`,
+        title: `本格歴史・知略系`,
+        filename: `中国ドラマ_パターン1_本格歴史知略系.png`,
+        isOverall: false,
+        root: {
+          crown: `まずはここから！`,
+          drama: `『琅琊榜』`,
+          question: `次に求めるものは？`
+        },
+        branches: {
+          L: {
+            choice: `［左］スカッと笑えて知的な痛快エンタメ`,
+            drama: `『慶余年』`,
+            question: `さらに求めるものは？`,
+            leaves: {
+              LL: {
+                choice: `［左］緊迫の密偵サスペンス`,
+                drama: `『風起隴西』`
+              },
+              LR: {
+                choice: `［右］息詰まる24時間タイムリミット`,
+                drama: `『長安二十四時』`
+              }
+            }
+          },
+          R: {
+            choice: `［右］重厚で骨太な大河スペクタクル`,
+            drama: `『三国志 司馬懿 軍師連盟』`,
+            question: `さらに求めるものは？`,
+            leaves: {
+              RL: {
+                choice: `［左］英雄たちの正統派合戦絵巻`,
+                drama: `『三国志 Three Kingdoms』`
+              },
+              RR: {
+                choice: `［右］緻密な庶民派歴史ミステリー`,
+                drama: `『天地に問う』`
+              }
+            }
+          }
+        }
+      },
+      {
+        id: `chart-pattern-2`,
+        key: `pattern2`,
+        themeClass: `theme-coral`,
+        themeKey: `coral`,
+        badge: `パターン2`,
+        title: `女性サクセス・後宮・お屋敷劇`,
+        filename: `中国ドラマ_パターン2_女性サクセス後宮お屋敷劇.png`,
+        isOverall: false,
+        root: {
+          crown: `まずはここから！`,
+          drama: `『明蘭』`,
+          question: `次に求めるものは？`
+        },
+        branches: {
+          L: {
+            choice: `［左］商才とバイタリティで大成功`,
+            drama: `『月に咲く花の如く』`,
+            question: `さらに求めるものは？`,
+            leaves: {
+              LL: {
+                choice: `［左］やられたら倍返し痛快なリベンジ`,
+                drama: `『瓔珞』`
+              },
+              LR: {
+                choice: `［右］心温まる家族愛と極上のロマンス`,
+                drama: `『星漢燦爛』`
+              }
+            }
+          },
+          R: {
+            choice: `［右］愛と孤独の深淵を描く後宮劇`,
+            drama: `『如懿伝』`,
+            question: `さらに求めるものは？`,
+            leaves: {
+              RL: {
+                choice: `［左］後宮サバイバルの最高峰`,
+                drama: `『宮廷の諍い女』`
+              },
+              RR: {
+                choice: `［右］切ない運命のタイムスリップ`,
+                drama: `『宮廷女官 若曦』`
+              }
+            }
+          }
+        }
+      },
+      {
+        id: `chart-pattern-3`,
+        key: `pattern3`,
+        themeClass: `theme-teal`,
+        themeKey: `teal`,
+        badge: `パターン3`,
+        title: `武侠・絆・ブロマンス系`,
+        filename: `中国ドラマ_パターン3_武侠絆ブロマンス系.png`,
+        isOverall: false,
+        root: {
+          crown: `まずはここから！`,
+          drama: `『陳情令』`,
+          question: `次に求めるものは？`
+        },
+        branches: {
+          L: {
+            choice: `［左］言葉を超えて通じ合う濃密な二人`,
+            drama: `『山河令』`,
+            question: `さらに求めるものは？`,
+            leaves: {
+              LL: {
+                choice: `［左］民国の舞台で紡ぐ至高の芸術と情愛`,
+                drama: `『君、花海棠の紅にあらず』`
+              },
+              LR: {
+                choice: `［右］近未来SFで追う重厚なサスペンス`,
+                drama: `『光・淵』`
+              }
+            }
+          },
+          R: {
+            choice: `［右］江湖を旅する男たちの爽快な絆と事件簿`,
+            drama: `『蓮花楼』`,
+            question: `さらに求めるものは？`,
+            leaves: {
+              RL: {
+                choice: `［左］熱い青春と超絶武芸バトル`,
+                drama: `『少年歌行』`
+              },
+              RR: {
+                choice: `［右］明朝の都で挑む美食×バディ探偵劇`,
+                drama: `『成化十四年』`
+              }
+            }
+          }
+        }
+      },
+      {
+        id: `chart-pattern-4`,
+        key: `pattern4`,
+        themeClass: `theme-lavender`,
+        themeKey: `lavender`,
+        badge: `パターン4`,
+        title: `仙侠ファンタジーロマンス`,
+        filename: `中国ドラマ_パターン4_仙侠ファンタジーロマンス.png`,
+        isOverall: false,
+        root: {
+          crown: `まずはここから！`,
+          drama: `『永遠の桃花』`,
+          question: `次に求めるものは？`
+        },
+        branches: {
+          L: {
+            choice: `［左］すれ違いと涙に濡れる切ない純愛`,
+            drama: `『霜花の姫』`,
+            question: `さらに求めるものは？`,
+            leaves: {
+              LL: {
+                choice: `［左］数千年に及ぶ過酷な宿命愛`,
+                drama: `『沈香の夢』`
+              },
+              LR: {
+                choice: `［右］種族を超えた純真で一途な献身`,
+                drama: `『馭鮫記』`
+              }
+            }
+          },
+          R: {
+            choice: `［右］複数の男性と紡ぐ濃密な神仙群像劇`,
+            drama: `『長相思』`,
+            question: `さらに求めるものは？`,
+            leaves: {
+              RL: {
+                choice: `［左］圧倒的魔王との甘く壮大な純愛`,
+                drama: `『蒼蘭訣』`
+              },
+              RR: {
+                choice: `［右］戦う最強ヒロインと神の至高ロマンス`,
+                drama: `『与鳳行』`
+              }
+            }
+          }
+        }
+      }
+    ];
+
+    const activeSelection = {};
+    const exportedUrls = {};
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, `&amp;`)
+        .replace(/</g, `&lt;`)
+        .replace(/>/g, `&gt;`)
+        .replace(/"/g, `&quot;`);
+    }
+
+    function getChartById(chartId) {
+      return CHARTS.find(function (c) { return c.id === chartId; }) || null;
+    }
+
+    function scrollToChart(chartId) {
+      const target = document.getElementById(chartId);
+      if (!target) return;
+      target.scrollIntoView({ behavior: `smooth`, block: `start` });
+      target.classList.add(`is-highlighted`);
+      window.setTimeout(function () {
+        target.classList.remove(`is-highlighted`);
+      }, 1500);
+    }
+
+    function buildRootHtml(chart) {
+      const crownHtml = chart.root.crown
+        ? `<div class="crown-pill"><span aria-hidden="true">👑</span>${escapeHtml(chart.root.crown)}</div>`
+        : ``;
+      const dramaHtml = chart.root.drama
+        ? `<h3 class="drama-title-root">${escapeHtml(chart.root.drama)}</h3>`
+        : ``;
+      return `
+        <div class="node-root-box" data-node="root">
+          ${crownHtml}
+          ${dramaHtml}
+          <div class="question-box">
+            <span class="q-mark" aria-hidden="true">Q</span>
+            <span>${escapeHtml(chart.root.question)}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function buildBranchBtnHtml(chart, branchKey) {
+      const b = chart.branches[branchKey];
+      const dramaHtml = b.drama
+        ? `<div class="drama-title-branch">${escapeHtml(b.drama)}</div>`
+        : ``;
+      return `
+        <button
+          type="button"
+          class="node-btn"
+          data-chart="${chart.id}"
+          data-node="${branchKey}"
+          aria-pressed="false"
+          onclick="selectTreeNode('${chart.id}', '${branchKey}')"
+        >
+          <span class="choice-tag">${escapeHtml(b.choice)}</span>
+          ${dramaHtml}
+          <span class="sub-question">
+            <span class="q-mark" aria-hidden="true">Q</span>
+            <span>${escapeHtml(b.question)}</span>
+          </span>
+        </button>
+      `;
+    }
+
+    function buildLeafBtnHtml(chart, branchKey, leafKey) {
+      const leaf = chart.branches[branchKey].leaves[leafKey];
+      if (chart.isOverall) {
+        return `
+          <button
+            type="button"
+            class="node-btn"
+            data-chart="${chart.id}"
+            data-node="${leafKey}"
+            aria-pressed="false"
+            onclick="selectOverallLeaf('${chart.id}', '${leafKey}', '${leaf.targetId}')"
+          >
+            <span class="choice-tag">${escapeHtml(leaf.choice)}</span>
+            <div>
+              <span class="overall-dest-badge overall-dest-badge--${leaf.destTheme}">${escapeHtml(leaf.badge)}</span>
+              <div class="drama-title-leaf">${escapeHtml(leaf.title)}</div>
+            </div>
+            <span class="overall-jump-cue">このタイプ図を見る ↓</span>
+          </button>
+        `;
+      }
+      return `
+        <button
+          type="button"
+          class="node-btn"
+          data-chart="${chart.id}"
+          data-node="${leafKey}"
+          aria-pressed="false"
+          onclick="selectTreeNode('${chart.id}', '${leafKey}')"
+        >
+          <span class="choice-tag">${escapeHtml(leaf.choice)}</span>
+          <div class="drama-title-leaf">${escapeHtml(leaf.drama)}</div>
+        </button>
+      `;
+    }
+
+    function renderAllCharts() {
+      const container = document.getElementById(`charts-container`);
+      if (!container) return;
+
+      const html = CHARTS.map(function (chart) {
+        return `
+          <article id="${chart.id}" class="chart-card ${chart.themeClass}">
+            <div class="card-header">
+              <div class="card-title-group">
+                <span class="card-badge">${escapeHtml(chart.badge)}</span>
+                <h2 class="card-title">${escapeHtml(chart.title)}</h2>
+              </div>
+              <div class="card-actions">
+                <button
+                  type="button"
+                  id="reset-${chart.id}"
+                  class="btn-reset"
+                  hidden
+                  onclick="resetTreeSelection('${chart.id}')"
+                >選択をリセット</button>
+                </div>
+            </div>
+
+            <div class="tree-stage" id="stage-${chart.id}">
+              <svg class="tree-svg-layer" id="svg-${chart.id}" aria-hidden="true"></svg>
+              <div class="tree-row-root">
+                ${buildRootHtml(chart)}
+              </div>
+              <div class="tree-row-branches">
+                ${buildBranchBtnHtml(chart, `L`)}
+                ${buildBranchBtnHtml(chart, `R`)}
+              </div>
+              <div class="tree-row-leaves">
+                ${buildLeafBtnHtml(chart, `L`, `LL`)}
+                ${buildLeafBtnHtml(chart, `L`, `LR`)}
+                ${buildLeafBtnHtml(chart, `R`, `RL`)}
+                ${buildLeafBtnHtml(chart, `R`, `RR`)}
+              </div>
+            </div>
+
+            <div class="mobile-tree-stack" aria-label="${escapeHtml(chart.title)} モバイル表示">
+              ${buildRootHtml(chart)}
+              <div class="mobile-branch-group">
+                ${buildBranchBtnHtml(chart, `L`)}
+                <div class="mobile-leaves-pair">
+                  ${buildLeafBtnHtml(chart, `L`, `LL`)}
+                  ${buildLeafBtnHtml(chart, `L`, `LR`)}
+                </div>
+              </div>
+              <div class="mobile-branch-group">
+                ${buildBranchBtnHtml(chart, `R`)}
+                <div class="mobile-leaves-pair">
+                  ${buildLeafBtnHtml(chart, `R`, `RL`)}
+                  ${buildLeafBtnHtml(chart, `R`, `RR`)}
+                </div>
+              </div>
+            </div>
+
+            <div id="status-${chart.id}" class="export-status-bar" hidden>
+              <span id="status-text-${chart.id}">PNG画像を書き出しました</span>
+              <a id="status-link-${chart.id}" class="export-reopen-link" download="${escapeHtml(chart.filename)}">もう一度ダウンロード</a>
+            </div>
+          </article>
+        `;
+      }).join(``);
+
+      container.innerHTML = html;
+
+      CHARTS.forEach(function (chart) {
+        drawStageConnectors(chart.id);
+      });
+    }
+
+    function selectTreeNode(chartId, nodeKey) {
+      const current = activeSelection[chartId] || null;
+      if (current === nodeKey) {
+        activeSelection[chartId] = null;
+      } else {
+        activeSelection[chartId] = nodeKey;
+      }
+      applySelectionState(chartId);
+    }
+
+    function selectOverallLeaf(chartId, leafKey, targetId) {
+      activeSelection[chartId] = leafKey;
+      applySelectionState(chartId);
+      scrollToChart(targetId);
+    }
+
+    function resetTreeSelection(chartId) {
+      activeSelection[chartId] = null;
+      applySelectionState(chartId);
+    }
+
+    function applySelectionState(chartId) {
+      const sel = activeSelection[chartId] || null;
+      const card = document.getElementById(chartId);
+      if (!card) return;
+
+      const resetBtn = document.getElementById(`reset-${chartId}`);
+      if (resetBtn) {
+        resetBtn.hidden = !sel;
+      }
+
+      const activeSet = new Set();
+      if (sel === `L` || sel === `LL` || sel === `LR`) activeSet.add(`L`);
+      if (sel === `R` || sel === `RL` || sel === `RR`) activeSet.add(`R`);
+      if (sel && sel.length === 2) activeSet.add(sel);
+
+      const buttons = card.querySelectorAll(`.node-btn`);
+      buttons.forEach(function (btn) {
+        const key = btn.getAttribute(`data-node`);
+        const isActive = activeSet.has(key);
+        const isDimmed = Boolean(sel) && !isActive;
+        btn.classList.toggle(`is-active`, isActive);
+        btn.classList.toggle(`is-dimmed`, isDimmed);
+        btn.setAttribute(`aria-pressed`, isActive ? `true` : `false`);
+      });
+
+      const svg = document.getElementById(`svg-${chartId}`);
+      if (!svg) return;
+      const segments = svg.querySelectorAll(`[data-seg]`);
+      segments.forEach(function (el) {
+        const seg = el.getAttribute(`data-seg`);
+        let segActive = false;
+        if (sel) {
+          if (seg === sel) segActive = true;
+          if (sel.length === 2 && seg === sel[0]) segActive = true;
+        }
+        el.classList.toggle(`is-active`, segActive);
+        el.classList.toggle(`is-dimmed`, Boolean(sel) && !segActive);
+      });
+    }
+
+    function drawStageConnectors(chartId) {
+      const stage = document.getElementById(`stage-${chartId}`);
+      const svg = document.getElementById(`svg-${chartId}`);
+      if (!stage || !svg) return;
+      if (stage.offsetParent === null) return;
+
+      const stageRect = stage.getBoundingClientRect();
+      if (stageRect.width < 10) return;
+
+      const rootEl = stage.querySelector(`[data-node="root"]`);
+      const nodeL = stage.querySelector(`[data-node="L"]`);
+      const nodeR = stage.querySelector(`[data-node="R"]`);
+      const nodeLL = stage.querySelector(`[data-node="LL"]`);
+      const nodeLR = stage.querySelector(`[data-node="LR"]`);
+      const nodeRL = stage.querySelector(`[data-node="RL"]`);
+      const nodeRR = stage.querySelector(`[data-node="RR"]`);
+
+      if (!rootEl || !nodeL || !nodeR || !nodeLL || !nodeLR || !nodeRL || !nodeRR) return;
+
+      function pos(el) {
+        const r = el.getBoundingClientRect();
+        return {
+          cx: r.left - stageRect.left + r.width / 2,
+          top: r.top - stageRect.top,
+          bottom: r.bottom - stageRect.top
+        };
+      }
+
+      const pRoot = pos(rootEl);
+      const pL = pos(nodeL);
+      const pR = pos(nodeR);
+      const pLL = pos(nodeLL);
+      const pLR = pos(nodeLR);
+      const pRL = pos(nodeRL);
+      const pRR = pos(nodeRR);
+
+      function elbowPath(x1, y1, x2, y2) {
+        const midY = y1 + (y2 - y1) * 0.5;
+        const r = 10;
+        const dir = x2 >= x1 ? 1 : -1;
+        if (Math.abs(x2 - x1) < 24) {
+          return `M ${x1} ${y1} L ${x2} ${y2 - 7}`;
+        }
+        return [
+          `M ${x1} ${y1}`,
+          `L ${x1} ${midY - r}`,
+          `Q ${x1} ${midY} ${x1 + dir * r} ${midY}`,
+          `L ${x2 - dir * r} ${midY}`,
+          `Q ${x2} ${midY} ${x2} ${midY + r}`,
+          `L ${x2} ${y2 - 7}`
+        ].join(` `);
+      }
+
+      function arrowPoly(x, y) {
+        return `${x},${y - 1} ${x - 6},${y - 10} ${x + 6},${y - 10}`;
+      }
+
+      const edges = [
+        { seg: `L`, x1: pRoot.cx, y1: pRoot.bottom, x2: pL.cx, y2: pL.top },
+        { seg: `R`, x1: pRoot.cx, y1: pRoot.bottom, x2: pR.cx, y2: pR.top },
+        { seg: `LL`, x1: pL.cx, y1: pL.bottom, x2: pLL.cx, y2: pLL.top },
+        { seg: `LR`, x1: pL.cx, y1: pL.bottom, x2: pLR.cx, y2: pLR.top },
+        { seg: `RL`, x1: pR.cx, y1: pR.bottom, x2: pRL.cx, y2: pRL.top },
+        { seg: `RR`, x1: pR.cx, y1: pR.bottom, x2: pRR.cx, y2: pRR.top }
+      ];
+
+      svg.setAttribute(`viewBox`, `0 0 ${stageRect.width} ${stageRect.height}`);
+      svg.innerHTML = edges.map(function (e) {
+        return `
+          <path class="tree-connector" data-seg="${e.seg}" d="${elbowPath(e.x1, e.y1, e.x2, e.y2)}"></path>
+          <polygon class="tree-arrow" data-seg="${e.seg}" points="${arrowPoly(e.x2, e.y2)}"></polygon>
+        `;
+      }).join(``);
+
+      applySelectionState(chartId);
+    }
+
+    function readCssToken(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    function getThemePalette(themeKey) {
+      return {
+        accent: readCssToken(`--${themeKey}-accent`),
+        ink: readCssToken(`--${themeKey}-ink`),
+        tint: readCssToken(`--${themeKey}-tint`),
+        border: readCssToken(`--${themeKey}-border`),
+        badgeBg: readCssToken(`--${themeKey}-badge-bg`),
+        badgeText: readCssToken(`--${themeKey}-badge-text`),
+        glow: readCssToken(`--${themeKey}-glow`)
+      };
+    }
+
+    function drawRoundRect(ctx, x, y, w, h, r) {
+      const radius = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.arcTo(x + w, y, x + w, y + h, radius);
+      ctx.arcTo(x + w, y + h, x, y + h, radius);
+      ctx.arcTo(x, y + h, x, y, radius);
+      ctx.arcTo(x, y, x + w, y, radius);
+      ctx.closePath();
+    }
+
+    function wrapJapaneseLines(ctx, text, maxWidth) {
+      if (!text) return [];
+      const lines = [];
+      let current = ``;
+      for (let i = 0; i < text.length; i += 1) {
+        const ch = text[i];
+        const test = current + ch;
+        if (ctx.measureText(test).width > maxWidth && current.length > 0) {
+          lines.push(current);
+          current = ch;
+        } else {
+          current = test;
+        }
+      }
+      if (current) lines.push(current);
+      return lines;
+    }
+
+    function drawVectorCrown(ctx, cx, cy, color) {
+      ctx.save();
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(cx - 9, cy + 5);
+      ctx.lineTo(cx - 10, cy - 4);
+      ctx.lineTo(cx - 4, cy + 1);
+      ctx.lineTo(cx, cy - 6);
+      ctx.lineTo(cx + 4, cy + 1);
+      ctx.lineTo(cx + 10, cy - 4);
+      ctx.lineTo(cx + 9, cy + 5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillRect(cx - 9, cy + 6.5, 18, 2.2);
+      ctx.restore();
+    }
+
+    function drawCanvasElbowArrow(ctx, x1, y1, x2, y2, strokeColor) {
+      const midY = y1 + (y2 - y1) * 0.5;
+      const r = 10;
+      const dir = x2 >= x1 ? 1 : -1;
+
+      ctx.save();
+      ctx.strokeStyle = strokeColor;
+      ctx.lineWidth = 3;
+      ctx.lineCap = `round`;
+      ctx.lineJoin = `round`;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      if (Math.abs(x2 - x1) < 20) {
+        ctx.lineTo(x2, y2 - 8);
+      } else {
+        ctx.lineTo(x1, midY - r);
+        ctx.quadraticCurveTo(x1, midY, x1 + dir * r, midY);
+        ctx.lineTo(x2 - dir * r, midY);
+        ctx.quadraticCurveTo(x2, midY, x2, midY + r);
+        ctx.lineTo(x2, y2 - 8);
+      }
+      ctx.stroke();
+
+      ctx.fillStyle = strokeColor;
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - 7, y2 - 11);
+      ctx.lineTo(x2 + 7, y2 - 11);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function renderChartToCanvas(chart) {
+      const palette = getThemePalette(chart.themeKey);
+      const inkMain = readCssToken(`--on-surface`) || `#111827`;
+      const inkSecondary = readCssToken(`--on-surface-secondary`) || `#1f2937`;
+      const inkSubtle = readCssToken(`--on-surface-subtle`) || `#4b5563`;
+      const pageBg = readCssToken(`--background`) || `#f7f8fc`;
+      const surfaceContainer = readCssToken(`--surface-container`) || `#eef0f6`;
+      const dividerColor = readCssToken(`--outline-variant`) || `#e2e8f0`;
+      const fontFamily = `'Noto Sans JP', 'Inter', sans-serif`;
+
+      const logicalW = 1280;
+      const scale = 2;
+
+      const probe = document.createElement(`canvas`).getContext(`2d`);
+
+      // Measure branch node height
+      const branchW = 540;
+      const branchTextW = branchW - 44;
+      const branchNodes = [`L`, `R`].map(function (bKey) {
+        const b = chart.branches[bKey];
+        probe.font = `700 17px ${fontFamily}`;
+        const choiceLines = wrapJapaneseLines(probe, b.choice, branchTextW - 16);
+        probe.font = `900 24px ${fontFamily}`;
+        const dramaLines = b.drama ? wrapJapaneseLines(probe, b.drama, branchTextW) : [];
+        probe.font = `700 16px ${fontFamily}`;
+        const qLines = wrapJapaneseLines(probe, b.question, branchTextW - 44);
+        const choiceH = choiceLines.length * 24 + 16;
+        const dramaH = dramaLines.length > 0 ? dramaLines.length * 32 + 12 : 0;
+        const qH = qLines.length * 23 + 18;
+        const totalH = 18 + choiceH + 12 + dramaH + qH + 18;
+        return { choiceLines, dramaLines, qLines, choiceH, dramaH, qH, totalH };
+      });
+      const branchBoxH = Math.max(branchNodes[0].totalH, branchNodes[1].totalH);
+
+      // Measure leaf node height
+      const leafW = 266;
+      const leafTextW = leafW - 32;
+      const leafKeys = [
+        { b: `L`, l: `LL` },
+        { b: `L`, l: `LR` },
+        { b: `R`, l: `RL` },
+        { b: `R`, l: `RR` }
+      ];
+      const leafMetrics = leafKeys.map(function (item) {
+        const leaf = chart.branches[item.b].leaves[item.l];
+        probe.font = `700 15px ${fontFamily}`;
+        const choiceLines = wrapJapaneseLines(probe, leaf.choice, leafTextW - 14);
+        const choiceH = choiceLines.length * 22 + 16;
+        let titleLines = [];
+        let titleH = 0;
+        if (chart.isOverall) {
+          probe.font = `900 19px ${fontFamily}`;
+          titleLines = wrapJapaneseLines(probe, leaf.title, leafTextW);
+          titleH = 28 + 10 + titleLines.length * 27;
+        } else {
+          probe.font = `900 21px ${fontFamily}`;
+          titleLines = wrapJapaneseLines(probe, leaf.drama, leafTextW);
+          titleH = titleLines.length * 29;
+        }
+        const totalH = 16 + choiceH + 16 + titleH + 20;
+        return { leaf, choiceLines, titleLines, choiceH, titleH, totalH };
+      });
+      const leafBoxH = Math.max.apply(null, leafMetrics.map(function (m) { return m.totalH; }));
+
+      // Root height
+      const rootW = 540;
+      const rootH = chart.isOverall ? 80 : 164;
+
+      // Vertical rhythm
+      const padOuter = 36;
+      const headerH = 128;
+      const rootY = padOuter + headerH + 20;
+      const gap01 = 62;
+      const branchY = rootY + rootH + gap01;
+      const gap12 = 62;
+      const leafY = branchY + branchBoxH + gap12;
+      const footerSpace = 56;
+      const logicalH = leafY + leafBoxH + footerSpace + padOuter;
+
+      const canvas = document.createElement(`canvas`);
+      canvas.width = logicalW * scale;
+      canvas.height = logicalH * scale;
+      const ctx = canvas.getContext(`2d`);
+      ctx.scale(scale, scale);
+
+      // Soft pearl background + pastel radial glows
+      ctx.fillStyle = pageBg;
+      ctx.fillRect(0, 0, logicalW, logicalH);
+
+      const grad1 = ctx.createRadialGradient(140, 110, 10, 140, 110, 440);
+      grad1.addColorStop(0, palette.glow);
+      grad1.addColorStop(1, `rgba(255, 255, 255, 0)`);
+      ctx.fillStyle = grad1;
+      ctx.fillRect(0, 0, logicalW, logicalH);
+
+      const grad2 = ctx.createRadialGradient(logicalW - 140, logicalH - 120, 10, logicalW - 140, logicalH - 120, 460);
+      grad2.addColorStop(0, palette.glow);
+      grad2.addColorStop(1, `rgba(255, 255, 255, 0)`);
+      ctx.fillStyle = grad2;
+      ctx.fillRect(0, 0, logicalW, logicalH);
+
+      // Main frosted white card
+      const cardX = padOuter;
+      const cardY = padOuter;
+      const cardW = logicalW - padOuter * 2;
+      const cardH = logicalH - padOuter * 2;
+
+      ctx.save();
+      ctx.shadowColor = `rgba(17, 24, 39, 0.08)`;
+      ctx.shadowBlur = 32;
+      ctx.shadowOffsetY = 10;
+      drawRoundRect(ctx, cardX, cardY, cardW, cardH, 24);
+      ctx.fillStyle = `rgba(255, 255, 255, 0.90)`;
+      ctx.fill();
+      ctx.restore();
+
+      drawRoundRect(ctx, cardX, cardY, cardW, cardH, 24);
+      ctx.strokeStyle = `rgba(255, 255, 255, 0.98)`;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Top accent strip
+      ctx.save();
+      drawRoundRect(ctx, cardX, cardY, cardW, cardH, 24);
+      ctx.clip();
+      ctx.fillStyle = palette.accent;
+      ctx.fillRect(cardX, cardY, cardW, 6);
+      ctx.restore();
+
+      // Header badge + title
+      const innerLeft = cardX + 44;
+      ctx.font = `700 14px ${fontFamily}`;
+      const badgeW = ctx.measureText(chart.badge).width + 30;
+      drawRoundRect(ctx, innerLeft, cardY + 30, badgeW, 30, 15);
+      ctx.fillStyle = palette.badgeBg;
+      ctx.fill();
+
+      ctx.fillStyle = palette.badgeText;
+      ctx.textAlign = `center`;
+      ctx.textBaseline = `middle`;
+      ctx.fillText(chart.badge, innerLeft + badgeW / 2, cardY + 45);
+
+      ctx.fillStyle = inkMain;
+      ctx.font = `900 30px ${fontFamily}`;
+      ctx.textAlign = `left`;
+      ctx.textBaseline = `top`;
+      ctx.fillText(chart.title, innerLeft, cardY + 72);
+
+      // Header bottom divider
+      ctx.strokeStyle = dividerColor;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(innerLeft, cardY + 120);
+      ctx.lineTo(cardX + cardW - 44, cardY + 120);
+      ctx.stroke();
+
+      // Draw Root Node
+      const centerX = logicalW / 2;
+      const rootX = centerX - rootW / 2;
+      ctx.save();
+      ctx.shadowColor = `rgba(17, 24, 39, 0.05)`;
+      ctx.shadowBlur = 14;
+      ctx.shadowOffsetY = 4;
+      drawRoundRect(ctx, rootX, rootY, rootW, rootH, 18);
+      ctx.fillStyle = `#ffffff`;
+      ctx.fill();
+      ctx.restore();
+      drawRoundRect(ctx, rootX, rootY, rootW, rootH, 18);
+      ctx.strokeStyle = palette.border;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      let curRootY = rootY + 18;
+      if (!chart.isOverall) {
+        ctx.font = `900 14px ${fontFamily}`;
+        const crownTextW = ctx.measureText(chart.root.crown).width + 52;
+        drawRoundRect(ctx, centerX - crownTextW / 2, curRootY, crownTextW, 30, 15);
+        ctx.fillStyle = palette.tint;
+        ctx.fill();
+        ctx.strokeStyle = palette.border;
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+
+        drawVectorCrown(ctx, centerX - crownTextW / 2 + 20, curRootY + 15, palette.accent);
+        ctx.fillStyle = palette.ink;
+        ctx.textAlign = `left`;
+        ctx.textBaseline = `middle`;
+        ctx.fillText(chart.root.crown, centerX - crownTextW / 2 + 34, curRootY + 15);
+
+        curRootY += 42;
+        ctx.fillStyle = inkMain;
+        ctx.font = `900 28px ${fontFamily}`;
+        ctx.textAlign = `center`;
+        ctx.textBaseline = `top`;
+        ctx.fillText(chart.root.drama, centerX, curRootY);
+        curRootY += 42;
+      }
+
+      // Root Question pill
+      const rqW = rootW - 44;
+      const rqH = 44;
+      drawRoundRect(ctx, centerX - rqW / 2, curRootY, rqW, rqH, 12);
+      ctx.fillStyle = palette.tint;
+      ctx.fill();
+      ctx.strokeStyle = palette.border;
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+
+      ctx.font = `700 17px ${fontFamily}`;
+      const qTxtW = ctx.measureText(chart.root.question).width;
+      const qTotalW = 28 + 10 + qTxtW;
+      const qStartX = centerX - qTotalW / 2;
+
+      ctx.beginPath();
+      ctx.arc(qStartX + 14, curRootY + rqH / 2, 13, 0, Math.PI * 2);
+      ctx.fillStyle = palette.badgeBg;
+      ctx.fill();
+
+      ctx.fillStyle = palette.badgeText;
+      ctx.font = `900 14px ${fontFamily}`;
+      ctx.textAlign = `center`;
+      ctx.textBaseline = `middle`;
+      ctx.fillText(`Q`, qStartX + 14, curRootY + rqH / 2 + 0.5);
+
+      ctx.fillStyle = inkMain;
+      ctx.font = `700 17px ${fontFamily}`;
+      ctx.textAlign = `left`;
+      ctx.fillText(chart.root.question, qStartX + 36, curRootY + rqH / 2 + 0.5);
+
+      // Branch coordinates
+      const branchCenters = [342, 938];
+      const leafCenters = [197, 487, 793, 1083];
+
+      // Draw Tier 0 -> Tier 1 connectors
+      drawCanvasElbowArrow(ctx, centerX, rootY + rootH, branchCenters[0], branchY, palette.accent);
+      drawCanvasElbowArrow(ctx, centerX, rootY + rootH, branchCenters[1], branchY, palette.accent);
+
+      // Draw Branch Nodes
+      branchCenters.forEach(function (bxCenter, idx) {
+        const bm = branchNodes[idx];
+        const bx = bxCenter - branchW / 2;
+
+        ctx.save();
+        ctx.shadowColor = `rgba(17, 24, 39, 0.05)`;
+        ctx.shadowBlur = 14;
+        ctx.shadowOffsetY = 4;
+        drawRoundRect(ctx, bx, branchY, branchW, branchBoxH, 18);
+        ctx.fillStyle = `#ffffff`;
+        ctx.fill();
+        ctx.restore();
+
+        drawRoundRect(ctx, bx, branchY, branchW, branchBoxH, 18);
+        ctx.strokeStyle = palette.border;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Choice pill
+        const cxPad = 22;
+        const cPillW = branchW - cxPad * 2;
+        drawRoundRect(ctx, bx + cxPad, branchY + 18, cPillW, bm.choiceH, 12);
+        ctx.fillStyle = palette.tint;
+        ctx.fill();
+        ctx.strokeStyle = palette.border;
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+
+        ctx.fillStyle = palette.ink;
+        ctx.font = `700 17px ${fontFamily}`;
+        ctx.textAlign = `center`;
+        ctx.textBaseline = `middle`;
+        bm.choiceLines.forEach(function (line, li) {
+          ctx.fillText(line, bxCenter, branchY + 18 + 10 + li * 24 + 10);
+        });
+
+        let curBY = branchY + 18 + bm.choiceH + 12;
+        if (bm.dramaLines.length > 0) {
+          ctx.fillStyle = inkMain;
+          ctx.font = `900 24px ${fontFamily}`;
+          ctx.textAlign = `center`;
+          ctx.textBaseline = `top`;
+          bm.dramaLines.forEach(function (line, li) {
+            ctx.fillText(line, bxCenter, curBY + li * 32);
+          });
+          curBY += bm.dramaH;
+        }
+
+        // Sub-question box anchored near bottom
+        const sqY = branchY + branchBoxH - 18 - bm.qH;
+        drawRoundRect(ctx, bx + cxPad, sqY, cPillW, bm.qH, 11);
+        ctx.fillStyle = surfaceContainer;
+        ctx.fill();
+
+        ctx.font = `700 16px ${fontFamily}`;
+        const firstLineW = ctx.measureText(bm.qLines[0] || ``).width;
+        const sqTotalW = 24 + 8 + firstLineW;
+        const sqStartX = bxCenter - sqTotalW / 2;
+
+        ctx.beginPath();
+        ctx.arc(sqStartX + 12, sqY + bm.qH / 2, 11, 0, Math.PI * 2);
+        ctx.fillStyle = palette.badgeBg;
+        ctx.fill();
+
+        ctx.fillStyle = palette.badgeText;
+        ctx.font = `900 12px ${fontFamily}`;
+        ctx.textAlign = `center`;
+        ctx.textBaseline = `middle`;
+        ctx.fillText(`Q`, sqStartX + 12, sqY + bm.qH / 2 + 0.5);
+
+        ctx.fillStyle = inkSecondary;
+        ctx.font = `700 16px ${fontFamily}`;
+        ctx.textAlign = `left`;
+        bm.qLines.forEach(function (line, li) {
+          ctx.fillText(line, sqStartX + 32, sqY + 11 + li * 23 + 9);
+        });
+      });
+
+      // Draw Tier 1 -> Tier 2 connectors
+      drawCanvasElbowArrow(ctx, branchCenters[0], branchY + branchBoxH, leafCenters[0], leafY, palette.accent);
+      drawCanvasElbowArrow(ctx, branchCenters[0], branchY + branchBoxH, leafCenters[1], leafY, palette.accent);
+      drawCanvasElbowArrow(ctx, branchCenters[1], branchY + branchBoxH, leafCenters[2], leafY, palette.accent);
+      drawCanvasElbowArrow(ctx, branchCenters[1], branchY + branchBoxH, leafCenters[3], leafY, palette.accent);
+
+      // Draw Leaf Nodes
+      leafCenters.forEach(function (lxCenter, idx) {
+        const lm = leafMetrics[idx];
+        const lx = lxCenter - leafW / 2;
+
+        ctx.save();
+        ctx.shadowColor = `rgba(17, 24, 39, 0.05)`;
+        ctx.shadowBlur = 12;
+        ctx.shadowOffsetY = 4;
+        drawRoundRect(ctx, lx, leafY, leafW, leafBoxH, 16);
+        ctx.fillStyle = `#ffffff`;
+        ctx.fill();
+        ctx.restore();
+
+        drawRoundRect(ctx, lx, leafY, leafW, leafBoxH, 16);
+        ctx.strokeStyle = palette.border;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Choice pill
+        const padX = 16;
+        const cW = leafW - padX * 2;
+        drawRoundRect(ctx, lx + padX, leafY + 16, cW, lm.choiceH, 10);
+        ctx.fillStyle = palette.tint;
+        ctx.fill();
+        ctx.strokeStyle = palette.border;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        ctx.fillStyle = palette.ink;
+        ctx.font = `700 15px ${fontFamily}`;
+        ctx.textAlign = `center`;
+        ctx.textBaseline = `middle`;
+        lm.choiceLines.forEach(function (line, li) {
+          ctx.fillText(line, lxCenter, leafY + 16 + 9 + li * 22 + 9);
+        });
+
+        // Destination title area
+        const bodyTop = leafY + 16 + lm.choiceH + 16;
+        const bodyAreaH = leafBoxH - (16 + lm.choiceH + 16 + 18);
+
+        if (chart.isOverall) {
+          const destPal = getThemePalette(lm.leaf.destTheme);
+          const startY = bodyTop + Math.max(0, (bodyAreaH - lm.titleH) / 2);
+          ctx.font = `700 13px ${fontFamily}`;
+          const bW = ctx.measureText(lm.leaf.badge).width + 24;
+          drawRoundRect(ctx, lxCenter - bW / 2, startY, bW, 26, 13);
+          ctx.fillStyle = destPal.badgeBg;
+          ctx.fill();
+
+          ctx.fillStyle = destPal.badgeText;
+          ctx.textAlign = `center`;
+          ctx.textBaseline = `middle`;
+          ctx.fillText(lm.leaf.badge, lxCenter, startY + 13.5);
+
+          ctx.fillStyle = inkMain;
+          ctx.font = `900 19px ${fontFamily}`;
+          ctx.textBaseline = `top`;
+          lm.titleLines.forEach(function (line, li) {
+            ctx.fillText(line, lxCenter, startY + 36 + li * 27);
+          });
+        } else {
+          const startY = bodyTop + Math.max(0, (bodyAreaH - lm.titleH) / 2);
+          ctx.fillStyle = inkMain;
+          ctx.font = `900 21px ${fontFamily}`;
+          ctx.textAlign = `center`;
+          ctx.textBaseline = `top`;
+          lm.titleLines.forEach(function (line, li) {
+            ctx.fillText(line, lxCenter, startY + li * 29);
+          });
+        }
+      });
+
+      // Subtle footer label inside card
+      ctx.fillStyle = inkSubtle;
+      ctx.font = `500 13px ${fontFamily}`;
+      ctx.textAlign = `right`;
+      ctx.textBaseline = `bottom`;
+      ctx.fillText(`中国ドラマ名作 4大タイプ別推薦フローチャート`, cardX + cardW - 44, cardY + cardH - 18);
+
+      return canvas;
+    }
+
+    async function exportChartToPng(chartId, btnEl) {
+      const chart = getChartById(chartId);
+      if (!chart || !btnEl) return;
+
+      const labelSpan = btnEl.querySelector(`span:last-child`);
+      btnEl.disabled = true;
+      btnEl.classList.remove(`is-success`, `is-error`);
+      if (labelSpan) labelSpan.textContent = `画像を生成中…`;
+
+      try {
+        if (document.fonts && document.fonts.ready) {
+          await document.fonts.ready;
+        }
+        const canvas = renderChartToCanvas(chart);
+        const blob = await new Promise(function (resolve) {
+          if (canvas.toBlob) {
+            canvas.toBlob(function (b) { resolve(b); }, `image/png`);
+          } else {
+            resolve(null);
+          }
+        });
+
+        let url = ``;
+        if (blob) {
+          if (exportedUrls[chart.id]) {
+            URL.revokeObjectURL(exportedUrls[chart.id]);
+          }
+          url = URL.createObjectURL(blob);
+          exportedUrls[chart.id] = url;
+        } else {
+          url = canvas.toDataURL(`image/png`);
+        }
+
+        const a = document.createElement(`a`);
+        a.href = url;
+        a.download = chart.filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+
+        const statusBar = document.getElementById(`status-${chart.id}`);
+        const statusText = document.getElementById(`status-text-${chart.id}`);
+        const statusLink = document.getElementById(`status-link-${chart.id}`);
+        if (statusBar && statusText && statusLink) {
+          statusText.textContent = `高解像度PNG（${canvas.width} × ${canvas.height}px）を保存しました`;
+          statusLink.href = url;
+          statusLink.download = chart.filename;
+          statusBar.hidden = false;
+        }
+
+        btnEl.classList.add(`is-success`);
+        if (labelSpan) labelSpan.textContent = `PNGを保存しました`;
+        window.setTimeout(function () {
+          btnEl.classList.remove(`is-success`);
+          if (labelSpan) labelSpan.textContent = `このフローチャートをPNG保存`;
+        }, 2500);
+      } catch (err) {
+        btnEl.classList.add(`is-error`);
+        if (labelSpan) labelSpan.textContent = `保存に失敗しました`;
+        window.setTimeout(function () {
+          btnEl.classList.remove(`is-error`);
+          if (labelSpan) labelSpan.textContent = `このフローチャートをPNG保存`;
+        }, 2500);
+      } finally {
+        btnEl.disabled = false;
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, function () {
+      renderAllCharts();
+
+      if (window.ResizeObserver) {
+        const ro = new ResizeObserver(function () {
+          CHARTS.forEach(function (chart) {
+            drawStageConnectors(chart.id);
+          });
+        });
+        CHARTS.forEach(function (chart) {
+          const stage = document.getElementById(`stage-${chart.id}`);
+          if (stage) ro.observe(stage);
+        });
+      } else {
+        window.addEventListener(`resize`, function () {
+          CHARTS.forEach(function (chart) {
+            drawStageConnectors(chart.id);
+          });
+        });
+      }
+    });
+  </script>
+</body>
+</html>
