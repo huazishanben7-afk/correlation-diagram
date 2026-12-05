@@ -790,19 +790,22 @@
       align-items: center;
     }
 
-    /* Mobile / narrow container layout */
-    .mobile-tree-stack {
-      display: none;
-      gap: var(--space-md);
+/* 横スクロール用の枠 */
+    .tree-scroll-wrapper {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: var(--space-sm);
     }
 
-    @container (max-width: 760px) {
-      .tree-stage {
-        display: none;
-      }
-      .mobile-tree-stack {
-        display: grid;
-      }
+    /* フローチャート本体の最小幅を固定して崩れを防ぐ */
+    .tree-scroll-wrapper .tree-stage {
+      min-width: 860px;
+    }
+
+    /* 縦並び表示は常に非表示にする */
+    .mobile-tree-stack {
+      display: none;
     }
 
     .mobile-branch-group {
@@ -1278,20 +1281,22 @@
                 </div>
             </div>
 
-            <div class="tree-stage" id="stage-${chart.id}">
-              <svg class="tree-svg-layer" id="svg-${chart.id}" aria-hidden="true"></svg>
-              <div class="tree-row-root">
-                ${buildRootHtml(chart)}
-              </div>
-              <div class="tree-row-branches">
-                ${buildBranchBtnHtml(chart, `L`)}
-                ${buildBranchBtnHtml(chart, `R`)}
-              </div>
-              <div class="tree-row-leaves">
-                ${buildLeafBtnHtml(chart, `L`, `LL`)}
-                ${buildLeafBtnHtml(chart, `L`, `LR`)}
-                ${buildLeafBtnHtml(chart, `R`, `RL`)}
-                ${buildLeafBtnHtml(chart, `R`, `RR`)}
+          <div class="tree-scroll-wrapper">
+              <div class="tree-stage" id="stage-${chart.id}">
+                <svg class="tree-svg-layer" id="svg-${chart.id}" aria-hidden="true"></svg>
+                <div class="tree-row-root">
+                  ${buildRootHtml(chart)}
+                </div>
+                <div class="tree-row-branches">
+                  ${buildBranchBtnHtml(chart, `L`)}
+                  ${buildBranchBtnHtml(chart, `R`)}
+                </div>
+                <div class="tree-row-leaves">
+                  ${buildLeafBtnHtml(chart, `L`, `LL`)}
+                  ${buildLeafBtnHtml(chart, `L`, `LR`)}
+                  ${buildLeafBtnHtml(chart, `R`, `RL`)}
+                  ${buildLeafBtnHtml(chart, `R`, `RR`)}
+                </div>
               </div>
             </div>
 
