@@ -1,2435 +1,1949 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="artifact-type" content="dashboard">
-<meta name="design-style" content="kiln">
-<title>雲初令 ― 人物相関図（第一話〜第五話）</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Noto+Serif+JP:wght@400;500;600;700&family=Shippori+Mincho:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style>
-:root {
-  color-scheme: dark;
-
-  /* 1. Kiln base adapted for warm antique sepia & ochre silk scroll aesthetic */
-  --background: #2f2218;
-  --background-deep: #241911;
-  --background-ochre: #5c442e;
-  --poster-ochre-1: #5e452f;
-  --poster-ochre-2: #463322;
-  --poster-ochre-3: #39281b;
-  --poster-ochre-4: #523b28;
-  --poster-rad-1: rgba(124, 91, 56, 0.32);
-  --poster-rad-2: rgba(56, 40, 27, 0.4);
-  --poster-rad-3: rgba(36, 25, 17, 0.72);
-  --backdrop-glow-1: rgba(138, 102, 65, 0.26);
-  --backdrop-glow-2: rgba(110, 78, 48, 0.22);
-  --surface-container-low: #3a2a1e;
-  --surface-container: #332419;
-  --surface-container-high: #463324;
-  --surface-faction: rgba(42, 30, 21, 0.86);
-  --surface-legend: rgba(34, 23, 15, 0.84);
-  --card-surface: #281c14;
-  --card-surface-hover: #35261b;
-  --card-surface-hero: #38211b;
-  --ink-wash: #1b120b;
-  --eave-shadow: rgba(26, 17, 11, 0.35);
-  --silk-weave-line: rgba(240, 217, 163, 0.035);
-  --ink-glow-center: rgba(184, 148, 84, 0.08);
-  --ink-glow-edge: rgba(24, 16, 10, 0);
-  --hero-inner-ring: rgba(224, 99, 81, 0.35);
-  --actor-divider: rgba(216, 184, 118, 0.16);
-  --text-shadow-dark: rgba(15, 9, 5, 0.7);
-
-  /* Typography colors — high-contrast champagne gold & warm off-white */
-  --on-surface: #faf5ea;             /* 白練色 (off-white) */
-  --on-surface-variant: #dfd3bd;     /* 温かみのある生成り */
-  --gold-champagne: #f0d9a3;         /* 上品な淡い金色 (シャンパンゴールド) */
-  --gold-muted: #d9be83;             /* 控えめな淡金色 */
-  --gold-rule: #b89454;              /* 罫線・枠用アンティークゴールド */
-  --gold-rule-faint: rgba(216, 184, 118, 0.28);
-
-  /* Rules & structural tokens */
-  --outline: #b89454;
-  --outline-variant: rgba(216, 184, 118, 0.25);
-
-  /* Traditional Chinese garden & lacquer accents */
-  --primary: #9e2a22;                /* 深い朱色・臙脂 (vermilion/enji) */
-  --primary-bright: #e06351;         /* 視認性の高い朱赤ライン用 */
-  --on-primary: #faf5ea;
-  --primary-container: #4d221c;
-  --on-primary-container: #f7e4df;
-
-  --secondary: #39695e;              /* 落ち着いた翡翠色 (courtyard jade) */
-  --secondary-bright: #7ec2b2;       /* 線・強調用翡翠色 */
-  --secondary-container: #23423b;
-
-  --tertiary: #d9a0a4;               /* 桜色 (sakura accent) */
-  --tertiary-bright: #eabec2;        /* 線・文字用桜色 */
-  --tertiary-container: #492a2e;
-
-  --error: #e06351;
-  --on-error: #faf5ea;
-  --positive: #7ec2b2;
-  --warning: #f0d9a3;
-  --focus: #f0d9a3;
-
-  /* Data series */
-  --data-1: #f0d9a3;
-  --data-2: #e06351;
-  --data-3: #7ec2b2;
-  --data-4: #eabec2;
-  --data-context: rgba(216, 184, 118, 0.32);
-
-  /* Fonts */
-  --font-headline: 'Shippori Mincho', 'Noto Serif JP', serif;
-  --font-body: 'Noto Serif JP', 'Shippori Mincho', serif;
-  --font-label: 'Geist Mono', 'Noto Serif JP', monospace;
-
-  /* Type scale */
-  --display-size: clamp(1.5rem, 1.15rem + 1.2vw, 2.15rem);
-  --headline-size: clamp(1.05rem, 0.95rem + 0.4vw, 1.25rem);
-  --subhead-size: clamp(0.9rem, 0.85rem + 0.2vw, 1rem);
-  --body-size: 0.9375rem;
-  --label-size: 0.75rem;
-
-  /* Spacing scale */
-  --space-xs: 0.25rem;
-  --space-sm: 0.5rem;
-  --space-md: 1rem;
-  --space-lg: 1.5rem;
-  --space-xl: 2.5rem;
-  --space-2xl: 4rem;
-
-  /* Shape & effects */
-  --rounded: 0.1875rem;
-  --rounded-lg: 0.25rem;
-  --rule-gold: 1px solid var(--gold-rule);
-  --rule-gold-faint: 1px solid var(--gold-rule-faint);
-  --shadow-poster: 0 24px 60px rgba(15, 9, 5, 0.55);
-  --shadow-card: 0 4px 14px rgba(14, 9, 5, 0.35);
-
-  /* Motion */
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-  --dur-micro: 140ms;
-  --dur-short: 240ms;
-  --dur-long: 420ms;
-}
-
-/* Base reset */
-*, *::before, *::after { box-sizing: border-box; }
-html, body {
-  overflow-x: clip;
-  margin: 0;
-  padding: 0;
-  background-color: var(--background-deep);
-  background-image:
-    radial-gradient(ellipse at 18% 12%, var(--backdrop-glow-1) 0%, transparent 55%),
-    radial-gradient(ellipse at 85% 88%, var(--backdrop-glow-2) 0%, transparent 55%),
-    linear-gradient(160deg, var(--background-deep) 0%, var(--background) 52%, var(--background-deep) 100%);
-  color: var(--on-surface);
-  font-family: var(--font-body);
-  font-size: var(--body-size);
-  line-height: 1.5;
-  -webkit-font-smoothing: antialiased;
-}
-header { position: static !important; }
-button, input, select, textarea { font-family: inherit; }
-
-/* App outer wrapper */
-.app-shell {
-  max-width: 1440px;
-  margin: 0 auto;
-  padding: var(--space-sm) var(--space-md) var(--space-lg);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-sm);
-}
-
-/* Top interactive toolbar (kept compact outside the poster frame) */
-.control-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-sm);
-  padding: var(--space-xs) var(--space-sm);
-  background: var(--surface-container);
-  border: var(--rule-gold-faint);
-  border-radius: var(--rounded);
-}
-
-.filter-group {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.375rem;
-}
-
-.filter-label {
-  font-family: var(--font-label);
-  font-size: var(--label-size);
-  color: var(--gold-muted);
-  margin-right: var(--space-xs);
-}
-
-.pill-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  min-height: 36px;
-  padding: 0.3rem 0.7rem;
-  background: var(--card-surface);
-  color: var(--on-surface-variant);
-  border: 1px solid var(--gold-rule-faint);
-  border-radius: var(--rounded);
-  font-size: var(--label-size);
-  font-weight: 500;
-  cursor: pointer;
-  transition: background-color var(--dur-micro) var(--ease-out),
-              color var(--dur-micro) var(--ease-out),
-              box-shadow var(--dur-micro) var(--ease-out);
-}
-.pill-btn:hover {
-  background: var(--surface-container-high);
-  color: var(--on-surface);
-}
-.pill-btn:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
-}
-.pill-btn[aria-pressed="true"] {
-  background: var(--primary-container);
-  color: var(--gold-champagne);
-  box-shadow: inset 0 0 0 1px var(--primary-bright);
-}
-
-.legend-swatch {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  display: inline-block;
-  flex-shrink: 0;
-}
-.swatch-family { background: var(--gold-champagne); }
-.swatch-ally { background: var(--secondary-bright); }
-.swatch-conflict { background: var(--primary-bright); }
-.swatch-bond { background: var(--tertiary-bright); }
-
-.action-group {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-sm);
-}
-
-.btn-secondary {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  min-height: 36px;
-  padding: 0.35rem 0.75rem;
-  background: var(--surface-container-low);
-  color: var(--gold-champagne);
-  border: var(--rule-gold-faint);
-  border-radius: var(--rounded);
-  font-size: var(--label-size);
-  font-weight: 500;
-  cursor: pointer;
-  transition: background-color var(--dur-micro) var(--ease-out),
-              box-shadow var(--dur-micro) var(--ease-out);
-}
-.btn-secondary:hover { background: var(--surface-container-high); }
-.btn-secondary:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
-}
-
-.btn-export {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  min-height: 36px;
-  padding: 0.35rem 0.95rem;
-  background: var(--primary);
-  color: var(--on-primary);
-  border: 1px solid var(--gold-rule);
-  border-radius: var(--rounded);
-  font-family: var(--font-headline);
-  font-size: 0.875rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  cursor: pointer;
-  transition: background-color var(--dur-micro) var(--ease-out),
-              transform var(--dur-micro) var(--ease-out);
-}
-.btn-export:hover {
-  background: var(--primary-container);
-  box-shadow: inset 0 0 0 1px var(--gold-champagne);
-}
-.btn-export:active { transform: translateY(1px); }
-.btn-export:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
-}
-.btn-export:disabled {
-  opacity: 0.6;
-  cursor: wait;
-}
-
-/* ============================================================================
-   MAIN CORRELATION POSTER CANVAS (Landscape 1-screen X-post composition)
-   ============================================================================ */
-.poster-canvas {
-  position: relative;
-  width: 100%;
-  background:
-    radial-gradient(ellipse at 50% 45%, var(--poster-rad-1) 0%, var(--poster-rad-2) 55%, var(--poster-rad-3) 100%),
-    linear-gradient(135deg, var(--poster-ochre-1) 0%, var(--poster-ochre-2) 36%, var(--poster-ochre-3) 68%, var(--poster-ochre-4) 100%);
-  border: 2px solid var(--gold-rule);
-  outline: 1px solid var(--gold-rule-faint);
-  outline-offset: -7px;
-  border-radius: var(--rounded-lg);
-  box-shadow: var(--shadow-poster);
-  padding: 16px 20px 14px;
-  overflow: hidden;
-  isolation: isolate;
-}
-
-/* Decorative silk weave + traditional Chinese ink-wash backdrop SVG */
-.poster-backdrop {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 0;
-}
-
-/* Relationship SVG overlay */
-.relations-svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 2;
-  overflow: visible;
-}
-
-.rel-path {
-  fill: none;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  transition: opacity var(--dur-short) var(--ease-out),
-              stroke-width var(--dur-short) var(--ease-out);
-}
-.rel-path.is-dimmed { opacity: 0.14; }
-.rel-path.is-highlighted { stroke-width: 2.8; opacity: 1; }
-
-.rel-label-group {
-  transition: opacity var(--dur-short) var(--ease-out);
-}
-.rel-label-group.is-dimmed { opacity: 0.15; }
-.rel-label-bg {
-  fill: var(--background-deep);
-  stroke-width: 0.9;
-  rx: 3;
-  ry: 3;
-}
-.rel-label-text {
-  font-family: var(--font-body);
-  font-size: 10.5px;
-  font-weight: 500;
-  fill: var(--on-surface);
-  text-anchor: middle;
-  dominant-baseline: central;
-}
-
-/* Poster Header */
-.poster-header {
-  position: relative;
-  z-index: 3;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-sm);
-  padding-bottom: 10px;
-  margin-bottom: 12px;
-  border-bottom: var(--rule-gold-faint);
-}
-
-.title-lockup {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.hanko-seal {
-  writing-mode: vertical-rl;
-  font-family: var(--font-headline);
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  color: var(--on-primary);
-  background: var(--primary);
-  border: 1px solid var(--gold-rule);
-  padding: 5px 4px;
-  border-radius: var(--rounded);
-  line-height: 1.1;
-  flex-shrink: 0;
-}
-
-.title-text {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-}
-
-.poster-title {
-  margin: 0;
-  font-family: var(--font-headline);
-  font-size: var(--display-size);
-  font-weight: 700;
-  color: var(--gold-champagne);
-  letter-spacing: 0.08em;
-  line-height: 1.12;
-  text-shadow: 0 2px 8px var(--text-shadow-dark);
-}
-
-.poster-subtitle {
-  margin: 0;
-  font-family: var(--font-body);
-  font-size: 0.8125rem;
-  color: var(--on-surface-variant);
-  letter-spacing: 0.05em;
-}
-
-.poster-legend {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-  padding: 6px 12px;
-  background: var(--surface-legend);
-  border: var(--rule-gold-faint);
-  border-radius: var(--rounded);
-}
-
-.legend-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: var(--label-size);
-  color: var(--on-surface);
-}
-.legend-line {
-  width: 20px;
-  height: 2px;
-  display: inline-block;
-  border-radius: 1px;
-}
-.legend-line.family { background: var(--gold-champagne); }
-.legend-line.ally { background: var(--secondary-bright); }
-.legend-line.conflict { background: var(--primary-bright); }
-.legend-line.bond { background: var(--tertiary-bright); }
-
-/* ============================================================================
-   3-COLUMN BALANCED COURTYARD GRID
-   ============================================================================ */
-.chart-grid {
-  position: relative;
-  z-index: 3;
-  display: grid;
-  grid-template-columns: minmax(0, 1.02fr) minmax(0, 1.06fr) minmax(0, 1.02fr);
-  gap: 14px;
-  align-items: stretch;
-}
-
-.chart-col {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  min-width: 0;
-}
-
-/* Faction Rectangular Containers */
-.faction-box {
-  background: var(--surface-faction);
-  border: 1px solid var(--gold-rule);
-  border-radius: var(--rounded);
-  padding: 10px 11px 11px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  box-shadow: var(--shadow-card);
-  position: relative;
-}
-.faction-box.col-grow { flex: 1; }
-
-.faction-box--imperial { border-top: 3px solid var(--gold-champagne); }
-.faction-box--kang { border-top: 3px solid var(--secondary-bright); }
-.faction-box--yun { border-top: 3px solid var(--primary-bright); }
-.faction-box--du { border-top: 3px solid var(--tertiary-bright); }
-.faction-box--xie { border-top: 3px solid var(--gold-muted); }
-
-.faction-header {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 6px;
-  padding-bottom: 5px;
-  border-bottom: var(--rule-gold-faint);
-}
-
-.faction-title {
-  margin: 0;
-  font-family: var(--font-headline);
-  font-size: var(--headline-size);
-  font-weight: 700;
-  color: var(--gold-champagne);
-  letter-spacing: 0.06em;
-  line-height: 1.2;
-}
-
-.faction-tag {
-  font-family: var(--font-label);
-  font-size: var(--label-size);
-  color: var(--gold-muted);
-  white-space: nowrap;
-}
-
-/* Rectangular Sub-grids inside each Faction */
-.card-subgrid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 7px;
-  flex: 1;
-  align-content: start;
-}
-
-.card-subgrid--xie {
-  align-content: space-between;
-}
-
-/* Character Cards */
-.char-card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 3px;
-  padding: 7px 9px;
-  background: var(--card-surface);
-  border: 1px solid var(--gold-rule-faint);
-  border-left: 3px solid var(--gold-muted);
-  border-radius: var(--rounded);
-  text-align: left;
-  color: var(--on-surface);
-  cursor: pointer;
-  width: 100%;
-  min-width: 0;
-  transition: background-color var(--dur-micro) var(--ease-out),
-              transform var(--dur-micro) var(--ease-out),
-              opacity var(--dur-short) var(--ease-out),
-              box-shadow var(--dur-micro) var(--ease-out);
-}
-.char-card:hover {
-  background: var(--card-surface-hover);
-  box-shadow: 0 0 0 1px var(--gold-rule);
-  transform: translateY(-1px);
-}
-.char-card:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
-}
-
-.char-card--ally { border-left-color: var(--secondary-bright); }
-.char-card--conflict { border-left-color: var(--primary-bright); }
-.char-card--bond { border-left-color: var(--tertiary-bright); }
-.char-card--family { border-left-color: var(--gold-champagne); }
-
-.char-card--span2 {
-  grid-column: 1 / -1;
-}
-
-.char-card--hero {
-  background: var(--card-surface-hero);
-  border: 1px solid var(--gold-rule);
-  border-left: 4px solid var(--primary-bright);
-  box-shadow: inset 0 0 0 1px var(--hero-inner-ring);
-}
-
-.char-card.is-selected {
-  background: var(--surface-container-high);
-  box-shadow: 0 0 0 2px var(--gold-champagne);
-}
-.char-card.is-connected {
-  box-shadow: 0 0 0 1.5px var(--secondary-bright);
-}
-.char-card.is-dimmed {
-  opacity: 0.32;
-}
-
-.char-top {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 4px;
-  min-width: 0;
-}
-
-.char-name-wrap {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0 5px;
-  min-width: 0;
-}
-
-.char-name {
-  font-family: var(--font-headline);
-  font-size: 0.96875rem;
-  font-weight: 700;
-  color: var(--on-surface);
-  line-height: 1.2;
-}
-
-.char-kana {
-  font-size: var(--label-size);
-  color: var(--gold-champagne);
-  line-height: 1.2;
-}
-
-.char-badge {
-  font-size: var(--label-size);
-  font-weight: 600;
-  padding: 1px 5px;
-  border-radius: 2px;
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-.badge-hero {
-  background: var(--primary);
-  color: var(--on-primary);
-  border: 1px solid var(--gold-rule);
-}
-.badge-role {
-  background: var(--surface-container-high);
-  color: var(--gold-champagne);
-}
-
-.char-role {
-  font-size: var(--label-size);
-  color: var(--on-surface-variant);
-  line-height: 1.25;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.char-actor {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0 4px;
-  font-size: var(--label-size);
-  color: var(--gold-muted);
-  line-height: 1.25;
-  border-top: 1px dashed var(--actor-divider);
-  padding-top: 2px;
-}
-.actor-kanji {
-  color: var(--on-surface);
-  font-weight: 500;
-}
-
-/* Sub-divider inside Xie Mansion for clear hierarchy */
-.sub-group-bar {
-  grid-column: 1 / -1;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: var(--label-size);
-  color: var(--gold-muted);
-  margin: 2px 0 0;
-}
-.sub-group-bar::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: var(--gold-rule-faint);
-}
-
-/* Poster Footer */
-.poster-footer {
-  position: relative;
-  z-index: 3;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-sm);
-  margin-top: 10px;
-  padding-top: 7px;
-  border-top: var(--rule-gold-faint);
-  font-size: var(--label-size);
-  color: var(--gold-muted);
-}
-
-/* ============================================================================
-   INTERACTIVE INSPECTOR & PNG PREVIEW BELOW POSTER
-   ============================================================================ */
-.dossier-panel {
-  background: var(--surface-container);
-  border: var(--rule-gold-faint);
-  border-left: 3px solid var(--primary-bright);
-  border-radius: var(--rounded);
-  padding: var(--space-md) var(--space-lg);
-  display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.7fr);
-  gap: var(--space-lg);
-  align-items: start;
-}
-
-.dossier-main {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.dossier-kicker {
-  font-family: var(--font-label);
-  font-size: var(--label-size);
-  color: var(--gold-muted);
-  letter-spacing: 0.06em;
-}
-
-.dossier-title {
-  margin: 0;
-  font-family: var(--font-headline);
-  font-size: 1.375rem;
-  font-weight: 700;
-  color: var(--gold-champagne);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 8px;
-}
-
-.dossier-actor {
-  font-size: 0.875rem;
-  color: var(--on-surface-variant);
-}
-
-.dossier-summary {
-  margin: 4px 0 0;
-  color: var(--on-surface);
-  font-size: var(--body-size);
-  line-height: 1.65;
-  max-width: 65ch;
-}
-
-.dossier-relations {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.dossier-rel-heading {
-  margin: 0;
-  font-family: var(--font-headline);
-  font-size: var(--subhead-size);
-  color: var(--gold-champagne);
-  border-bottom: var(--rule-gold-faint);
-  padding-bottom: 4px;
-}
-
-.rel-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.rel-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 10px;
-  background: var(--card-surface);
-  border: 1px solid var(--gold-rule-faint);
-  border-radius: var(--rounded);
-  font-size: var(--label-size);
-  color: var(--on-surface);
-  cursor: pointer;
-  transition: background-color var(--dur-micro) var(--ease-out);
-}
-.rel-chip:hover { background: var(--surface-container-high); }
-.rel-chip:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
-}
-
-/* PNG Export Feedback Strip */
-.export-status {
-  display: none;
-  flex-direction: column;
-  gap: var(--space-sm);
-  background: var(--surface-container);
-  border: 1px solid var(--secondary-bright);
-  border-radius: var(--rounded);
-  padding: var(--space-md);
-}
-.export-status.is-visible { display: flex; }
-
-.export-status-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-sm);
-}
-
-.export-status-msg {
-  font-size: 0.875rem;
-  color: var(--secondary-bright);
-  font-weight: 500;
-}
-
-.export-preview-img {
-  width: 100%;
-  max-width: 680px;
-  height: auto;
-  border: var(--rule-gold);
-  border-radius: var(--rounded);
-  display: block;
-}
-
-/* Responsive Breakpoints */
-@media (max-width: 1100px) {
-  .chart-grid {
-    gap: 20px;
-  }
-}
-
-@media (max-width: 300px) {
-  .chart-grid {
-    grid-template-columns: 1fr;
-    gap: var(--space-md);
-  }
-  .relations-svg {
-    display: none;
-  }
-  .dossier-panel {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media (max-width: 640px) {
-  .app-shell {
-    padding: var(--space-xs) var(--space-sm) var(--space-md);
-  }
-  .poster-canvas {
-    padding: 12px;
-  }
-  .pill-btn, .btn-secondary, .btn-export {
-    min-height: 44px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
-}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="dashboard">
+  <meta name="design-style" content="kiln">
+  <title>中国ドラマ『雲初令』人物相関図</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;500;600;700&family=Shippori+Mincho:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* Scoped strictly under .correlation-wrapper for Hatena Blog embed safety */
+    .correlation-wrapper {
+      /* Base Sepia / Antique Silk Surfaces */
+      --bg-silk-deep: #201710;
+      --bg-silk-mid: #322419;
+      --bg-silk-warm: #433121;
+      --bg-panel: rgba(31, 22, 15, 0.84);
+      --bg-card: rgba(48, 36, 25, 0.93);
+      --bg-card-hero: rgba(66, 47, 30, 0.97);
+      --bg-card-hover: rgba(78, 56, 36, 0.98);
+      --bg-pill: rgba(26, 18, 12, 0.94);
+      --bg-inspector: #261c14;
+      --bg-control: #2d2117;
+
+      /* Core Semantic Tokens */
+      --background: var(--bg-silk-deep);
+      --on-surface: var(--text-offwhite);
+      --primary: var(--text-gold);
+      --secondary: var(--accent-jade-bright);
+      --tertiary: var(--accent-vermilion);
+
+      /* Ink: Champagne Gold & Shironeri Off-White */
+      --text-gold: #ebd6a4;
+      --text-gold-soft: #cbb582;
+      --text-offwhite: #f7f2e6;
+      --text-muted: #d5c7b0;
+
+      /* Traditional Chinese Accents */
+      --accent-vermilion: #a83328;
+      --accent-vermilion-bright: #eb7666;
+      --accent-jade: #3c6658;
+      --accent-jade-bright: #79bfa7;
+      --accent-sakura: #e9aeb5;
+      --accent-sakura-deep: #7a3e46;
+      --accent-ochre: #b58c4a;
+
+      /* Borders & Rules */
+      --border-gold: rgba(235, 214, 164, 0.36);
+      --border-gold-strong: rgba(235, 214, 164, 0.78);
+      --border-gold-faint: rgba(235, 214, 164, 0.17);
+      --border-jade: rgba(121, 191, 167, 0.45);
+      --border-vermilion: rgba(235, 118, 102, 0.45);
+
+      /* Semantic & Focus */
+      --positive: var(--accent-jade-bright);
+      --warning: var(--text-gold);
+      --error: var(--accent-vermilion-bright);
+      --focus: var(--text-gold);
+
+      /* Fonts */
+      --font-headline: 'Shippori Mincho', 'Noto Serif JP', serif;
+      --font-body: 'Noto Serif JP', 'Shippori Mincho', serif;
+      --font-label: 'Noto Serif JP', serif;
+
+      /* Type Scale */
+      --display-size: clamp(1.25rem, 1.15rem + 0.4vw, 1.5rem);
+      --headline-size: 1rem;
+      --subhead-size: 0.875rem;
+      --body-size: 0.9375rem;
+      --label-size: 0.75rem;
+
+      /* Spacing Scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+
+      box-sizing: border-box;
+      width: 100%;
+      max-width: 780px;
+      margin: 0 auto;
+      padding: var(--space-xs) 0;
+      font-family: var(--font-body);
+      color: var(--text-offwhite);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .correlation-wrapper *,
+    .correlation-wrapper *::before,
+    .correlation-wrapper *::after {
+      box-sizing: border-box;
+    }
+
+    .correlation-wrapper button {
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .correlation-wrapper button:focus-visible,
+    .correlation-wrapper [tabindex]:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Top Control Toolbar */
+    .correlation-wrapper .cw-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      margin-bottom: var(--space-sm);
+      background: var(--bg-control);
+      border: 1px solid var(--border-gold);
+      border-radius: 3px;
+    }
+
+    .correlation-wrapper .cw-filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .correlation-wrapper .cw-filter-label {
+      font-size: var(--label-size);
+      color: var(--text-gold-soft);
+      margin-right: 4px;
+      font-weight: 600;
+    }
+
+    .correlation-wrapper .cw-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 32px;
+      padding: 4px 10px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--text-offwhite);
+      background: var(--bg-panel);
+      border: 1px solid var(--border-gold);
+      border-radius: 2px;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out);
+    }
+
+    .correlation-wrapper .cw-btn:hover {
+      background: var(--bg-card-hover);
+      box-shadow: 0 0 0 1px var(--border-gold-strong);
+    }
+
+    .correlation-wrapper .cw-btn.is-active {
+      background: var(--bg-card-hero);
+      color: var(--text-gold);
+      box-shadow: inset 0 0 0 1px var(--text-gold);
+    }
+
+    .correlation-wrapper .cw-btn-export {
+      background: var(--accent-vermilion);
+      color: var(--text-offwhite);
+      border-color: var(--border-gold-strong);
+      font-weight: 600;
+    }
+
+    .correlation-wrapper .cw-btn-export:hover {
+      background: var(--accent-vermilion-bright);
+      color: var(--bg-silk-deep);
+    }
+
+    .correlation-wrapper .cw-btn-export:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    .correlation-wrapper .cw-action-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .correlation-wrapper .cw-status-msg {
+      width: 100%;
+      font-size: 0.75rem;
+      color: var(--positive);
+      min-height: 1.1em;
+      display: none;
+    }
+
+    .correlation-wrapper .cw-status-msg.is-visible {
+      display: block;
+    }
+
+    .correlation-wrapper .cw-status-msg.is-error {
+      color: var(--error);
+    }
+
+    /* Scroll container for narrow mobile screens — NEVER collapses 3 columns */
+    .correlation-wrapper .cw-scroll-shell {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: 3px;
+    }
+
+    /* Main Diagram Stage (660px–780px landscape canvas; fits 700px Hatena Blog without scrollbar) */
+    .correlation-wrapper .cw-stage {
+      position: relative;
+      width: 100%;
+      min-width: 660px;
+      padding: 13px 14px 11px;
+      background-color: var(--bg-silk-deep);
+      background-image:
+        radial-gradient(ellipse at 50% 38%, var(--bg-silk-warm) 0%, var(--bg-silk-mid) 56%, var(--bg-silk-deep) 100%),
+        repeating-linear-gradient(0deg, var(--border-gold-faint) 0px, transparent 1px, transparent 4px),
+        repeating-linear-gradient(90deg, var(--border-gold-faint) 0px, transparent 1px, transparent 4px);
+      border: 1px solid var(--border-gold-strong);
+      box-shadow: inset 0 0 0 4px var(--bg-silk-deep), inset 0 0 0 5px var(--border-gold);
+      overflow: hidden;
+    }
+
+    /* Decorative Ink-Wash Flower & Bird + Mansion Roof Backdrop */
+    .correlation-wrapper .cw-backdrop-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.24;
+    }
+
+    /* Stage Header */
+    .correlation-wrapper .cw-stage-head {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--border-gold);
+    }
+
+    .correlation-wrapper .cw-title-block {
+      min-width: 0;
+    }
+
+    .correlation-wrapper .cw-kicker {
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      color: var(--accent-jade-bright);
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .correlation-wrapper .cw-title {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.2;
+      color: var(--text-gold);
+      letter-spacing: 0.04em;
+    }
+
+    .correlation-wrapper .cw-subtitle {
+      margin: 2px 0 0;
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    .correlation-wrapper .cw-seal-stamp {
+      flex-shrink: 0;
+      border: 1.5px solid var(--accent-vermilion-bright);
+      background: var(--accent-vermilion);
+      color: var(--text-offwhite);
+      font-family: var(--font-headline);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      padding: 5px 4px;
+      writing-mode: vertical-rl;
+      line-height: 1;
+      border-radius: 1px;
+      box-shadow: inset 0 0 0 1px var(--border-gold);
+    }
+
+    /* Strictly 3-Column Horizontal Grid — Never Collapses */
+    .correlation-wrapper .cw-columns-grid {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      column-gap: 44px;
+      align-items: stretch;
+    }
+
+    .correlation-wrapper .cw-relation-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 4;
+      overflow: visible;
+    }
+
+    /* Faction Block */
+    .correlation-wrapper .cw-faction {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-gold);
+      border-radius: 2px;
+      padding: 7px 7px 8px;
+    }
+
+    .correlation-wrapper .cw-faction-royal {
+      border-top: 3px solid var(--accent-jade);
+    }
+
+    .correlation-wrapper .cw-faction-yun {
+      border-top: 3px solid var(--text-gold);
+    }
+
+    .correlation-wrapper .cw-faction-xie {
+      border-top: 3px solid var(--accent-vermilion);
+    }
+
+    .correlation-wrapper .cw-faction-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 4px;
+      padding-bottom: 5px;
+      margin-bottom: 6px;
+      border-bottom: 1px solid var(--border-gold-faint);
+    }
+
+    .correlation-wrapper .cw-faction-name {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-gold);
+      letter-spacing: 0.03em;
+    }
+
+    .correlation-wrapper .cw-faction-tag {
+      font-size: 9px;
+      color: var(--text-gold-soft);
+      white-space: nowrap;
+    }
+
+    .correlation-wrapper .cw-cards-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      flex: 1;
+    }
+
+    /* Sub-group divider inside Center column (杜家) */
+    .correlation-wrapper .cw-subgroup-divider {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin: 2px 0 1px;
+      font-size: 9px;
+      font-weight: 600;
+      color: var(--accent-sakura);
+      letter-spacing: 0.05em;
+    }
+
+    .correlation-wrapper .cw-subgroup-divider::before,
+    .correlation-wrapper .cw-subgroup-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border-gold-faint);
+    }
+
+    /* Character Card (Text Only — No Avatars or Icons) */
+    .correlation-wrapper .cw-card {
+      position: relative;
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 4px 6px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-gold);
+      border-left: 3px solid var(--text-gold-soft);
+      border-radius: 2px;
+      color: var(--text-offwhite);
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out),
+                  opacity var(--dur-short) var(--ease-out);
+    }
+
+    .correlation-wrapper .cw-faction-royal .cw-card {
+      border-left-color: var(--accent-jade-bright);
+    }
+
+    .correlation-wrapper .cw-faction-yun .cw-card {
+      border-left-color: var(--text-gold);
+    }
+
+    .correlation-wrapper .cw-faction-xie .cw-card {
+      border-left-color: var(--accent-vermilion-bright);
+    }
+
+    .correlation-wrapper .cw-card.is-hero {
+      background: var(--bg-card-hero);
+      border-color: var(--border-gold-strong);
+      padding: 5px 6px;
+      box-shadow: inset 0 0 12px var(--border-gold-faint);
+    }
+
+    .correlation-wrapper .cw-card:hover {
+      background: var(--bg-card-hover);
+      box-shadow: 0 0 0 1px var(--text-gold);
+    }
+
+    .correlation-wrapper .cw-card.is-selected {
+      background: var(--bg-card-hero);
+      box-shadow: 0 0 0 1.5px var(--text-gold), 0 0 10px var(--border-gold);
+      z-index: 5;
+    }
+
+    .correlation-wrapper .cw-card.is-related {
+      box-shadow: 0 0 0 1px var(--accent-jade-bright);
+    }
+
+    .correlation-wrapper .cw-card.is-dimmed {
+      opacity: 0.34;
+    }
+
+    .correlation-wrapper .cw-card-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 4px;
+      line-height: 1.2;
+    }
+
+    .correlation-wrapper .cw-char-name-wrap {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .correlation-wrapper .cw-char-name {
+      font-family: var(--font-headline);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-gold);
+      white-space: nowrap;
+    }
+
+    .correlation-wrapper .cw-card.is-hero .cw-char-name {
+      font-size: 13px;
+    }
+
+    .correlation-wrapper .cw-char-pinyin {
+      font-size: 8.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .correlation-wrapper .cw-role-badge {
+      flex-shrink: 0;
+      font-size: 8.5px;
+      font-weight: 600;
+      padding: 1px 4px;
+      border-radius: 1px;
+      background: var(--bg-pill);
+      color: var(--text-offwhite);
+      border: 1px solid var(--border-gold-faint);
+      white-space: nowrap;
+    }
+
+    .correlation-wrapper .cw-card.is-hero .cw-role-badge {
+      background: var(--accent-vermilion);
+      border-color: var(--border-gold);
+    }
+
+    .correlation-wrapper .cw-cast-line {
+      margin-top: 2px;
+      font-size: 9px;
+      color: var(--text-offwhite);
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .correlation-wrapper .cw-note-line {
+      margin-top: 1px;
+      font-size: 8.5px;
+      color: var(--text-muted);
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Stage Footer / Legend */
+    .correlation-wrapper .cw-stage-foot {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 7px;
+      border-top: 1px solid var(--border-gold);
+      font-size: 9.5px;
+      color: var(--text-muted);
+    }
+
+    .correlation-wrapper .cw-legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .correlation-wrapper .cw-legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--text-offwhite);
+    }
+
+    .correlation-wrapper .cw-legend-line {
+      display: inline-block;
+      width: 18px;
+      height: 0;
+      border-top-width: 2px;
+    }
+
+    .correlation-wrapper .cw-legend-conflict { border-top-style: solid; border-top-color: var(--accent-vermilion-bright); }
+    .correlation-wrapper .cw-legend-ally { border-top-style: solid; border-top-color: var(--accent-jade-bright); }
+    .correlation-wrapper .cw-legend-bond { border-top-style: solid; border-top-color: var(--accent-sakura); }
+    .correlation-wrapper .cw-legend-tension { border-top-style: dashed; border-top-color: var(--text-gold); }
+
+    /* SVG Line Styles */
+    .correlation-wrapper .cw-rel-path {
+      fill: none;
+      stroke-width: 1.6;
+      transition: opacity var(--dur-short) var(--ease-out),
+                  stroke-width var(--dur-micro) var(--ease-out);
+    }
+
+    .correlation-wrapper .cw-rel-path.is-dimmed {
+      opacity: 0.12;
+    }
+
+    .correlation-wrapper .cw-rel-path.is-highlighted {
+      stroke-width: 2.4;
+      opacity: 1;
+    }
+
+    .correlation-wrapper .cw-rel-label-group {
+      transition: opacity var(--dur-short) var(--ease-out);
+    }
+
+    .correlation-wrapper .cw-rel-label-group.is-dimmed {
+      opacity: 0.14;
+    }
+
+    .correlation-wrapper .cw-rel-label-bg {
+      fill: var(--bg-pill);
+      stroke-width: 0.9;
+      rx: 2;
+      ry: 2;
+    }
+
+    .correlation-wrapper .cw-rel-label-text {
+      font-family: var(--font-body);
+      font-size: 8px;
+      font-weight: 600;
+      text-anchor: middle;
+      dominant-baseline: central;
+    }
+
+    /* Interactive Inspector Panel (Outside Diagram Canvas, Inside Wrapper) */
+    .correlation-wrapper .cw-inspector {
+      margin-top: var(--space-sm);
+      padding: var(--space-md);
+      background: var(--bg-inspector);
+      border: 1px solid var(--border-gold);
+      border-left: 3px solid var(--accent-vermilion-bright);
+      border-radius: 3px;
+    }
+
+    .correlation-wrapper .cw-inspector-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding-bottom: var(--space-xs);
+      margin-bottom: var(--space-sm);
+      border-bottom: 1px solid var(--border-gold-faint);
+    }
+
+    .correlation-wrapper .cw-inspector-title {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: 1.125rem;
+      font-weight: 700;
+      color: var(--text-gold);
+    }
+
+    .correlation-wrapper .cw-inspector-cast {
+      font-size: 0.875rem;
+      color: var(--accent-jade-bright);
+      font-weight: 500;
+    }
+
+    .correlation-wrapper .cw-inspector-body {
+      margin: 0 0 var(--space-sm);
+      font-size: var(--body-size);
+      color: var(--text-offwhite);
+      line-height: 1.6;
+    }
+
+    .correlation-wrapper .cw-inspector-rels {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .correlation-wrapper .cw-rel-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 30px;
+      padding: 3px 9px;
+      font-size: 0.75rem;
+      color: var(--text-offwhite);
+      background: var(--bg-card);
+      border: 1px solid var(--border-gold);
+      border-radius: 2px;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .correlation-wrapper .cw-rel-chip:hover {
+      background: var(--bg-card-hover);
+      box-shadow: 0 0 0 1px var(--text-gold);
+    }
+
+    .correlation-wrapper .cw-rel-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .correlation-wrapper *,
+      .correlation-wrapper *::before,
+      .correlation-wrapper *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
 </head>
 <body>
-<div class="app-shell">
-
-  <!-- Interactive Toolbar (Outside Poster Image) -->
-  <div class="control-bar" role="region" aria-label="相関図操作パネル">
-    <div class="filter-group" role="group" aria-label="関係性フィルター">
-      <span class="filter-label">関係絞り込み:</span>
-      <button type="button" class="pill-btn" data-filter="all" aria-pressed="true" onclick="setRelationFilter('all')">
-        すべて
-      </button>
-      <button type="button" class="pill-btn" data-filter="family" aria-pressed="false" onclick="setRelationFilter('family')">
-        <span class="legend-swatch swatch-family" aria-hidden="true"></span>血縁・家族・君臣
-      </button>
-      <button type="button" class="pill-btn" data-filter="ally" aria-pressed="false" onclick="setRelationFilter('ally')">
-        <span class="legend-swatch swatch-ally" aria-hidden="true"></span>共闘・信頼・庇護
-      </button>
-      <button type="button" class="pill-btn" data-filter="conflict" aria-pressed="false" onclick="setRelationFilter('conflict')">
-        <span class="legend-swatch swatch-conflict" aria-hidden="true"></span>対立・裏切り・宿敵
-      </button>
-      <button type="button" class="pill-btn" data-filter="bond" aria-pressed="false" onclick="setRelationFilter('bond')">
-        <span class="legend-swatch swatch-bond" aria-hidden="true"></span>縁談・恋慕・親愛
-      </button>
-    </div>
-
-    <div class="action-group">
-      <button type="button" id="toggle-labels-btn" class="btn-secondary" aria-pressed="true" onclick="toggleLabels()">
-        関係ラベル: 表示
-      </button>
-      <button type="button" id="reset-focus-btn" class="btn-secondary" onclick="resetFocus()">
-        選択解除
-      </button>
-      <button type="button" id="export-png-btn" class="btn-export" onclick="exportPosterPng()">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-          <polyline points="7 10 12 15 17 10"/>
-          <line x1="12" y1="15" x2="12" y2="3"/>
-        </svg>
-        相関図をPNG保存
-      </button>
-    </div>
-  </div>
-
-  <!-- PNG Export Inline Status & Preview -->
-  <div id="export-status" class="export-status" aria-live="polite">
-    <div class="export-status-bar">
-      <span id="export-status-msg" class="export-status-msg">高精細PNG画像（2400×1350px）を生成しました。</span>
-      <div class="action-group">
-        <a id="export-download-link" class="btn-export" download="雲初令_人物相関図.png" href="#">再ダウンロード</a>
-        <button type="button" class="btn-secondary" onclick="closeExportPreview()">閉じる</button>
+  <div class="correlation-wrapper" id="cw-root">
+    <!-- Controls Toolbar -->
+    <div class="cw-toolbar" role="region" aria-label="相関図操作バー">
+      <div class="cw-filter-group">
+        <span class="cw-filter-label">関係絞り込み：</span>
+        <button type="button" class="cw-btn is-active" data-rel-filter="all" onclick="setRelFilter('all')">すべて</button>
+        <button type="button" class="cw-btn" data-rel-filter="conflict" onclick="setRelFilter('conflict')">宿敵・対立</button>
+        <button type="button" class="cw-btn" data-rel-filter="ally" onclick="setRelFilter('ally')">共闘・救命</button>
+        <button type="button" class="cw-btn" data-rel-filter="bond" onclick="setRelFilter('bond')">縁・絆</button>
+        <button type="button" class="cw-btn" data-rel-filter="tension" onclick="setRelFilter('tension')">警戒・駆け引き</button>
       </div>
+      <div class="cw-action-group">
+        <button type="button" class="cw-btn" onclick="resetSelection()">選択解除</button>
+        <button type="button" class="cw-btn cw-btn-export" id="cw-export-btn" onclick="exportDiagramPNG()">PNG画像で保存（X投稿用）</button>
+      </div>
+      <div class="cw-status-msg" id="cw-status-msg" role="status" aria-live="polite"></div>
     </div>
-    <img id="export-preview-img" class="export-preview-img" alt="生成された雲初令人物相関図のPNGプレビュー">
-  </div>
 
-  <!-- =========================================================================
-       POSTER CANVAS (Designed as a Single-Screen Landscape X Image)
-       ========================================================================= -->
-  <main id="poster-canvas" class="poster-canvas" aria-label="ドラマ『雲初令』人物相関図">
+    <!-- Horizontal Scroll Shell (Prevents 1-column wrapping on narrow viewports) -->
+    <div class="cw-scroll-shell">
+      <div class="cw-stage" id="cw-stage">
+        <!-- Traditional Chinese Ink-Wash Flower & Bird + Mansion Roof Backdrop -->
+        <svg class="cw-backdrop-svg" viewBox="0 0 780 640" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="cw-branch-grad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#ebd6a4" stop-opacity="0.45"/>
+              <stop offset="100%" stop-color="#b58c4a" stop-opacity="0.08"/>
+            </linearGradient>
+          </defs>
+          <!-- Classical Chinese Pavilion Eaves Silhouette (Top Left & Bottom Right) -->
+          <path d="M0,48 Q60,44 118,22 Q155,38 220,42 L0,42 Z" fill="url(#cw-branch-grad)"/>
+          <path d="M780,598 Q700,592 630,565 Q595,584 530,592 L780,592 Z" fill="url(#cw-branch-grad)"/>
+          <!-- Ink-Wash Osmanthus (桂花) Branch Motif -->
+          <path d="M-10,585 C95,525 180,490 285,410 C320,382 365,368 415,355" fill="none" stroke="#ebd6a4" stroke-width="2.2" stroke-opacity="0.35"/>
+          <path d="M165,500 C190,462 218,448 255,442" fill="none" stroke="#ebd6a4" stroke-width="1.3" stroke-opacity="0.3"/>
+          <path d="M620,65 C550,115 480,145 395,180" fill="none" stroke="#ebd6a4" stroke-width="1.8" stroke-opacity="0.28"/>
+          <!-- Osmanthus Blossoms & Leaves -->
+          <ellipse cx="215" cy="456" rx="14" ry="5" transform="rotate(-24 215 456)" fill="#79bfa7" fill-opacity="0.28"/>
+          <ellipse cx="295" cy="402" rx="16" ry="5" transform="rotate(-38 295 402)" fill="#79bfa7" fill-opacity="0.28"/>
+          <circle cx="255" cy="442" r="4" fill="#ebd6a4" fill-opacity="0.45"/>
+          <circle cx="264" cy="436" r="3" fill="#e9aeb5" fill-opacity="0.45"/>
+          <circle cx="385" cy="362" r="4" fill="#ebd6a4" fill-opacity="0.4"/>
+          <circle cx="465" cy="152" r="3.5" fill="#ebd6a4" fill-opacity="0.38"/>
+          <circle cx="476" cy="146" r="2.8" fill="#e9aeb5" fill-opacity="0.38"/>
+          <!-- Pair of Ink-Wash Birds (花鳥画) -->
+          <path d="M510,112 Q522,102 532,110 Q542,100 554,109 Q541,111 532,118 Q522,111 510,112 Z" fill="#ebd6a4" fill-opacity="0.45"/>
+          <path d="M552,132 Q561,125 568,131 Q575,124 584,130 Q574,132 568,137 Q561,132 552,132 Z" fill="#ebd6a4" fill-opacity="0.36"/>
+        </svg>
 
-    <!-- Traditional Ink-Wash Bird-and-Flower & Courtyard Eaves Backdrop -->
-    <svg class="poster-backdrop" viewBox="0 0 1360 760" preserveAspectRatio="none" aria-hidden="true">
-      <defs>
-        <pattern id="silk-weave" width="12" height="12" patternUnits="userSpaceOnUse">
-          <path d="M 12 0 L 0 0 0 12" fill="none" stroke="var(--silk-weave-line)" stroke-width="0.6"/>
-        </pattern>
-        <radialGradient id="ink-wash-glow" cx="50%" cy="45%" r="55%">
-          <stop offset="0%" stop-color="var(--ink-glow-center)"/>
-          <stop offset="100%" stop-color="var(--ink-glow-edge)"/>
-        </radialGradient>
-      </defs>
-      <rect width="1360" height="760" fill="url(#silk-weave)"/>
-      <rect width="1360" height="760" fill="url(#ink-wash-glow)"/>
+        <!-- Diagram Header -->
+        <div class="cw-stage-head">
+          <div class="cw-title-block">
+            <div class="cw-kicker">重厚お屋敷時代劇・相関図（第1〜5話準拠）</div>
+            <h1 class="cw-title">中国ドラマ『雲初令』人物相関図</h1>
+            <p class="cw-subtitle">中秋の重生――偽りの婚礼と一族の雪冤をめぐる三つ巴の陣営図（各カードクリックで詳細表示）</p>
+          </div>
+          <div class="cw-seal-stamp" aria-hidden="true">雲初令</div>
+        </div>
 
-      <!-- Subtle mansion tiled eaves silhouette along top corners -->
-      <path d="M0 44 Q120 38 220 12 L220 0 L0 0 Z" fill="var(--eave-shadow)"/>
-      <path d="M1360 44 Q1240 38 1140 12 L1140 0 L1360 0 Z" fill="var(--eave-shadow)"/>
+        <!-- 3-Column Horizontal Grid + SVG Relationship Layer -->
+        <div class="cw-columns-grid" id="cw-columns-grid">
+          <svg class="cw-relation-svg" id="cw-relation-svg" aria-hidden="true"></svg>
 
-      <!-- Top-left ink-wash plum branch & perched songbird -->
-      <g opacity="0.26" stroke-linecap="round">
-        <path d="M12 190 Q75 135 155 118 Q210 105 268 72" fill="none" stroke="var(--ink-wash)" stroke-width="4.5"/>
-        <path d="M105 132 Q145 90 198 62" fill="none" stroke="var(--ink-wash)" stroke-width="2.5"/>
-        <path d="M62 152 Q98 168 142 156" fill="none" stroke="var(--ink-wash)" stroke-width="2"/>
-        <!-- Perched bird silhouette -->
-        <path d="M158 113 C152 102 162 94 172 97 C179 99 183 105 178 112 L192 118 L174 117 Z" fill="var(--ink-wash)"/>
-        <!-- Sakura / Plum blossoms -->
-        <circle cx="198" cy="62" r="5" fill="var(--tertiary-bright)"/>
-        <circle cx="216" cy="74" r="3.5" fill="var(--tertiary-bright)"/>
-        <circle cx="136" cy="95" r="4" fill="var(--tertiary-bright)"/>
-        <circle cx="255" cy="76" r="4.5" fill="var(--gold-champagne)"/>
-        <circle cx="88" cy="158" r="3.5" fill="var(--tertiary-bright)"/>
-      </g>
+          <!-- Column 1: 皇室・朝廷・康王陣営 -->
+          <section class="cw-faction cw-faction-royal" aria-label="皇室・朝廷・康王陣営">
+            <div class="cw-faction-head">
+              <h2 class="cw-faction-name">皇室・朝廷・康王陣営</h2>
+              <span class="cw-faction-tag">全9名</span>
+            </div>
+            <div class="cw-cards-stack" id="cw-col-royal"></div>
+          </section>
 
-      <!-- Bottom-right ink-wash bamboo & courtyard leaves -->
-      <g opacity="0.24" stroke-linecap="round">
-        <path d="M1335 745 L1305 560 M1305 560 L1275 415" fill="none" stroke="var(--ink-wash)" stroke-width="3.5"/>
-        <path d="M1348 745 L1338 595" fill="none" stroke="var(--ink-wash)" stroke-width="2.5"/>
-        <path d="M1302 595 Q1245 585 1215 612 Q1258 612 1302 595 Z" fill="var(--secondary)"/>
-        <path d="M1288 505 Q1232 490 1198 518 Q1246 520 1288 505 Z" fill="var(--secondary)"/>
-        <path d="M1315 645 Q1260 660 1228 692 Q1272 678 1315 645 Z" fill="var(--secondary)"/>
-        <circle cx="1220" cy="712" r="4" fill="var(--tertiary-bright)"/>
-        <circle cx="1185" cy="728" r="3" fill="var(--gold-champagne)"/>
-      </g>
+          <!-- Column 2: 雲家・杜家（主人公陣営） -->
+          <section class="cw-faction cw-faction-yun" aria-label="雲家・杜家（主人公陣営）">
+            <div class="cw-faction-head">
+              <h2 class="cw-faction-name">雲家・杜家（忠義の陣営）</h2>
+              <span class="cw-faction-tag">全7名</span>
+            </div>
+            <div class="cw-cards-stack" id="cw-col-yun"></div>
+          </section>
 
-      <!-- Corner fretwork ornaments -->
-      <path d="M14 26 L14 14 L26 14 M1346 26 L1346 14 L1334 14 M14 734 L14 746 L26 746 M1346 734 L1346 746 L1334 746"
-            fill="none" stroke="var(--gold-rule)" stroke-width="1.5" opacity="0.7"/>
-    </svg>
+          <!-- Column 3: 謝家（偽りの婚家） -->
+          <section class="cw-faction cw-faction-xie" aria-label="謝家（偽りの婚家）">
+            <div class="cw-faction-head">
+              <h2 class="cw-faction-name">謝家（偽りの婚家）</h2>
+              <span class="cw-faction-tag">全9名</span>
+            </div>
+            <div class="cw-cards-stack" id="cw-col-xie"></div>
+          </section>
+        </div>
 
-    <!-- Dynamic SVG Relationship Layer -->
-    <svg id="relations-svg" class="relations-svg" aria-hidden="true"></svg>
-
-    <!-- Poster Header -->
-    <header class="poster-header">
-      <div class="title-lockup">
-        <div class="hanko-seal">雲初令</div>
-        <div class="title-text">
-          <h1 class="poster-title">ドラマ『雲初令』人物相関図</h1>
-          <p class="poster-subtitle">第一話〜第五話準拠｜名門の恩讐・転生と反撃、交錯する皇室と将門の運命</p>
+        <!-- Stage Footer & Legend -->
+        <div class="cw-stage-foot">
+          <div class="cw-legend">
+            <span class="cw-legend-item"><span class="cw-legend-line cw-legend-conflict"></span>宿敵・対立・裏切り</span>
+            <span class="cw-legend-item"><span class="cw-legend-line cw-legend-ally"></span>共闘・救命・助力</span>
+            <span class="cw-legend-item"><span class="cw-legend-line cw-legend-bond"></span>絆・親愛・縁談</span>
+            <span class="cw-legend-item"><span class="cw-legend-line cw-legend-tension"></span>警戒・駆け引き</span>
+          </div>
+          <div class="cw-source-credit">出典：ドラマ『雲初令』第1〜5話／提示キャスト情報（ピンイン読み併記）</div>
         </div>
       </div>
-
-      <div class="poster-legend" aria-label="関係線の凡例">
-        <span class="legend-item"><span class="legend-line family"></span>血縁・家族・君臣</span>
-        <span class="legend-item"><span class="legend-line ally"></span>共闘・信頼・庇護</span>
-        <span class="legend-item"><span class="legend-line conflict"></span>対立・裏切り・宿敵</span>
-        <span class="legend-item"><span class="legend-line bond"></span>縁談・恋慕・親愛</span>
-      </div>
-    </header>
-
-    <!-- 3-Column Balanced Faction Grid -->
-    <div id="chart-grid" class="chart-grid">
-
-      <!-- ================= LEFT COLUMN: 皇室・朝廷 ＋ 康王府 ================= -->
-      <div class="chart-col">
-        <section class="faction-box faction-box--imperial" aria-labelledby="fac-imperial">
-          <div class="faction-header">
-            <h2 id="fac-imperial" class="faction-title">皇室・朝廷</h2>
-            <span class="faction-tag">宮中権力・五名</span>
-          </div>
-          <div class="card-subgrid">
-            <button type="button" class="char-card char-card--family char-card--span2" data-char="jingyuandi" onclick="selectCharacter('jingyuandi')">
-              <div class="char-top">
-                <div class="char-name-wrap">
-                  <span class="char-name">景元帝</span>
-                  <span class="char-kana">ジンユエンディ</span>
-                </div>
-                <span class="char-badge badge-role">皇帝</span>
-              </div>
-              <div class="char-role">楚翊・長公主の兄／雲家を重用しつつ警戒</div>
-              <div class="char-actor">演：<span class="actor-kanji">韓棟</span><span>ハン・ドン</span></div>
-            </button>
-
-            <button type="button" class="char-card char-card--ally" data-char="zhanggongzhu" onclick="selectCharacter('zhanggongzhu')">
-              <div class="char-top">
-                <div class="char-name-wrap">
-                  <span class="char-name">長公主</span>
-                  <span class="char-kana">ジャンゴンジュー</span>
-                </div>
-                <span class="char-badge badge-role">皇長姉</span>
-              </div>
-              <div class="char-role">雲母の旧友／雲初の血書を帝へ奏上</div>
-              <div class="char-actor">演：<span class="actor-kanji">劉敏</span><span>リウ・ミン</span></div>
-            </button>
-
-            <button type="button" class="char-card char-card--bond" data-char="defei" onclick="selectCharacter('defei')">
-              <div class="char-top">
-                <div class="char-name-wrap">
-                  <span class="char-name">徳妃</span>
-                  <span class="char-kana">ダーフェイ</span>
-                </div>
-                <span class="char-badge badge-role">妃嬪</span>
-              </div>
-              <div class="char-role">杜二姑娘（杜英）を気に入り推挙</div>
-              <div class="char-actor">演：<span class="actor-kanji">徐颯</span><span>シュー・サー</span></div>
-            </button>
-
-            <button type="button" class="char-card char-card--conflict" data-char="chumo" onclick="selectCharacter('chumo')">
-              <div class="char-top">
-                <div class="char-name-wrap">
-                  <span class="char-name">楚墨</span>
-                  <span class="char-kana">チュー・モー</span>
-                </div>
-                <span class="char-badge badge-role">第一皇子</span>
-              </div>
-              <div class="char-role">表は清流派、裏で雲家の血書を狙う</div>
-              <div class="char-actor">演：<span class="actor-kanji">米熱</span><span>ミー・ラー</span></div>
-            </button>
-
-            <button type="button" class="char-card char-card--bond" data-char="churui" onclick="selectCharacter('churui')">
-              <div class="char-top">
-                <div class="char-name-wrap">
-                  <span class="char-name">楚瑞</span>
-                  <span class="char-kana">チュー・ルイ</span>
-                </div>
-                <span class="char-badge badge-role">第三皇子</span>
-              </div>
-              <div class="char-role">楚墨と対立／杜英・謝娉と接点</div>
-              <div class="char-actor">演：<span class="actor-kanji">秦天宇</span><span>チン・ティエンユー</span></div>
-            </button>
-          </div>
-        </section>
-
-        <section class="faction-box faction-box--kang col-grow" aria-labelledby="fac-kang">
-          <div class="faction-header">
-            <h2 id="fac-kang" class="faction-title">康王府</h2>
-            <span class="faction-tag">皇室別枝・四名</span>
-          </div>
-          <div class="card-subgrid">
-            <button type="button" class="char-card char-card--ally" data-char="chuyi" onclick="selectCharacter('chuyi')">
-              <div class="char-top">
-                <div class="char-name-wrap">
-                  <span class="char-name">楚翊</span>
-                  <span class="char-kana">チュー・イー</span>
-                </div>
-                <span class="char-badge badge-role">康王</span>
-              </div>
-              <div class="char-role">表は放蕩皇叔／雲初を救い真相を追う</div>
-              <div class="char-actor">演：<span class="actor-kanji">張雲龍</span><span>ジャン・ユンロン</span></div>
-            </button>
-
-            <button type="button" class="char-card char-card--bond" data-char="chuhongyu" onclick="selectCharacter('chuhongyu')">
-              <div class="char-top">
-                <div class="char-name-wrap">
-                  <span class="char-name">楚泓瑜</span>
-                  <span class="char-kana">チュー・ホンユー</span>
-                </div>
-                <span class="char-badge badge-role">世子</span>
-              </div>
-              <div class="char-role">楚翊の息子／雲初を「姨姨」と慕う</div>
-              <div class="char-actor">演：<span class="actor-kanji">王与墨</span><span>ワン・ユーモー</span></div>
-            </button>
-
-            <button type="button" class="char-card char-card--ally" data-char="chengxu" onclick="selectCharacter('chengxu')">
-              <div class="char-top">
-                <div class="char-name-wrap">
-                  <span class="char-name">程序</span>
-                  <span class="char-kana">チョン・シュー</span>
-                </div>
-                <span class="char-badge badge-role">側近</span>
-              </div>
-              <div class="char-role">康王の腹心護衛・朱簾坊の捜索を担う</div>
-              <div class="char-actor">演：<span class="actor-kanji">張珹朗</span><span>ジャン・チョンラン</span></div>
-            </button>
-
-            <button type="button" class="char-card char-card--ally" data-char="wanniang" onclick="selectCharacter('wanniang')">
-              <div class="char-top">
-                <div class="char-name-wrap">
-                  <span class="char-name">婉娘</span>
-                  <span class="char-kana">ワンニャン</span>
-                </div>
-                <span class="char-badge badge-role">密偵医</span>
-              </div>
-              <div class="char-role">康王の解毒と淮南・賀先生の諜報を担う</div>
-              <div class="char-actor">演：<span class="actor-kanji">李康</span><span>リー・カン</span></div>
-            </button>
-          </div>
-        </section>
-      </div>
-
-      <!-- ================= CENTER COLUMN: 雲家（玉笙居） ＋ 杜家 ================= -->
-      <div class="chart-col">
-        <section class="faction-box faction-box--yun col-grow" aria-labelledby="fac-yun">
-          <div class="faction-header">
-            <h2 id="fac-yun" class="faction-title">雲家・玉笙居</h2>
-            <span class="faction-tag">忠義の将門・六名</span>
-          </div>
-          <div class="card-subgrid">
-            <button type="button" class="char-card char-card--family" data-char="yunsilin" onclick="selectCharacter('yunsilin')">
-              <div class="char-top">
-                <div class="char-name-wrap">
-                  <span class="char-name">雲思麟</span>
-                  <span class="char-kana">ユン・シーリン</span>
-                </div>
-                <span class="char-badge badge-role">父・大将軍</span>
-              </div>
-              <div class="char-role">雲靖軍総帥／叛国冤罪から帰還</div>
-              <div class="char-actor">演：<span class="actor-kanji">黄海冰</span><span>ホワン・ハイビン</span></div>
-            </button>
-
-            <button type="button" class="char-card char-card--family" data-char="yunmu" onclick="selectCharacter('yunmu')">
-              <div class="char-top">
-                <div class="char-name-wrap">
-                  <span class="char-name">雲母・林氏</span>
-                  <span class="char-kana">ユンムー・リンシー</span>
-                </div>
-                <span class="char-badge badge-role">母</span>
-              </div>
-              <div class="char-role">雲初を支える慈母／長公主の幼馴染</div>
-              <div class="char-actor">演：<span class="actor-kanji">徐百慧</span><span>シュー・バイフイ</span></div>
-            </button>
-
-            <button type="button" class="char-card char-card--hero char-card--span2" data-char="yunchu" onclick="selectCharacter('yunchu')">
-              <div class="char-top">
-                <div class="char-name-wrap">
-                  <span class="char-name">雲初</span>
-                  <span class="char-kana">ユン・チュー</span>
-                </div>
-                <span class="char-badge badge-hero">主人公</span>
-              </div>
-              <div class="char-role">雲家長女・謝家正室（県君）｜惨死後に中秋へ転生、謝家の罠を逆手に取り家族を守る</div>
-              <div class="char-actor">演：<span class="actor-kanji">虞書欣</span><span>ユー・シューシン</span></div>
-            </button>
-
-            <button type="button" class="char-card char-card--family char-card--span2" data-char="yunze" onclick="selectCharacter('yunze')">
-              <div class="char-top">
-                <div class="char-name-wrap">
-                  <span class="char-name">雲沢</span>
-                  <span class="char-kana">ユン・ザー</span>
-                </div>
-                <span class="char-badge badge-role">弟・少将軍</span>
-              </div>
-              <div class="char-role">父の血書を携え帰京・黒甲衛一万を率い救出</div>
-              <div class="char-actor">演：<span class="actor-kanji">田広宇</span><span>ティエン・グアンユー</span></div>
-            </button>
-
-            <div class="sub-group-bar">玉笙居・雲初付き侍女</div>
-
-            <button type="button" class="char-card char-card--ally" data-char="tingshuang" onclick="selectCharacter('tingshuang')">
-              <div class="char-top">
-                <div class="char-name-wrap">
-                  <span class="char-name">聴霜</span>
-                  <span class="char-kana">ティンシュアン</span>
-                </div>
-                <span class="char-badge badge-role">忠臣</span>
-              </div>
-              <div class="char-role">雲初を命懸けで守る忠実な侍女</div>
-              <div class="char-actor">演：<span class="actor-kanji">曾宥臻</span><span>ズン・ヨウジェン</span></div>
-            </button>
-
-            <button type="button" class="char-card char-card--conflict" data-char="tingyu" onclick="selectCharacter('tingyu')">
-              <div class="char-top">
-                <div class="char-name-wrap">
-                  <span class="char-name">聴雨</span>
-                  <span class="char-kana">ティンユー</span>
-                </div>
-                <span class="char-badge badge-role">裏切り</span>
-              </div>
-              <div class="char-role">謝景玉に懸想し前世で雲初を売る</div>
-              <div class="char-actor">演：<span class="actor-kanji">林小宅</span><span>リン・シャオジャイ</span></div>
-            </button>
-          </div>
-        </section>
-
-        <section class="faction-box faction-box--du" aria-labelledby="fac-du">
-          <div class="faction-header">
-            <h2 id="fac-du" class="faction-title">杜家</h2>
-            <span class="faction-tag">名門閨閥・二名</span>
-          </div>
-          <div class="card-subgrid">
-            <button type="button" class="char-card char-card--ally" data-char="duling" onclick="selectCharacter('duling')">
-              <div class="char-top">
-                <div class="char-name-wrap">
-                  <span class="char-name">杜凌</span>
-                  <span class="char-kana">ドゥー・リン</span>
-                </div>
-                <span class="char-badge badge-role">姉・盟友</span>
-              </div>
-              <div class="char-role">雲初の親友／騎射大会へ共に挑む</div>
-              <div class="char-actor">演：<span class="actor-kanji">鄭雅文</span><span>ジョン・ヤーウェン</span></div>
-            </button>
-
-            <button type="button" class="char-card char-card--bond" data-char="duying" onclick="selectCharacter('duying')">
-              <div class="char-top">
-                <div class="char-name-wrap">
-                  <span class="char-name">杜英</span>
-                  <span class="char-kana">ドゥー・イン</span>
-                </div>
-                <span class="char-badge badge-role">妹・二姑娘</span>
-              </div>
-              <div class="char-role">夢では三皇子との大婚当日に刺客から庇い落命</div>
-              <div class="char-actor">演：<span class="actor-kanji">王芸蒙</span><span>ワン・イーモン</span></div>
-            </button>
-          </div>
-        </section>
-      </div>
-
-      <!-- ================= RIGHT COLUMN: 謝家（謝府） ================= -->
-      <div class="chart-col">
-        <section class="faction-box faction-box--xie col-grow" aria-labelledby="fac-xie">
-          <div class="faction-header">
-            <h2 id="fac-xie" class="faction-title">謝家（謝府）</h2>
-            <span class="faction-tag">清流の仮面・八名</span>
-          </div>
-          <div class="card-subgrid card-subgrid--xie">
-            <button type="button" class="char-card char-card--conflict" data-char="xiejingyu" onclick="selectCharacter('xiejingyu')">
-              <div class="char-top">
-                <div class="char-name-wrap">
-                  <span class="char-name">謝景玉</span>
-                  <span class="char-kana">シエ・ジンユー</span>
-                </div>
-                <span class="char-badge badge-role">夫・戸部郎中</span>
-              </div>
-              <div class="char-role">表は情愛深い清流／裏で雲家を陥れる</div>
-              <div class="char-actor">演：<span class="actor-kanji">張天陽</span><span>ジャン・ティエンヤン</span></div>
-            </button>
-
-            <button type="button" class="char-card char-card--family" data-char="laotaitai" onclick="selectCharacter('laotaitai')">
-              <div class="char-top">
-                <div class="char-name-wrap">
-                  <span class="char-name">老太太</span>
-                  <span class="char-kana">ラオタイタイ</span>
-                </div>
-                <span class="char-badge badge-role">祖母</span>
-              </div>
-              <div class="char-role">謝家の体面を最優先／雲初に厳格</div>
-              <div class="char-actor">演：<span class="actor-kanji">楊昆</span><span>ヤン・クン</span></div>
-            </button>
-
-            <button type="button" class="char-card char-card--conflict" data-char="xieheying" onclick="selectCharacter('xieheying')">
-              <div class="char-top">
-                <div class="char-name-wrap">
-                  <span class="char-name">謝禾櫻</span>
-                  <span class="char-kana">シエ・ホーイン</span>
-                </div>
-                <span class="char-badge badge-role">景玉の妹</span>
-              </div>
-              <div class="char-role">出戻り寡婦／何三に雲初襲撃を命じる</div>
-              <div class="char-actor">演：<span class="actor-kanji">邵芸</span><span>シャオ・ユン</span></div>
-            </button>
-
-            <button type="button" class="char-card char-card--conflict" data-char="xieshiwei" onclick="selectCharacter('xieshiwei')">
-              <div class="char-top">
-                <div class="char-name-wrap">
-                  <span class="char-name">謝世惟</span>
-                  <span class="char-kana">シエ・シーウェイ</span>
-                </div>
-                <span class="char-badge badge-role">次男・校尉</span>
-              </div>
-              <div class="char-role">実は景玉の実子／雲初に毒矢を放つ</div>
-              <div class="char-actor">演：<span class="actor-kanji">劉家禕</span><span>リウ・ジャーイー</span></div>
-            </button>
-
-            <button type="button" class="char-card char-card--bond" data-char="xieping" onclick="selectCharacter('xieping')">
-              <div class="char-top">
-                <div class="char-name-wrap">
-                  <span class="char-name">謝娉</span>
-                  <span class="char-kana">シエ・ピン</span>
-                </div>
-                <span class="char-badge badge-role">三女</span>
-              </div>
-              <div class="char-role">実は景玉の実子／三皇子に接近</div>
-              <div class="char-actor">演：<span class="actor-kanji">閻必果</span><span>イエン・ビーグオ</span></div>
-            </button>
-
-            <button type="button" class="char-card char-card--family" data-char="xieshian" onclick="selectCharacter('xieshian')">
-              <div class="char-top">
-                <div class="char-name-wrap">
-                  <span class="char-name">謝世安</span>
-                  <span class="char-kana">シエ・シーアン</span>
-                </div>
-                <span class="char-badge badge-role">遊学中の子</span>
-              </div>
-              <div class="char-role">実は景玉の実子／中秋時は外遊中</div>
-              <div class="char-actor">演：<span class="actor-kanji">程泓鑫</span><span>チョン・ホンシン</span></div>
-            </button>
-
-            <div class="sub-group-bar">謝府の内宅・側室と老女中</div>
-
-            <button type="button" class="char-card char-card--ally" data-char="jiangyiniang" onclick="selectCharacter('jiangyiniang')">
-              <div class="char-top">
-                <div class="char-name-wrap">
-                  <span class="char-name">江姨娘</span>
-                  <span class="char-kana">ジアン・イーニャン</span>
-                </div>
-                <span class="char-badge badge-role">側室</span>
-              </div>
-              <div class="char-role">嫻姐児の母／前世で雲初の逃亡を助ける</div>
-              <div class="char-actor">演：<span class="actor-kanji">梅宝莱</span><span>メイ・バオライ</span></div>
-            </button>
-
-            <button type="button" class="char-card char-card--ally" data-char="zhoumama" onclick="selectCharacter('zhoumama')">
-              <div class="char-top">
-                <div class="char-name-wrap">
-                  <span class="char-name">周媽媽</span>
-                  <span class="char-kana">ジョウ・マーマ</span>
-                </div>
-                <span class="char-badge badge-role">老女中</span>
-              </div>
-              <div class="char-role">老太太付き／中饋を雲初に託すよう進言</div>
-              <div class="char-actor">演：<span class="actor-kanji">田淼</span><span>ティエン・ミャオ</span></div>
-            </button>
-          </div>
-        </section>
-      </div>
-
-    </div><!-- /.chart-grid -->
-
-    <footer class="poster-footer">
-      <span>※第一話〜第五話の作中登場人物のみ掲載（人物名・役者名カタカナは簡体字中国語読み準拠）</span>
-      <span>カード選択で詳細と関係線を強調｜上部の「相関図をPNG保存」で全体画像を書き出し可能</span>
-    </footer>
-  </main>
-
-  <!-- Interactive Character Dossier Panel (Below Poster for Web Exploration) -->
-  <section id="dossier-panel" class="dossier-panel" aria-label="選択中の人物詳細">
-    <div class="dossier-main">
-      <div id="dossier-kicker" class="dossier-kicker">雲家・玉笙居｜主人公</div>
-      <h2 id="dossier-title" class="dossier-title">雲初（ユン・チュー）</h2>
-      <div id="dossier-actor" class="dossier-actor">演：虞書欣（ユー・シューシン）</div>
-      <p id="dossier-summary" class="dossier-summary"></p>
     </div>
-    <div class="dossier-relations">
-      <h3 class="dossier-rel-heading">主な人物関係（クリックで人物を切り替え）</h3>
-      <div id="dossier-rel-chips" class="rel-chips"></div>
+
+    <!-- Interactive Character & Relationship Detail Panel -->
+    <div class="cw-inspector" id="cw-inspector" role="region" aria-label="人物・関係詳細解説">
+      <div class="cw-inspector-head">
+        <h2 class="cw-inspector-title" id="cw-insp-name">雲初（ユン・チュー）</h2>
+        <span class="cw-inspector-cast" id="cw-insp-cast">演：虞書欣（ユー・シューシン）｜主人公・雲家大小姐・謝家正妻</span>
+      </div>
+      <p class="cw-inspector-body" id="cw-insp-bio">
+        前世で謝景玉と謝世惟に裏切られ、一族滅亡の果てに生きながら棺へ封じられる。中秋の日に重生して目を覚まし、密かに帰京した弟・雲沢から父の血書を受け取って長公主へ託し、謝家への反撃と一族の雪冤に動き出す。
+      </p>
+      <div class="cw-inspector-rels" id="cw-insp-rels"></div>
     </div>
-  </section>
+  </div>
 
-</div>
+  <script>
+    const CHARACTERS = [
+      // Column 1: 皇室・朝廷・康王陣営 (8 characters, carefully ordered to minimize crossings)
+      {
+        id: `jingyuandi`,
+        col: `royal`,
+        name: `景元帝`,
+        pinyin: `ジンユエンディー`,
+        actor: `韓棟`,
+        actorPinyin: `ハン・ドン`,
+        role: `皇帝（陛下）`,
+        hero: false,
+        note: `血書で雲家救うも功高を警戒`,
+        bio: `楚翊と長公主の兄。長公主を通じて雲思麟の血書を受け取り、黒甲衛一万の援軍を許可して雲家の無実を認めた。一方で軍権の集中を警戒し、雲思麟を京城に留めて様子を見る慎重な君主。`
+      },
+      {
+        id: `changgongzhu`,
+        col: `royal`,
+        name: `長公主`,
+        pinyin: `チャンゴンジュー`,
+        actor: `劉敏`,
+        actorPinyin: `リウ・ミン`,
+        role: `皇姉・旧友`,
+        hero: false,
+        note: `雲初より血書を預かり奏上`,
+        bio: `皇帝と楚翊の姉で、雲母・林氏の若き日の親友。賞花宴で雲初から雲思麟の血書を託され、宮中での橋渡し役を引き受けた。楚翊の雲初に対する密かな配慮を見抜いている。`
+      },
+      {
+        id: `chuyi`,
+        col: `royal`,
+        name: `楚翊`,
+        pinyin: `チュー・イー`,
+        actor: `張雲龍`,
+        actorPinyin: `ジャン・ユンロン`,
+        role: `康王・戦友`,
+        hero: true,
+        note: `前世の因縁と今世の救命・共闘`,
+        bio: `景元帝の弟。かつて雲靖軍で雲父子と生死を共にした戦友。前世では大晦日に雲府へ迫り雲初を絶望させた謎を抱えるが、今世では何三の罠から雲初を救い、血書奏上や秋狩・淮南の捜査で深く関わる。`
+      },
+      {
+        id: `chuhongyu`,
+        col: `royal`,
+        name: `楚泓瑜`,
+        pinyin: `チュー・ホンユー`,
+        actor: `王与墨`,
+        actorPinyin: `ワン・ユーモー`,
+        role: `康王世子`,
+        hero: false,
+        note: `雲初を「姨姨」と呼び慕う`,
+        bio: `楚翊の息子（愛称・瑜哥児）。木登りや街の騒ぎで叱られるわんぱく盛りだが、優しく諭してくれる雲初に深く懐き、父王との仲を取り持とうとする。`
+      },
+      {
+        id: `chengxu`,
+        col: `royal`,
+        name: `程序`,
+        pinyin: `チョン・シュー`,
+        actor: `張珹朗`,
+        actorPinyin: `ジャン・チョンラン`,
+        role: `康王の側近`,
+        hero: false,
+        note: `市井の捜査や捕縛を担う腹心`,
+        bio: `康王・楚翊の忠実な配下。四門の封鎖や賊の掃討、朱簾坊の捜索など、楚翊の密命を受けて迅速に行動する実働役。`
+      },
+      {
+        id: `wanniang`,
+        col: `royal`,
+        name: `婉娘`,
+        pinyin: `ワンニャン`,
+        actor: `李康`,
+        actorPinyin: `リー・カン`,
+        role: `密偵・解毒医`,
+        hero: false,
+        note: `花街から楚翊を治療・情報収集`,
+        bio: `父の仇を討つため楚翊に仕える気骨ある女性。花街に身を置きながら鍼術で楚翊の奇毒を治療し、淮南提督府と賀先生・謝景玉らの密会情報を探り出す。`
+      },
+      {
+        id: `chumo`,
+        col: `royal`,
+        name: `楚墨`,
+        pinyin: `チュー・モー`,
+        actor: `米熱`,
+        actorPinyin: `ミー・ラー`,
+        role: `大皇子`,
+        hero: false,
+        note: `同情を装い血書奪取を画策`,
+        bio: `前世では大晦日に宮中で謀反を起こし、雲家弾劾の奏上で皇帝の逆鱗に触れた人物。今世でも賞花宴の書庫で雲初に接近し、雲家の決定的証拠（血書）を急ぎ手に入れようとして見抜かれる。`
+      },
+      {
+        id: `defei`,
+        col: `royal`,
+        name: `徳妃`,
+        pinyin: `ダーフェイ`,
+        actor: `徐颯`,
+        actorPinyin: `シュー・サー`,
+        role: `三皇子の母`,
+        hero: false,
+        note: `杜家の次女・杜英を気に入る`,
+        bio: `三皇子・楚瑞の母妃。杜家の次女・杜英を気に入っており、三皇子妃に迎えたいと考えていることが賞花宴で語られる。`
+      },
+      {
+        id: `churui`,
+        col: `royal`,
+        name: `楚瑞`,
+        pinyin: `チュー・ルイ`,
+        actor: `秦天宇`,
+        actorPinyin: `チン・ティエンユー`,
+        role: `三皇子`,
+        hero: false,
+        note: `大皇子と対立・謝娉が接近狙う`,
+        bio: `徳妃の子。大皇子・楚墨とは犬猿の仲。前世では杜英との大婚当日に刺客に襲われ、杜英の犠牲によって命を救われた。今世では賞花宴で謝娉から熱い視線を向けられる。`
+      },
 
-<script>
-// ============================================================================
-// SOURCE-GROUNDED CHARACTER DATA & RELATIONSHIPS (Ep 1 - Ep 5)
-// ============================================================================
-const CHARACTERS = {
-  yunchu: {
-    name: `雲初`,
-    kana: `ユン・チュー`,
-    actor: `虞書欣`,
-    actorKana: `ユー・シューシン`,
-    faction: `雲家・玉笙居`,
-    role: `主人公・雲家長女・謝家正室（県君）`,
-    summary: `三媒六聘で謝家へ嫁ぎ尽くしたが、除夕に雲家陥落と弟の死を知り、実子のように育てた謝世惟らに棺へ生きたまま封じられる。中秋の日へ戻り、病弱を装って謝家の警戒を解きつつ、弟・雲沢を救い血書を長公主へ託して雲家再起の一歩を刻む。`
-  },
-  chuyi: {
-    name: `楚翊`,
-    kana: `チュー・イー`,
-    actor: `張雲龍`,
-    actorKana: `ジャン・ユンロン`,
-    faction: `康王府`,
-    role: `康王（皇叔）`,
-    summary: `表向きは放蕩不羈な皇叔として花街に出入りするが、裏では淮南の官倉横領や雲家事件の真相を追う。前世で雲府を血洗いにしたと雲初に疑われつつも、今世では賊徒からの救出や血書の奏上など密かに雲家を支える。`
-  },
-  xiejingyu: {
-    name: `謝景玉`,
-    kana: `シエ・ジンユー`,
-    actor: `張天陽`,
-    actorKana: `ジャン・ティエンヤン`,
-    faction: `謝家（謝府）`,
-    role: `戸部郎中・雲初の夫`,
-    summary: `清流派の温厚な夫を演じ、雲家の威光で出世した野心家。実際には以前から妻子があり、世惟・娉・世安は実子。裏で謎の「賀先生」や主上と通じて雲思麟陥れに加担し、前世では中秋に雲沢を殺害して血書を奪った。`
-  },
-  tingshuang: {
-    name: `聴霜`,
-    kana: `ティンシュアン`,
-    actor: `曾宥臻`,
-    actorKana: `ズン・ヨウジェン`,
-    faction: `雲家・玉笙居`,
-    role: `雲初の忠実な侍女`,
-    summary: `雲家から共に謝家へ入った侍女。前世では雲初を逃がすため追手を引きつけて命を落とした。今世でも雲初の変化に戸惑いながら絶対の信頼を寄せ、情報収集や連絡係として動く。`
-  },
-  xieheying: {
-    name: `謝禾櫻`,
-    kana: `シエ・ホーイン`,
-    actor: `邵芸`,
-    actorKana: `シャオ・ユン`,
-    faction: `謝家（謝府）`,
-    role: `謝景玉の妹（出戻りの寡婦）`,
-    summary: `婚家から追い出され謝府に身を寄せる。家政を握り雲初に優しく接していたが、何三を使って雲初を襲わせ汚名を着せようとした張本人。事件失敗後は兄・景玉から釘を刺される。`
-  },
-  laotaitai: {
-    name: `老太太`,
-    kana: `ラオタイタイ`,
-    actor: `楊昆`,
-    actorKana: `ヤン・クン`,
-    faction: `謝家（謝府）`,
-    role: `謝家の祖母（老祖宗）`,
-    summary: `謝家の体面を何より重視し、雲初には厳しい態度をとる。騎射大会後に禾櫻が世惟の治療を優先し自分の診察を後回しにしたことから禾櫻への信頼を失い、中饋（家政権）を雲初へ戻す。`
-  },
-  xieshiwei: {
-    name: `謝世惟`,
-    kana: `シエ・シーウェイ`,
-    actor: `劉家禕`,
-    actorKana: `リウ・ジャーイー`,
-    faction: `謝家（謝府）`,
-    role: `次男・雲靖軍校尉（景玉の実子）`,
-    summary: `科挙落第後に雲初の推挙で雲靖軍へ入り戦功を挙げた。表は孝行息子だが、前世で雲初を棺へ入れた冷酷な男。今世でも林間で雲初に矢を放ち、秋狩騎射大会で馬（赤炎）に細工され落馬・負傷する。`
-  },
-  xieping: {
-    name: `謝娉`,
-    kana: `シエ・ピン`,
-    actor: `閻必果`,
-    actorKana: `イエン・ビーグオ`,
-    faction: `謝家（謝府）`,
-    role: `三女（景玉の実子）`,
-    summary: `十六歳で虚栄心が強い。雲初に誘われて長公主府の賞花宴へ参加し、五品官の娘・杜英に恩を売って三皇子へ接近。徳妃が杜英を気に入る中でも皇妃の座を狙う。`
-  },
-  xieshian: {
-    name: `謝世安`,
-    kana: `シエ・シーアン`,
-    actor: `程泓鑫`,
-    actorKana: `チョン・ホンシン`,
-    faction: `謝家（謝府）`,
-    role: `遊学中の子（景玉の実子）`,
-    summary: `中秋の時点では外で遊学中のため謝府に不在。謝景玉の「兄の遺児」と偽られた実子の一人であり、前世の除夕では雲初に喪服で最後の孝行を迫った。`
-  },
-  tingyu: {
-    name: `聴雨`,
-    kana: `ティンユー`,
-    actor: `林小宅`,
-    actorKana: `リン・シャオジャイ`,
-    faction: `雲家・玉笙居`,
-    role: `雲初の侍女（裏切り者）`,
-    summary: `雲家出身でありながら謝景玉の優しさに密かに心を寄せ、「ずっと大爺と夫人のそばにいたい」と本音を漏らす。前世の逃亡時には追手を呼び雲初を裏切った。`
-  },
-  jiangyiniang: {
-    name: `江姨娘`,
-    kana: `ジアン・イーニャン`,
-    actor: `梅宝莱`,
-    actorKana: `メイ・バオライ`,
-    faction: `謝家（謝府）`,
-    role: `謝家の側室（嫻姐児の母）`,
-    summary: `普段は気強く振る舞うが、謝府で唯一優しくしてくれた雲初への恩義を忘れていない。前世の除夕には追手に偽りの方向を教えて雲初と聴霜を逃がした。`
-  },
-  zhoumama: {
-    name: `周媽媽`,
-    kana: `ジョウ・マーマ`,
-    actor: `田淼`,
-    actorKana: `ティエン・ミャオ`,
-    faction: `謝家（謝府）`,
-    role: `老太太付きの老女中`,
-    summary: `老太太の側で長年仕える老女中。騎射大会後に老太太を救った雲初に密かな好意と敬意を示し、謝禾櫻を牽制して家政権を雲初へ戻すよう老太太に進言する。`
-  },
-  churui: {
-    name: `楚瑞`,
-    kana: `チュー・ルイ`,
-    actor: `秦天宇`,
-    actorKana: `チン・ティエンユー`,
-    faction: `皇室・朝廷`,
-    role: `第三皇子（老三）`,
-    summary: `大皇子・楚墨と激しく対立。徳妃が杜二姑娘（杜英）を気に入っており、夢では杜英との大婚当日に刺客に襲われ杜英が身代わりに落命。賞花宴では謝娉とも親しく言葉を交わす。`
-  },
-  chumo: {
-    name: `楚墨`,
-    kana: `チュー・モー`,
-    actor: `米熱`,
-    actorKana: `ミー・ラー`,
-    faction: `皇室・朝廷`,
-    role: `第一皇子（大皇子）`,
-    summary: `清流派と結んで雲家の味方を装うが、賞花宴で雲沢が持ち帰った「鉄証」を異常なほど急いで手に入れようとし、雲初に不信を抱かれる。前世では宮中で謀反を起こした。`
-  },
-  jingyuandi: {
-    name: `景元帝`,
-    kana: `ジンユエンディ`,
-    actor: `韓棟`,
-    actorKana: `ハン・ドン`,
-    faction: `皇室・朝廷`,
-    role: `皇帝（楚翊・長公主の兄）`,
-    summary: `雲思麟の忠誠を信じ一万の黒甲衛で救援を許すが、同時に雲家の兵権を警戒して京での休養を命じる。皇弟・楚翊には刑部での執務を命じ、謝家との過度な接近を戒める。`
-  },
-  chengxu: {
-    name: `程序`,
-    kana: `チョン・シュー`,
-    actor: `張珹朗`,
-    actorKana: `ジャン・チョンラン`,
-    faction: `康王府`,
-    role: `康王の側近護衛`,
-    summary: `康王・楚翊の腹心として部隊を率い、花街の朱簾坊を一斉捜索するなど実務と護衛を担う。世子・楚泓瑜に「雲初が昔、父王へ綿衣と薬を贈った」と密かに教えた人物。`
-  },
-  zhanggongzhu: {
-    name: `長公主`,
-    kana: `ジャンゴンジュー`,
-    actor: `劉敏`,
-    actorKana: `リウ・ミン`,
-    faction: `皇室・朝廷`,
-    role: `皇長姉・雲母の幼馴染`,
-    summary: `普段は政務に立ち入らないが、かつて御花園で雲母と泥水遊びをした深い絆を持つ。雲初の覚悟を試し、雲大将軍の血書を受け取って皇帝の御前へ届ける重要な橋渡しとなる。`
-  },
-  defei: {
-    name: `徳妃`,
-    kana: `ダーフェイ`,
-    actor: `徐颯`,
-    actorKana: `シュー・サー`,
-    faction: `皇室・朝廷`,
-    role: `妃嬪`,
-    summary: `三皇子・楚瑞の縁談において、五品京官の娘である杜二姑娘（杜英）を気に入っていると周囲に知られる宮中の実力者。`
-  },
-  chuhongyu: {
-    name: `楚泓瑜`,
-    kana: `チュー・ホンユー`,
-    actor: `王与墨`,
-    actorKana: `ワン・ユーモー`,
-    faction: `康王府`,
-    role: `康王世子（瑜哥児）`,
-    summary: `木登りや街封鎖で父王によく叱られる腕白な世子。賞花宴で助けられて以来、雲初を「姨姨」と慕い、父王に「姨姨を大切にして」と進言する。`
-  },
-  wanniang: {
-    name: `婉娘`,
-    kana: `ワンニャン`,
-    actor: `李康`,
-    actorKana: `リー・カン`,
-    faction: `康王府`,
-    role: `解毒医・情報収集役`,
-    summary: `父の仇を討つため楚翊を主と仰ぐ剛烈な女性。花街に身を置きながら楚翊の奇毒を鍼で治療し、姉妹らと共に淮南の賑災帳簿や賀先生・謝景玉の密会情報を探り出す。`
-  },
-  yunsilin: {
-    name: `雲思麟`,
-    kana: `ユン・シーリン`,
-    actor: `黄海冰`,
-    actorKana: `ホワン・ハイビン`,
-    faction: `雲家・玉笙居`,
-    role: `雲靖軍大将軍・雲初の父`,
-    summary: `兵糧を断たれ、敵の補給を奪うため精鋭三百で偽装投降を敢行し血書を託す。雲沢の援軍で大勝し帰京。雲初の助言により、清流の擁護ではなく弾劾を装って帝の疑念を逸らす策を採る。`
-  },
-  yunze: {
-    name: `雲沢`,
-    kana: `ユン・ザー`,
-    actor: `田広宇`,
-    actorKana: `ティエン・グアンユー`,
-    faction: `雲家・玉笙居`,
-    role: `雲靖軍少将軍・雲初の弟`,
-    summary: `前世では中秋に謝家へ赴き謝景玉に殺害された。今世では姉・雲初の暗号で済世医館へ導かれ、血書を姉に託して危機を脱出。一万の黒甲衛を率いて父を救出し凱旋する。`
-  },
-  yunmu: {
-    name: `雲母・林氏`,
-    kana: `ユンムー・リンシー`,
-    actor: `徐百慧`,
-    actorKana: `シュー・バイフイ`,
-    faction: `雲家・玉笙居`,
-    role: `雲家の母（老夫人）`,
-    summary: `雲初を溺愛する優しい母。少時は長公主と宮中で親しく、杜家の母とも閨中の親友だった。長公主府の「酔将軍牡丹」を自ら植えた人物。`
-  },
-  duling: {
-    name: `杜凌`,
-    kana: `ドゥー・リン`,
-    actor: `鄭雅文`,
-    actorKana: `ジョン・ヤーウェン`,
-    faction: `杜家`,
-    role: `杜家の姉・雲初の親友`,
-    summary: `継母の讒言で父から家法の折檻を受けるなど苦しい境遇にあったが、雲初から亡き母同士の対になる簪を贈られて再起。未婚時代のように秋狩騎射大会での共闘を誓う。`
-  },
-  duying: {
-    name: `杜英`,
-    kana: `ドゥー・イン`,
-    actor: `王芸蒙`,
-    actorKana: `ワン・イーモン`,
-    faction: `杜家`,
-    role: `杜二姑娘（杜凌の妹）`,
-    summary: `五品官の娘として賞花宴で周囲に疎まれるも謝娉に助けられ友人となる。徳妃に気に入られており、夢では三皇子との大婚当日に刺客から三皇子を庇って命を落とした。`
-  }
-};
+      // Column 2: 雲家・杜家（主人公陣営） (7 characters)
+      {
+        id: `yunsilin`,
+        col: `yun`,
+        name: `雲思麟`,
+        pinyin: `ユン・スーリン`,
+        actor: `黄海氷`,
+        actorPinyin: `ホアン・ハイビン`,
+        role: `雲大将軍・父`,
+        hero: false,
+        note: `兵糧断たれ偽降・勝利し帰京`,
+        bio: `雲初と雲沢の父。前線で内通者に兵糧を断たれ、300の精鋭を率いて敵に偽降する奇策に打って出たが、京城では通敵叛国の濡れ衣を着せられる。血書が届き援軍と合流して大勝し、堂々と帰京した。`
+      },
+      {
+        id: `yunmu`,
+        col: `yun`,
+        name: `雲母・林氏`,
+        pinyin: `ユンムー・リンシー`,
+        actor: `徐百慧`,
+        actorPinyin: `シュー・バイフイ`,
+        role: `雲家母・老夫人`,
+        hero: false,
+        note: `長公主と旧友・家族の精神柱`,
+        bio: `雲初・雲沢の母。若き日に宮中で長公主と親交を結び、御殿に咲く牡丹を手植えした。前世では雲家滅亡の中で悲運を辿るが、今世では帰省した雲初を温かく抱きしめる。`
+      },
+      {
+        id: `yunchu`,
+        col: `yun`,
+        name: `雲初`,
+        pinyin: `ユン・チュー`,
+        actor: `虞書欣`,
+        actorPinyin: `ユー・シューシン`,
+        role: `主人公・正妻`,
+        hero: true,
+        note: `中秋に重生・雪冤と反撃を開始`,
+        bio: `雲大将軍の娘で謝景玉の正妻。前世で謝家に騙され尽くした末に棺へ閉じ込められ、中秋の日に重生。病弱を装いつつ弟・雲沢を救い、謝家の実権（中饋）と自身の嫁入り店を取り戻しながら復讐を進める。`
+      },
+      {
+        id: `tingshuang`,
+        col: `yun`,
+        name: `聴霜`,
+        pinyin: `ティンシュアン`,
+        actor: `曾宥臻`,
+        actorPinyin: `ツォン・ヨウジェン`,
+        role: `忠実な侍女`,
+        hero: false,
+        note: `前世で主を守り落命・生涯の腹心`,
+        bio: `雲家から雲初に付き従う侍女。前世では主を守るため追っ手を引きつけて命を落とした。今世でも雲初の変貌に驚きながら、ただ一人主を信じ抜いて危険な任務を遂行する。`
+      },
+      {
+        id: `yunze`,
+        col: `yun`,
+        name: `雲沢`,
+        pinyin: `ユン・ザー`,
+        actor: `田広宇`,
+        actorPinyin: `ティエン・グアンユー`,
+        role: `雲少将軍・弟`,
+        hero: false,
+        note: `血書を運び黒甲衛一万を率いる`,
+        bio: `雲初の弟。前世では中秋に謝家へ助けを求めに行って謝景玉に殺害された。今世では姉の合図で済世医館にて保護され、血書を姉に託したのち皇帝から黒甲衛を授かり父を救出する。`
+      },
+      {
+        id: `duling`,
+        col: `yun`,
+        name: `杜凌`,
+        pinyin: `ドゥー・リン`,
+        actor: `鄭雅文`,
+        actorPinyin: `ジョン・ヤーウェン`,
+        role: `杜家姉・親友`,
+        hero: false,
+        note: `家庭の不遇を越え騎射へ再起`,
+        bio: `杜家の長女で雲初の親友。継母の讒言により父から家法で折檻される苦境にあったが、雲初から母の形見の簪を贈られ、秋狩騎射大会での再起を決意する。`
+      },
+      {
+        id: `duying`,
+        col: `yun`,
+        name: `杜英`,
+        pinyin: `ドゥー・イン`,
+        actor: `王芸蒙`,
+        actorPinyin: `ワン・イーモン`,
+        role: `杜家妹・二小姐`,
+        hero: false,
+        note: `前世の大婚で三皇子を庇い落命`,
+        bio: `杜凌の妹（杜二姑娘）。五品官の娘として賞花宴で孤立していたところを謝娉に近づかれる。前世では徳妃の望み通り三皇子と大婚するも、当日の刺客から三皇子を庇って落命した。`
+      },
 
-// Cross-faction edges rendered on SVG + Internal ties for interactive highlighting
-const RELATIONS = [
-  // Primary cross-faction visual edges (drawn on SVG in resting state)
-  { id: `r1`, from: `yunchu`, to: `xiejingyu`, type: `conflict`, label: `夫婦／宿敵`, bidi: true, draw: true, exit: `right`, enter: `left`, bend: -26, labelT: 0.44,
-    detail: `表は情愛深い夫婦、裏では雲家を陥れ前世で雲初を殺害した宿敵` },
-  { id: `r2`, from: `yunchu`, to: `chuyi`, type: `ally`, label: `因縁・共闘`, bidi: true, draw: true, exit: `left`, enter: `right`, bend: -10, labelT: 0.56,
-    detail: `前世への疑念を抱きつつも、救出と血書奏上を通じて連携` },
-  { id: `r3`, from: `yunmu`, to: `zhanggongzhu`, type: `ally`, label: `旧友・血書`, bidi: true, draw: true, exit: `left`, enter: `right`, bend: 14, labelT: 0.52,
-    detail: `幼馴染の親友。雲初が長公主へ血書を託す信頼の礎` },
-  { id: `r4`, from: `yunsilin`, to: `jingyuandi`, type: `family`, label: `君臣・警戒`, bidi: true, draw: true, exit: `left`, enter: `right`, bend: -18, labelT: 0.50,
-    detail: `忠臣と皇帝。救援を許しつつも兵権を警戒される関係` },
-  { id: `r5`, from: `chuhongyu`, to: `yunchu`, type: `bond`, label: `「姨姨」と慕う`, bidi: false, draw: true, exit: `right`, enter: `left`, bend: 24, labelT: 0.38,
-    detail: `賞花宴で助けられて以来、雲初を慕い父王へ仲を取り持つ` },
-  { id: `r6`, from: `xieheying`, to: `yunchu`, type: `conflict`, label: `謀害・対立`, bidi: false, draw: true, exit: `left`, enter: `right`, bend: 10, labelT: 0.58,
-    detail: `何三に雲初拉致を命じた黒幕。雲初は反撃して主導権を奪う` },
-  { id: `r7`, from: `xieshiwei`, to: `yunze`, type: `conflict`, label: `同僚／背後狙う`, bidi: false, draw: true, exit: `left`, enter: `right`, bend: 8, labelT: 0.50,
-    detail: `雲靖軍で生死を共にしたが、実は雲家滅亡を企む敵` },
-  { id: `r8`, from: `jiangyiniang`, to: `yunchu`, type: `ally`, label: `恩義・助命`, bidi: false, draw: true, exit: `left`, enter: `right`, bend: 28, labelT: 0.34,
-    detail: `平素の厚遇に報い、前世の除夕に追手を欺いて雲初を逃がす` },
-  { id: `r9`, from: `zhoumama`, to: `yunchu`, type: `ally`, label: `密かに進言`, bidi: false, draw: true, exit: `left`, enter: `right`, bend: -12, labelT: 0.66,
-    detail: `雲初の処置に感服し、老太太へ家政権の返還を勧める` },
-  { id: `r10`, from: `tingyu`, to: `xiejingyu`, type: `bond`, label: `密かな恋慕`, bidi: false, draw: true, exit: `right`, enter: `left`, bend: 18, labelT: 0.28,
-    detail: `雲家の侍女でありながら謝景玉に心を寄せ、雲初を裏切る` },
-  { id: `r11`, from: `churui`, to: `duying`, type: `bond`, label: `縁談／夢の悲恋`, bidi: true, draw: true, exit: `right`, enter: `left`, bend: 10, labelT: 0.72,
-    detail: `夢では大婚当日に杜英が三皇子を庇い落命。今世で運命が変わる` },
-  { id: `r12`, from: `xieping`, to: `churui`, type: `bond`, label: `皇妃狙い接近`, bidi: false, draw: false, exit: `left`, enter: `right`, bend: 80, labelT: 0.50,
-    detail: `賞花宴で三皇子と親しくなり、皇妃の座を目論む` },
-  { id: `r13`, from: `chumo`, to: `yunchu`, type: `conflict`, label: `血書を狙う`, bidi: false, draw: true, exit: `right`, enter: `left`, bend: -12, labelT: 0.42,
-    detail: `味方を装いつつ証文を急ぎ奪おうとし、雲初に見抜かれる` },
-  { id: `r14`, from: `yunchu`, to: `duling`, type: `ally`, label: `親友・共闘`, bidi: true, draw: true, exit: `left`, enter: `left`, bend: -36, labelT: 0.52,
-    detail: `母同士も親友。亡母の簪を渡し、騎射大会へ共に挑む` },
-
-  // Additional relationships (highlighted on selection/filter without crowding resting canvas)
-  { id: `r15`, from: `chumo`, to: `churui`, type: `conflict`, label: `皇位争い`, bidi: true, draw: false,
-    detail: `第一皇子と第三皇子は水と油の対立関係` },
-  { id: `r16`, from: `defei`, to: `duying`, type: `bond`, label: `嫁候補に推挙`, bidi: false, draw: false,
-    detail: `徳妃が三皇子の妃候補として杜二姑娘を気に入る` },
-  { id: `r17`, from: `yunchu`, to: `yunsilin`, type: `family`, label: `父娘`, bidi: true, draw: false,
-    detail: `父の名誉と命を救うため奔走` },
-  { id: `r18`, from: `yunchu`, to: `yunmu`, type: `family`, label: `母娘`, bidi: true, draw: false,
-    detail: `前世で守りきれなかった母を今世で守る` },
-  { id: `r19`, from: `yunchu`, to: `yunze`, type: `family`, label: `姉弟`, bidi: true, draw: false,
-    detail: `中秋の罠から弟を救い、血書を受け取る` },
-  { id: `r20`, from: `yunchu`, to: `tingshuang`, type: `ally`, label: `主従・忠臣`, bidi: true, draw: false,
-    detail: `命を預け合う最も信頼する侍女` },
-  { id: `r21`, from: `yunchu`, to: `tingyu`, type: `conflict`, label: `主従・裏切り`, bidi: false, draw: false,
-    detail: `前世で裏切られたため今世では警戒・牽制` },
-  { id: `r22`, from: `duling`, to: `duying`, type: `family`, label: `姉妹`, bidi: true, draw: false,
-    detail: `杜家の姉妹` },
-  { id: `r23`, from: `chuyi`, to: `chuhongyu`, type: `family`, label: `父子`, bidi: true, draw: false,
-    detail: `康王と世子` },
-  { id: `r24`, from: `chuyi`, to: `chengxu`, type: `ally`, label: `主従・腹心`, bidi: true, draw: false,
-    detail: `朱簾坊の捜索などを任せる側近護衛` },
-  { id: `r25`, from: `chuyi`, to: `wanniang`, type: `ally`, label: `解毒・密偵`, bidi: true, draw: false,
-    detail: `楚翊の解毒と賀先生・淮南の諜報を担当` },
-  { id: `r26`, from: `jingyuandi`, to: `zhanggongzhu`, type: `family`, label: `兄妹・姉弟`, bidi: true, draw: false,
-    detail: `皇帝と皇長姉` },
-  { id: `r27`, from: `jingyuandi`, to: `chuyi`, type: `family`, label: `皇兄・皇弟`, bidi: true, draw: false,
-    detail: `君臣であり兄弟。政務に就かせつつも境界を諭す` },
-  { id: `r28`, from: `zhanggongzhu`, to: `chuyi`, type: `ally`, label: `姉弟・連携`, bidi: true, draw: false,
-    detail: `楚翊の頼みを受け、血書奏上の窓口となる` },
-  { id: `r29`, from: `xiejingyu`, to: `xieheying`, type: `family`, label: `兄妹・共謀`, bidi: true, draw: false,
-    detail: `雲初を監視し利用する共謀関係` },
-  { id: `r30`, from: `xiejingyu`, to: `laotaitai`, type: `family`, label: `孫と祖母`, bidi: true, draw: false,
-    detail: `祖母を立てながら謝府の実権を握る` },
-  { id: `r31`, from: `xiejingyu`, to: `xieshiwei`, type: `family`, label: `実の父子`, bidi: true, draw: false,
-    detail: `兄の遺児と偽り実は実子。利用価値を見極める` },
-  { id: `r32`, from: `xiejingyu`, to: `xieping`, type: `family`, label: `実の父娘`, bidi: true, draw: false,
-    detail: `兄の遺児と偽られた実娘` },
-  { id: `r33`, from: `xiejingyu`, to: `xieshian`, type: `family`, label: `実の父子`, bidi: true, draw: false,
-    detail: `兄の遺児と偽られた実子` },
-  { id: `r34`, from: `laotaitai`, to: `zhoumama`, type: `ally`, label: `主従`, bidi: true, draw: false,
-    detail: `老太太の側近老女中` },
-  { id: `r35`, from: `xieshiwei`, to: `yunchu`, type: `conflict`, label: `養母殺害・毒矢`, bidi: false, draw: false,
-    detail: `前世で雲初を棺へ入れ、今世でも毒矢で狙う` }
-];
-
-const TYPE_STYLES = {
-  family: { colorVar: `--gold-champagne`, label: `血縁・家族・君臣`, dash: `` },
-  ally: { colorVar: `--secondary-bright`, label: `共闘・信頼・庇護`, dash: `` },
-  conflict: { colorVar: `--primary-bright`, label: `対立・裏切り・宿敵`, dash: `` },
-  bond: { colorVar: `--tertiary-bright`, label: `縁談・恋慕・親愛`, dash: `4 3` }
-};
-
-let activeFilter = `all`;
-let selectedCharId = null;
-let showRelLabels = true;
-
-function getCssToken(name) {
-  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-}
-
-function getVisibleRelations() {
-  if (selectedCharId) {
-    return RELATIONS.filter(r => {
-      const touches = r.from === selectedCharId || r.to === selectedCharId;
-      if (!touches) return false;
-      if (activeFilter !== `all` && r.type !== activeFilter) return false;
-      return true;
-    });
-  }
-  if (activeFilter !== `all`) {
-    return RELATIONS.filter(r => r.type === activeFilter);
-  }
-  return RELATIONS.filter(r => r.draw);
-}
-
-function inferSides(r1, r2, rel) {
-  if (rel.exit && rel.enter) return { exit: rel.exit, enter: rel.enter };
-  const c1x = (r1.left + r1.right) / 2;
-  const c2x = (r2.left + r2.right) / 2;
-  if (Math.abs(c1x - c2x) < 40) {
-    return { exit: `right`, enter: `right` };
-  }
-  return c1x < c2x ? { exit: `right`, enter: `left` } : { exit: `left`, enter: `right` };
-}
-
-function evalBezier(t, p0, p1, p2, p3) {
-  const mt = 1 - t;
-  return mt * mt * mt * p0 + 3 * mt * mt * t * p1 + 3 * mt * t * t * p2 + t * t * t * p3;
-}
-
-// ============================================================================
-// DYNAMIC SVG RELATIONSHIP RENDERING
-// ============================================================================
-function renderSvgRelations() {
-  const poster = document.getElementById(`poster-canvas`);
-  const svg = document.getElementById(`relations-svg`);
-  if (!poster || !svg) return;
-
-  const pRect = poster.getBoundingClientRect();
-  if (pRect.width < 10 || pRect.height < 10) return;
-
-  svg.setAttribute(`viewBox`, `0 0 ${pRect.width} ${pRect.height}`);
-  svg.setAttribute(`width`, pRect.width);
-  svg.setAttribute(`height`, pRect.height);
-
-  const colorMap = {
-    family: getCssToken(`--gold-champagne`) || `#f2dca8`,
-    ally: getCssToken(`--secondary-bright`) || `#84c7b7`,
-    conflict: getCssToken(`--primary-bright`) || `#e36856`,
-    bond: getCssToken(`--tertiary-bright`) || `#f0c4c8`
-  };
-
-  let html = `<defs>`;
-  Object.keys(colorMap).forEach(type => {
-    const col = colorMap[type];
-    html += `
-      <marker id="arrow-${type}" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
-        <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="${col}" />
-      </marker>
-    `;
-  });
-  html += `</defs>`;
-
-  const drawnRels = getVisibleRelations();
-  drawnRels.forEach((rel, idx) => {
-    const fromEl = poster.querySelector(`[data-char="${rel.from}"]`);
-    const toEl = poster.querySelector(`[data-char="${rel.to}"]`);
-    if (!fromEl || !toEl) return;
-
-    const r1 = fromEl.getBoundingClientRect();
-    const r2 = toEl.getBoundingClientRect();
-    const sides = inferSides(r1, r2, rel);
-
-    const anchor1 = getAnchorPoint(r1, pRect, sides.exit, idx);
-    const anchor2 = getAnchorPoint(r2, pRect, sides.enter, idx);
-
-    const dx = anchor2.x - anchor1.x;
-
-    let c1x, c1y, c2x, c2y;
-    if (sides.exit === sides.enter) {
-      const pull = sides.exit === `left` ? -36 : 36;
-      c1x = anchor1.x + pull;
-      c1y = anchor1.y;
-      c2x = anchor2.x + pull;
-      c2y = anchor2.y;
-    } else {
-      const tension = Math.max(26, Math.abs(dx) * 0.42);
-      const dir1 = sides.exit === `right` ? 1 : -1;
-      const dir2 = sides.enter === `right` ? 1 : -1;
-      c1x = anchor1.x + dir1 * tension;
-      c1y = anchor1.y + (rel.bend || 0);
-      c2x = anchor2.x + dir2 * tension;
-      c2y = anchor2.y + (rel.bend || 0);
-    }
-
-    const d = `M ${anchor1.x.toFixed(1)} ${anchor1.y.toFixed(1)} C ${c1x.toFixed(1)} ${c1y.toFixed(1)}, ${c2x.toFixed(1)} ${c2y.toFixed(1)}, ${anchor2.x.toFixed(1)} ${anchor2.y.toFixed(1)}`;
-    const col = colorMap[rel.type];
-    const dashAttr = TYPE_STYLES[rel.type].dash ? `stroke-dasharray="${TYPE_STYLES[rel.type].dash}"` : ``;
-
-    const isHighlighted = Boolean(selectedCharId && (rel.from === selectedCharId || rel.to === selectedCharId));
-    const stateCls = isHighlighted ? `is-highlighted` : ``;
-
-    const markerEnd = `marker-end="url(#arrow-${rel.type})"`;
-    const markerStart = rel.bidi ? `marker-start="url(#arrow-${rel.type})"` : ``;
-
-    html += `<path class="rel-path ${stateCls}" data-rel-id="${rel.id}" d="${d}" stroke="${col}" ${dashAttr} ${markerEnd} ${markerStart} />`;
-
-    if (showRelLabels) {
-      const t = rel.labelT != null ? rel.labelT : 0.5;
-      const mx = evalBezier(t, anchor1.x, c1x, c2x, anchor2.x);
-      const my = evalBezier(t, anchor1.y, c1y, c2y, anchor2.y);
-      const textLen = rel.label.length * 10.5 + 10;
-      html += `
-        <g class="rel-label-group ${stateCls}">
-          <rect class="rel-label-bg" x="${(mx - textLen / 2).toFixed(1)}" y="${(my - 9).toFixed(1)}" width="${textLen}" height="18" stroke="${col}" />
-          <text class="rel-label-text" x="${mx.toFixed(1)}" y="${my.toFixed(1)}">${rel.label}</text>
-        </g>
-      `;
-    }
-  });
-
-  svg.innerHTML = html;
-}
-
-function getAnchorPoint(rect, containerRect, side, offsetSeed) {
-  const jitter = ((offsetSeed % 3) - 1) * 5;
-  const y = rect.top - containerRect.top + rect.height * 0.5 + jitter;
-  if (side === `right`) {
-    return { x: rect.right - containerRect.left + 2, y: y };
-  }
-  return { x: rect.left - containerRect.left - 2, y: y };
-}
-
-function isRelationDimmed(rel) {
-  if (activeFilter !== `all` && rel.type !== activeFilter) return true;
-  if (selectedCharId && rel.from !== selectedCharId && rel.to !== selectedCharId) return true;
-  return false;
-}
-
-// ============================================================================
-// INTERACTION HANDLERS (Hoisted Functions)
-// ============================================================================
-function setRelationFilter(filter) {
-  activeFilter = filter;
-  const btns = document.querySelectorAll(`.pill-btn[data-filter]`);
-  btns.forEach(btn => {
-    btn.setAttribute(`aria-pressed`, btn.dataset.filter === filter ? `true` : `false`);
-  });
-  applyVisualHighlights();
-}
-
-function selectCharacter(charId) {
-  if (!CHARACTERS[charId]) return;
-  if (selectedCharId === charId) {
-    resetFocus();
-    return;
-  }
-  selectedCharId = charId;
-  applyVisualHighlights();
-  updateDossierPanel(charId, false);
-}
-
-function resetFocus() {
-  selectedCharId = null;
-  activeFilter = `all`;
-  const btns = document.querySelectorAll(`.pill-btn[data-filter]`);
-  btns.forEach(btn => {
-    btn.setAttribute(`aria-pressed`, btn.dataset.filter === `all` ? `true` : `false`);
-  });
-  applyVisualHighlights();
-  updateDossierPanel(`yunchu`, true);
-}
-
-function toggleLabels() {
-  showRelLabels = !showRelLabels;
-  const btn = document.getElementById(`toggle-labels-btn`);
-  if (btn) {
-    btn.setAttribute(`aria-pressed`, showRelLabels ? `true` : `false`);
-    btn.textContent = showRelLabels ? `関係ラベル: 表示` : `関係ラベル: 非表示`;
-  }
-  renderSvgRelations();
-}
-
-function closeExportPreview() {
-  const box = document.getElementById(`export-status`);
-  if (box) box.classList.remove(`is-visible`);
-}
-
-function applyVisualHighlights() {
-  const cards = document.querySelectorAll(`.char-card[data-char]`);
-  const connectedSet = new Set();
-
-  if (selectedCharId) {
-    connectedSet.add(selectedCharId);
-    RELATIONS.forEach(rel => {
-      if (activeFilter !== `all` && rel.type !== activeFilter) return;
-      if (rel.from === selectedCharId) connectedSet.add(rel.to);
-      if (rel.to === selectedCharId) connectedSet.add(rel.from);
-    });
-  } else if (activeFilter !== `all`) {
-    RELATIONS.forEach(rel => {
-      if (rel.type === activeFilter) {
-        connectedSet.add(rel.from);
-        connectedSet.add(rel.to);
+      // Column 3: 謝家（偽りの婚家） (9 characters)
+      {
+        id: `laotaitai`,
+        col: `xie`,
+        name: `老太太`,
+        pinyin: `ラオタイタイ`,
+        actor: `楊昆`,
+        actorPinyin: `ヤン・クン`,
+        role: `謝家祖母`,
+        hero: false,
+        note: `体面第一・孫たちを溺愛し冷遇`,
+        bio: `謝景玉・謝禾櫻の祖母（老祖宗）。「謝家の体面」を人命より重んじ雲初には厳しく当たるが、謝禾櫻の独断にも不満を抱き、周媽媽の進言で家政の鍵を雲初へ戻す。`
+      },
+      {
+        id: `zhoumama`,
+        col: `xie`,
+        name: `周媽媽`,
+        pinyin: `ジョウマーマ`,
+        actor: `田淼`,
+        actorPinyin: `ティエン・ミャオ`,
+        role: `祖母の腹心`,
+        hero: false,
+        note: `贈り物を受け祖母へ雲初を推挙`,
+        bio: `老太太が最も信頼する耳目。謝世惟の負傷時に老太太の救護を最優先した雲初に恩義と好感を抱き、謝禾櫻に代えて雲初に中饋を任せるよう進言する。`
+      },
+      {
+        id: `xiejingyu`,
+        col: `xie`,
+        name: `謝景玉`,
+        pinyin: `シエ・ジンユー`,
+        actor: `張天陽`,
+        actorPinyin: `ジャン・ティエンヤン`,
+        role: `夫・戸部郎中`,
+        hero: true,
+        note: `愛妻家を演じ雲家陥れる黒幕側`,
+        bio: `雲初の夫。表向きは温和な清流官僚だが、実は雲初を娶る前から別の妻との間に三子（世安・世惟・娉）をもうけて「兄の遺孤」と偽り、雲家を利用して出世した。裏では淮南の糧倉不正や謎の「主上」に加担する。`
+      },
+      {
+        id: `xieheying`,
+        col: `xie`,
+        name: `謝禾櫻`,
+        pinyin: `シエ・ホーイン`,
+        actor: `邵芸`,
+        actorPinyin: `シャオ・ユン`,
+        role: `景玉の妹・姑`,
+        hero: false,
+        note: `何三を使い雲初を陥れんとする`,
+        bio: `婚家から追い出され兄を頼る出戻りの寡婦。家政を握り、腹心の何三を使って雲初を誘拐し醜聞を捏造しようとしたが、雲初に逆襲され家政権を失う。`
+      },
+      {
+        id: `tingyu`,
+        col: `xie`,
+        name: `聴雨`,
+        pinyin: `ティンユー`,
+        actor: `林小宅`,
+        actorPinyin: `リン・シャオジャイ`,
+        role: `裏切りの侍女`,
+        hero: false,
+        note: `雲家出身ながら保身で謝家側へ`,
+        bio: `聴霜と同じく雲家から付いてきた侍女だが、小賢しく保身を優先して謝家に寝返る。前世では雲初の逃亡を叫んで阻み、今世でも虎視眈々と主の動向を窺う。`
+      },
+      {
+        id: `jiangyiniang`,
+        col: `xie`,
+        name: `江姨娘`,
+        pinyin: `ジャンイーニャン`,
+        actor: `梅宝莱`,
+        actorPinyin: `メイ・バオライ`,
+        role: `側室・嫻児母`,
+        hero: false,
+        note: `恩義を忘れず雲初の脱出を助く`,
+        bio: `謝景玉の側室で娘・嫻児をひっそり育てる。前世で雲初が謝家を脱出しようとした際、「この家で親切にしてくれたのは奥様だけ」と追っ手を欺いて逃がした義理堅い人物。`
+      },
+      {
+        id: `xieshiwei`,
+        col: `xie`,
+        name: `謝世惟`,
+        pinyin: `シエ・シーウェイ`,
+        actor: `劉家禕`,
+        actorPinyin: `リウ・ジャーイー`,
+        role: `次男・校尉`,
+        hero: false,
+        note: `実父は景玉・秋狩大会で落馬`,
+        bio: `雲初が「兄の遺孤」と信じて育て武門の雲靖軍へ入れた養子（実は景玉の実子）。前世で雲初を棺へ封じた冷酷な男。今世では雲初を矢で狙うも失敗し、秋狩騎射大会の仕掛けにより落馬して脚に重傷を負う。`
+      },
+      {
+        id: `xieshian`,
+        col: `xie`,
+        name: `謝世安`,
+        pinyin: `シエ・シーアン`,
+        actor: `程泓鑫`,
+        actorPinyin: `チョン・ホンシン`,
+        role: `長男（遊学中）`,
+        hero: false,
+        note: `実父は景玉・現在は外地へ遊学`,
+        bio: `最初に案首を取った秀才（実は謝景玉の隠された長男）。中秋の宴の時点で「外地へ遊学中」と言及されており、現在の謝府には不在。`
+      },
+      {
+        id: `xieping`,
+        col: `xie`,
+        name: `謝娉`,
+        pinyin: `シエ・ピン`,
+        actor: `閻必果`,
+        actorPinyin: `イエン・ビーグオ`,
+        role: `三女（16歳）`,
+        hero: false,
+        note: `虚栄心強く三皇子への輿入れ狙う`,
+        bio: `実は謝景玉の実娘。宝飾品や名門の縁談に目がない虚栄心の強い少女。賞花宴で孤立していた杜英にすり寄って三皇子との接点を作り、皇妃の座を狙おうとする。`
       }
-    });
-  }
+    ];
 
-  cards.forEach(card => {
-    const id = card.dataset.char;
-    card.classList.remove(`is-selected`, `is-connected`, `is-dimmed`);
-    if (selectedCharId && id === selectedCharId) {
-      card.classList.add(`is-selected`);
-    } else if (selectedCharId || activeFilter !== `all`) {
-      if (connectedSet.has(id)) {
-        card.classList.add(`is-connected`);
-      } else {
-        card.classList.add(`is-dimmed`);
+    const RELATIONS = [
+      // Left <-> Center
+      { from: `jingyuandi`, to: `yunsilin`, type: `tension`, label: `君臣・警戒`, t: 0.50, curve: -12 },
+      { from: `changgongzhu`, to: `yunmu`, type: `bond`, label: `旧友`, t: 0.50, curve: 10 },
+      { from: `changgongzhu`, to: `yunchu`, type: `ally`, label: `血書を託す`, t: 0.54, curve: 12 },
+      { from: `chuyi`, to: `yunchu`, type: `ally`, label: `救命・共闘`, t: 0.50, curve: 0 },
+      { from: `chuhongyu`, to: `yunchu`, type: `bond`, label: `姨姨と慕う`, t: 0.45, curve: -10 },
+      { from: `chuyi`, to: `yunze`, type: `ally`, label: `同袍・救援`, t: 0.62, curve: -16 },
+      { from: `chumo`, to: `yunchu`, type: `conflict`, label: `血書を狙う`, t: 0.23, curve: 26 },
+      { from: `defei`, to: `duying`, type: `bond`, label: `縁談を望む`, t: 0.48, curve: 8 },
+      { from: `churui`, to: `duying`, type: `bond`, label: `前世の大婚`, t: 0.56, curve: 14 },
+
+      // Center <-> Right
+      { from: `yunchu`, to: `xiejingyu`, type: `conflict`, label: `偽りの夫婦・宿敵`, t: 0.50, curve: 0 },
+      { from: `yunchu`, to: `xieheying`, type: `conflict`, label: `嫁姑の暗闘`, t: 0.63, curve: -10 },
+      { from: `yunchu`, to: `tingyu`, type: `conflict`, label: `裏切り`, t: 0.72, curve: -14 },
+      { from: `yunchu`, to: `jiangyiniang`, type: `ally`, label: `密かな助力`, t: 0.75, curve: -16 },
+      { from: `yunchu`, to: `xieshiwei`, type: `conflict`, label: `前世の仇・報復`, t: 0.77, curve: -20 },
+      { from: `yunze`, to: `xieshiwei`, type: `tension`, label: `軍中の警戒`, t: 0.34, curve: 16 },
+      { from: `duying`, to: `xieping`, type: `tension`, label: `三皇子巡り接近`, t: 0.52, curve: 12 }
+    ];
+
+    let activeCharId = `yunchu`;
+    let activeRelFilter = `all`;
+    let computedPaths = [];
+
+    function getToken(name) {
+      const root = document.getElementById(`cw-root`);
+      if (!root) return ``;
+      return getComputedStyle(root).getPropertyValue(name).trim();
+    }
+
+    function getRelColor(type) {
+      if (type === `conflict`) return getToken(`--accent-vermilion-bright`) || `#eb7666`;
+      if (type === `ally`) return getToken(`--accent-jade-bright`) || `#79bfa7`;
+      if (type === `bond`) return getToken(`--accent-sakura`) || `#e9aeb5`;
+      return getToken(`--text-gold`) || `#ebd6a4`;
+    }
+
+    function getRelLabel(type) {
+      if (type === `conflict`) return `宿敵・対立`;
+      if (type === `ally`) return `共闘・救命`;
+      if (type === `bond`) return `縁・絆`;
+      return `警戒・駆け引き`;
+    }
+
+    function buildCards() {
+      const containers = {
+        royal: document.getElementById(`cw-col-royal`),
+        yun: document.getElementById(`cw-col-yun`),
+        xie: document.getElementById(`cw-col-xie`)
+      };
+      if (!containers.royal || !containers.yun || !containers.xie) return;
+
+      containers.royal.innerHTML = ``;
+      containers.yun.innerHTML = ``;
+      containers.xie.innerHTML = ``;
+
+      CHARACTERS.forEach(function (ch) {
+        if (ch.id === `duling`) {
+          const divEl = document.createElement(`div`);
+          divEl.className = `cw-subgroup-divider`;
+          divEl.textContent = `杜家（親友・連帯）`;
+          containers.yun.appendChild(divEl);
+        }
+
+        const btn = document.createElement(`button`);
+        btn.type = `button`;
+        btn.className = `cw-card` + (ch.hero ? ` is-hero` : ``);
+        btn.dataset.charId = ch.id;
+        btn.setAttribute(`onclick`, `selectChar('` + ch.id + `')`);
+
+        btn.innerHTML =
+          `<div class="cw-card-top">` +
+            `<span class="cw-char-name-wrap">` +
+              `<span class="cw-char-name">` + ch.name + `</span>` +
+              `<span class="cw-char-pinyin">（` + ch.pinyin + `）</span>` +
+            `</span>` +
+            `<span class="cw-role-badge">` + ch.role + `</span>` +
+          `</div>` +
+          `<div class="cw-cast-line">演：` + ch.actor + `（` + ch.actorPinyin + `）</div>` +
+          `<div class="cw-note-line">` + ch.note + `</div>`;
+
+        containers[ch.col].appendChild(btn);
+      });
+    }
+
+    function evalCubicPoint(p0, p1, p2, p3, t) {
+      const u = 1 - t;
+      const tt = t * t;
+      const uu = u * u;
+      const uuu = uu * u;
+      const ttt = tt * t;
+      return {
+        x: uuu * p0.x + 3 * uu * t * p1.x + 3 * u * tt * p2.x + ttt * p3.x,
+        y: uuu * p0.y + 3 * uu * t * p1.y + 3 * u * tt * p2.y + ttt * p3.y
+      };
+    }
+
+    function renderLines() {
+      const grid = document.getElementById(`cw-columns-grid`);
+      const svg = document.getElementById(`cw-relation-svg`);
+      if (!grid || !svg) return;
+
+      const gridRect = grid.getBoundingClientRect();
+      if (gridRect.width === 0 || gridRect.height === 0) return;
+
+      const cardBoxes = {};
+      CHARACTERS.forEach(function (ch) {
+        const el = grid.querySelector(`[data-char-id="` + ch.id + `"]`);
+        if (!el) return;
+        const r = el.getBoundingClientRect();
+        cardBoxes[ch.id] = {
+          left: r.left - gridRect.left,
+          right: r.right - gridRect.left,
+          top: r.top - gridRect.top,
+          bottom: r.bottom - gridRect.top,
+          midY: (r.top + r.bottom) / 2 - gridRect.top,
+          height: r.height
+        };
+      });
+
+      svg.setAttribute(`viewBox`, `0 0 ` + gridRect.width + ` ` + gridRect.height);
+      svg.innerHTML = ``;
+      computedPaths = [];
+
+      // Distribute vertical anchor offsets on cards with multiple connections
+      const anchorSlotCounts = {};
+      const anchorSlotIdx = {};
+      RELATIONS.forEach(function (rel) {
+        anchorSlotCounts[rel.from + `_out`] = (anchorSlotCounts[rel.from + `_out`] || 0) + 1;
+        anchorSlotCounts[rel.to + `_in`] = (anchorSlotCounts[rel.to + `_in`] || 0) + 1;
+      });
+
+      const placedLabels = [];
+
+      RELATIONS.forEach(function (rel, idx) {
+        const boxA = cardBoxes[rel.from];
+        const boxB = cardBoxes[rel.to];
+        if (!boxA || !boxB) return;
+
+        const keyOut = rel.from + `_out`;
+        const keyIn = rel.to + `_in`;
+        const idxOut = anchorSlotIdx[keyOut] || 0;
+        const idxIn = anchorSlotIdx[keyIn] || 0;
+        anchorSlotIdx[keyOut] = idxOut + 1;
+        anchorSlotIdx[keyIn] = idxIn + 1;
+
+        const totalOut = anchorSlotCounts[keyOut] || 1;
+        const totalIn = anchorSlotCounts[keyIn] || 1;
+        const dyA = totalOut > 1 ? ((idxOut / (totalOut - 1)) - 0.5) * Math.min(20, boxA.height * 0.45) : 0;
+        const dyB = totalIn > 1 ? ((idxIn / (totalIn - 1)) - 0.5) * Math.min(20, boxB.height * 0.45) : 0;
+
+        // Left-to-Right connection
+        const p0 = { x: boxA.right + 1, y: boxA.midY + dyA };
+        const p3 = { x: boxB.left - 1, y: boxB.midY + dyB };
+        const spanX = p3.x - p0.x;
+        const p1 = { x: p0.x + spanX * 0.46, y: p0.y + rel.curve };
+        const p2 = { x: p3.x - spanX * 0.46, y: p3.y + rel.curve };
+
+        const d = `M ` + p0.x.toFixed(1) + `,` + p0.y.toFixed(1) +
+                  ` C ` + p1.x.toFixed(1) + `,` + p1.y.toFixed(1) +
+                  ` ` + p2.x.toFixed(1) + `,` + p2.y.toFixed(1) +
+                  ` ` + p3.x.toFixed(1) + `,` + p3.y.toFixed(1);
+
+        const pt = evalCubicPoint(p0, p1, p2, p3, rel.t);
+        let lx = pt.x;
+        let ly = pt.y;
+        const labelW = Math.max(34, rel.label.length * 7.8 + 8);
+        const labelH = 13;
+
+        // Subtle vertical de-confliction if another label is close
+        placedLabels.forEach(function (prev) {
+          if (Math.abs(lx - prev.x) < (labelW + prev.w) * 0.48 && Math.abs(ly - prev.y) < 13) {
+            ly = ly >= prev.y ? prev.y + 14 : prev.y - 14;
+          }
+        });
+        placedLabels.push({ x: lx, y: ly, w: labelW });
+
+        const color = getRelColor(rel.type);
+        const isDashed = rel.type === `tension`;
+
+        const pathEl = document.createElementNS(`http://www.w3.org/2000/svg`, `path`);
+        pathEl.setAttribute(`d`, d);
+        pathEl.setAttribute(`class`, `cw-rel-path`);
+        pathEl.setAttribute(`stroke`, color);
+        if (isDashed) pathEl.setAttribute(`stroke-dasharray`, `4,3`);
+        pathEl.dataset.from = rel.from;
+        pathEl.dataset.to = rel.to;
+        pathEl.dataset.relType = rel.type;
+        svg.appendChild(pathEl);
+
+        // Endpoint dots
+        [p0, p3].forEach(function (endPt) {
+          const dot = document.createElementNS(`http://www.w3.org/2000/svg`, `circle`);
+          dot.setAttribute(`cx`, endPt.x.toFixed(1));
+          dot.setAttribute(`cy`, endPt.y.toFixed(1));
+          dot.setAttribute(`r`, `2.3`);
+          dot.setAttribute(`fill`, color);
+          dot.setAttribute(`class`, `cw-rel-dot-svg`);
+          dot.dataset.from = rel.from;
+          dot.dataset.to = rel.to;
+          dot.dataset.relType = rel.type;
+          svg.appendChild(dot);
+        });
+
+        // Label group
+        const grp = document.createElementNS(`http://www.w3.org/2000/svg`, `g`);
+        grp.setAttribute(`class`, `cw-rel-label-group`);
+        grp.dataset.from = rel.from;
+        grp.dataset.to = rel.to;
+        grp.dataset.relType = rel.type;
+
+        const rect = document.createElementNS(`http://www.w3.org/2000/svg`, `rect`);
+        rect.setAttribute(`x`, (lx - labelW / 2).toFixed(1));
+        rect.setAttribute(`y`, (ly - labelH / 2).toFixed(1));
+        rect.setAttribute(`width`, labelW.toFixed(1));
+        rect.setAttribute(`height`, labelH.toFixed(1));
+        rect.setAttribute(`stroke`, color);
+        rect.setAttribute(`class`, `cw-rel-label-bg`);
+
+        const text = document.createElementNS(`http://www.w3.org/2000/svg`, `text`);
+        text.setAttribute(`x`, lx.toFixed(1));
+        text.setAttribute(`y`, (ly + 0.5).toFixed(1));
+        text.setAttribute(`fill`, color);
+        text.setAttribute(`class`, `cw-rel-label-text`);
+        text.textContent = rel.label;
+
+        grp.appendChild(rect);
+        grp.appendChild(text);
+        svg.appendChild(grp);
+
+        computedPaths.push({
+          idx: idx,
+          rel: rel,
+          p0: p0, p1: p1, p2: p2, p3: p3,
+          lx: lx, ly: ly, labelW: labelW, labelH: labelH,
+          color: color, isDashed: isDashed
+        });
+      });
+
+      applyVisualState();
+    }
+
+    function applyVisualState() {
+      const grid = document.getElementById(`cw-columns-grid`);
+      if (!grid) return;
+
+      const connectedIds = new Set();
+      if (activeCharId) connectedIds.add(activeCharId);
+
+      RELATIONS.forEach(function (rel) {
+        const typeMatch = activeRelFilter === `all` || rel.type === activeRelFilter;
+        if (!typeMatch) return;
+        if (activeCharId && (rel.from === activeCharId || rel.to === activeCharId)) {
+          connectedIds.add(rel.from);
+          connectedIds.add(rel.to);
+        }
+      });
+
+      const cards = grid.querySelectorAll(`.cw-card`);
+      cards.forEach(function (card) {
+        const cid = card.dataset.charId;
+        card.classList.remove(`is-selected`, `is-related`, `is-dimmed`);
+
+        if (activeCharId) {
+          if (cid === activeCharId) {
+            card.classList.add(`is-selected`);
+          } else if (connectedIds.has(cid)) {
+            card.classList.add(`is-related`);
+          } else {
+            card.classList.add(`is-dimmed`);
+          }
+        } else if (activeRelFilter !== `all`) {
+          const hasFilteredRel = RELATIONS.some(function (r) {
+            return r.type === activeRelFilter && (r.from === cid || r.to === cid);
+          });
+          if (!hasFilteredRel) card.classList.add(`is-dimmed`);
+        }
+      });
+
+      const svgEls = grid.querySelectorAll(`.cw-rel-path, .cw-rel-label-group, .cw-rel-dot-svg`);
+      svgEls.forEach(function (el) {
+        const from = el.dataset.from;
+        const to = el.dataset.to;
+        const rType = el.dataset.relType;
+        el.classList.remove(`is-dimmed`, `is-highlighted`);
+
+        const typeMatch = activeRelFilter === `all` || rType === activeRelFilter;
+        const charMatch = !activeCharId || from === activeCharId || to === activeCharId;
+
+        if (!typeMatch || !charMatch) {
+          el.classList.add(`is-dimmed`);
+          if (el.tagName === `circle`) el.style.opacity = `0.12`;
+        } else {
+          if (activeCharId || activeRelFilter !== `all`) {
+            el.classList.add(`is-highlighted`);
+          }
+          if (el.tagName === `circle`) el.style.opacity = `1`;
+        }
+      });
+    }
+
+    function updateInspector(charId) {
+      const ch = CHARACTERS.find(function (c) { return c.id === charId; });
+      if (!ch) return;
+
+      const nameEl = document.getElementById(`cw-insp-name`);
+      const castEl = document.getElementById(`cw-insp-cast`);
+      const bioEl = document.getElementById(`cw-insp-bio`);
+      const relsEl = document.getElementById(`cw-insp-rels`);
+      if (!nameEl || !castEl || !bioEl || !relsEl) return;
+
+      nameEl.textContent = ch.name + `（` + ch.pinyin + `）`;
+      castEl.textContent = `演：` + ch.actor + `（` + ch.actorPinyin + `）｜` + ch.role;
+      bioEl.textContent = ch.bio;
+
+      relsEl.innerHTML = ``;
+      const related = RELATIONS.filter(function (r) {
+        return r.from === ch.id || r.to === ch.id;
+      });
+
+      if (related.length === 0) {
+        const span = document.createElement(`span`);
+        span.className = `cw-char-pinyin`;
+        span.textContent = `※ 所属陣営内の重要人物（相関線は主な陣営間の関係を表示）`;
+        relsEl.appendChild(span);
+        return;
       }
-    }
-  });
 
-  renderSvgRelations();
-}
+      related.forEach(function (r) {
+        const otherId = r.from === ch.id ? r.to : r.from;
+        const other = CHARACTERS.find(function (c) { return c.id === otherId; });
+        if (!other) return;
 
-function updateDossierPanel(charId, isOverviewMode) {
-  const char = CHARACTERS[charId];
-  if (!char) return;
+        const chip = document.createElement(`button`);
+        chip.type = `button`;
+        chip.className = `cw-rel-chip`;
+        chip.setAttribute(`onclick`, `selectChar('` + other.id + `')`);
 
-  const kickerEl = document.getElementById(`dossier-kicker`);
-  const titleEl = document.getElementById(`dossier-title`);
-  const actorEl = document.getElementById(`dossier-actor`);
-  const summaryEl = document.getElementById(`dossier-summary`);
-  const chipsEl = document.getElementById(`dossier-rel-chips`);
+        const dot = document.createElement(`span`);
+        dot.className = `cw-rel-dot`;
+        dot.style.backgroundColor = getRelColor(r.type);
 
-  if (kickerEl) kickerEl.textContent = `${char.faction}｜${char.role}${isOverviewMode ? `（全体表示中）` : ``}`;
-  if (titleEl) titleEl.textContent = `${char.name}（${char.kana}）`;
-  if (actorEl) actorEl.textContent = `演：${char.actor}（${char.actorKana}）`;
-  if (summaryEl) summaryEl.textContent = char.summary;
+        const txt = document.createElement(`span`);
+        txt.textContent = other.name + `：[` + getRelLabel(r.type) + `] ` + r.label;
 
-  if (chipsEl) {
-    const related = RELATIONS.filter(r => r.from === charId || r.to === charId);
-    let chipsHtml = ``;
-    related.forEach(rel => {
-      const otherId = rel.from === charId ? rel.to : rel.from;
-      const other = CHARACTERS[otherId];
-      if (!other) return;
-      const swatchClass = `swatch-${rel.type}`;
-      chipsHtml += `
-        <button type="button" class="rel-chip" onclick="selectCharacter('${otherId}')" title="${rel.detail}">
-          <span class="legend-swatch ${swatchClass}" aria-hidden="true"></span>
-          <span><strong>${other.name}</strong>：${rel.label}</span>
-        </button>
-      `;
-    });
-    chipsEl.innerHTML = chipsHtml;
-  }
-}
-
-// ============================================================================
-// HIGH-RESOLUTION PNG EXPORT (2400 x 1350 Landscape Canvas Renderer)
-// ============================================================================
-async function exportPosterPng() {
-  const btn = document.getElementById(`export-png-btn`);
-  const statusBox = document.getElementById(`export-status`);
-  const statusMsg = document.getElementById(`export-status-msg`);
-  const previewImg = document.getElementById(`export-preview-img`);
-  const dlLink = document.getElementById(`export-download-link`);
-  const poster = document.getElementById(`poster-canvas`);
-  if (!poster) return;
-
-  if (btn) btn.disabled = true;
-
-  try {
-    if (document.fonts && document.fonts.ready) {
-      await document.fonts.ready;
+        chip.appendChild(dot);
+        chip.appendChild(txt);
+        relsEl.appendChild(chip);
+      });
     }
 
-    const W = 2400;
-    const H = 1350;
-    const canvas = document.createElement(`canvas`);
-    canvas.width = W;
-    canvas.height = H;
-    const ctx = canvas.getContext(`2d`);
-    if (!ctx) return;
-
-    const cGold = getCssToken(`--gold-champagne`) || `#f0d9a3`;
-    const cGoldMuted = getCssToken(`--gold-muted`) || `#d9be83`;
-    const cGoldRule = getCssToken(`--gold-rule`) || `#b89454`;
-    const cWhite = getCssToken(`--on-surface`) || `#faf5ea`;
-    const cMuted = getCssToken(`--on-surface-variant`) || `#dfd3bd`;
-    const cVermilion = getCssToken(`--primary`) || `#9e2a22`;
-    const cVermilionBright = getCssToken(`--primary-bright`) || `#e06351`;
-    const cJadeBright = getCssToken(`--secondary-bright`) || `#7ec2b2`;
-    const cSakuraBright = getCssToken(`--tertiary-bright`) || `#eabec2`;
-    const cDeepBg = getCssToken(`--background-deep`) || `#241911`;
-
-    // 1. Warm Sepia-Ochre Aged Silk & Washi Background Gradient
-    const bgGrad = ctx.createLinearGradient(0, 0, W, H);
-    bgGrad.addColorStop(0, `#6b4f34`);
-    bgGrad.addColorStop(0.38, `#523b27`);
-    bgGrad.addColorStop(0.7, `#3f2c1c`);
-    bgGrad.addColorStop(1, `#5e452e`);
-    ctx.fillStyle = bgGrad;
-    ctx.fillRect(0, 0, W, H);
-
-    // Subtle radial silk sheen
-    const rad = ctx.createRadialGradient(W * 0.5, H * 0.45, 60, W * 0.5, H * 0.45, W * 0.6);
-    rad.addColorStop(0, `rgba(218, 178, 108, 0.2)`);
-    rad.addColorStop(1, `rgba(28, 18, 11, 0.45)`);
-    ctx.fillStyle = rad;
-    ctx.fillRect(0, 0, W, H);
-
-    // Subtle silk weave lines
-    ctx.strokeStyle = `rgba(240, 217, 163, 0.03)`;
-    ctx.lineWidth = 1;
-    for (let x = 0; x < W; x += 24) {
-      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
-    }
-    for (let y = 0; y < H; y += 24) {
-      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+    function selectChar(charId) {
+      activeCharId = charId;
+      applyVisualState();
+      updateInspector(charId);
     }
 
-    // Ink-wash plum branch & songbird (top-left) and bamboo (bottom-right)
-    ctx.save();
-    ctx.globalAlpha = 0.25;
-    ctx.strokeStyle = `#1b120b`;
-    ctx.lineCap = `round`;
-    ctx.lineWidth = 8;
-    ctx.beginPath();
-    ctx.moveTo(20, 320);
-    ctx.quadraticCurveTo(140, 230, 280, 200);
-    ctx.quadraticCurveTo(380, 175, 480, 118);
-    ctx.stroke();
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.moveTo(185, 225);
-    ctx.quadraticCurveTo(255, 150, 355, 105);
-    ctx.stroke();
-    // Plum blossoms
-    [[355, 105, 8, cSakuraBright], [385, 128, 6, cSakuraBright], [240, 162, 7, cSakuraBright], [455, 125, 7, cGold]].forEach(([bx, by, br, bc]) => {
-      ctx.fillStyle = bc;
-      ctx.beginPath(); ctx.arc(bx, by, br, 0, Math.PI * 2); ctx.fill();
-    });
-    // Bamboo leaves bottom-right
-    ctx.strokeStyle = `#1b120b`;
-    ctx.lineWidth = 6;
-    ctx.beginPath(); ctx.moveTo(2340, 1320); ctx.lineTo(2260, 880); ctx.stroke();
-    ctx.fillStyle = `#39695e`;
-    [[2290, 1040, -0.3], [2270, 940, -0.4], [2315, 1150, -0.5]].forEach(([lx, ly, rot]) => {
-      ctx.save();
-      ctx.translate(lx, ly);
-      ctx.rotate(rot);
+    function setRelFilter(filterType) {
+      activeRelFilter = filterType;
+      const btns = document.querySelectorAll(`[data-rel-filter]`);
+      btns.forEach(function (b) {
+        b.classList.toggle(`is-active`, b.dataset.relFilter === filterType);
+      });
+      applyVisualState();
+    }
+
+    function resetSelection() {
+      activeCharId = null;
+      activeRelFilter = `all`;
+      const btns = document.querySelectorAll(`[data-rel-filter]`);
+      btns.forEach(function (b) {
+        b.classList.toggle(`is-active`, b.dataset.relFilter === `all`);
+      });
+      applyVisualState();
+      updateInspector(`yunchu`);
+    }
+
+    function drawRoundedRect(ctx, x, y, w, h, r) {
       ctx.beginPath();
-      ctx.ellipse(-55, 0, 58, 12, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-    });
-    ctx.restore();
-
-    // Outer gilt double frame
-    ctx.strokeStyle = cGoldRule;
-    ctx.lineWidth = 4;
-    ctx.strokeRect(10, 10, W - 20, H - 20);
-    ctx.strokeStyle = `rgba(216, 184, 118, 0.4)`;
-    ctx.lineWidth = 1.5;
-    ctx.strokeRect(22, 22, W - 44, H - 44);
-
-    // Measure live DOM poster so Canvas matches current exact layout & proportions
-    const pRect = poster.getBoundingClientRect();
-    const padX = 42;
-    const padY = 34;
-    const innerW = W - padX * 2;
-    const innerH = H - padY * 2;
-    const scaleX = innerW / pRect.width;
-    const scaleY = innerH / pRect.height;
-    const scale = Math.min(scaleX, scaleY);
-    const offsetX = padX + (innerW - pRect.width * scale) / 2;
-    const offsetY = padY + (innerH - pRect.height * scale) / 2;
-
-    const toX = domX => offsetX + (domX - pRect.left) * scale;
-    const toY = domY => offsetY + (domY - pRect.top) * scale;
-    const toS = val => val * scale;
-
-    // 2. Header (Hanko seal + Title + Legend)
-    const sealEl = poster.querySelector(`.hanko-seal`);
-    if (sealEl) {
-      const sr = sealEl.getBoundingClientRect();
-      ctx.fillStyle = cVermilion;
-      ctx.fillRect(toX(sr.left), toY(sr.top), toS(sr.width), toS(sr.height));
-      ctx.strokeStyle = cGoldRule;
-      ctx.lineWidth = 1.5;
-      ctx.strokeRect(toX(sr.left), toY(sr.top), toS(sr.width), toS(sr.height));
-      ctx.fillStyle = cWhite;
-      ctx.font = `700 ${Math.round(toS(13))}px "Shippori Mincho", "Noto Serif JP", serif`;
-      ctx.textAlign = `center`;
-      ctx.textBaseline = `middle`;
-      const cx = toX(sr.left) + toS(sr.width) / 2;
-      const chars = [`雲`, `初`, `令`];
-      chars.forEach((ch, i) => {
-        ctx.fillText(ch, cx, toY(sr.top) + toS(sr.height) * (0.24 + i * 0.26));
-      });
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
     }
 
-    const titleEl = poster.querySelector(`.poster-title`);
-    if (titleEl) {
-      const tr = titleEl.getBoundingClientRect();
-      ctx.fillStyle = cGold;
-      ctx.font = `700 ${Math.round(toS(31))}px "Shippori Mincho", "Noto Serif JP", serif`;
-      ctx.textAlign = `left`;
-      ctx.textBaseline = `top`;
-      ctx.fillText(`ドラマ『雲初令』人物相関図`, toX(tr.left), toY(tr.top));
+    function fitText(ctx, text, maxWidth) {
+      if (ctx.measureText(text).width <= maxWidth) return text;
+      let t = text;
+      while (t.length > 1 && ctx.measureText(t + `…`).width > maxWidth) {
+        t = t.slice(0, -1);
+      }
+      return t + `…`;
     }
 
-    const subEl = poster.querySelector(`.poster-subtitle`);
-    if (subEl) {
-      const sbr = subEl.getBoundingClientRect();
-      ctx.fillStyle = cMuted;
-      ctx.font = `400 ${Math.round(toS(13))}px "Noto Serif JP", serif`;
-      ctx.textAlign = `left`;
-      ctx.textBaseline = `top`;
-      ctx.fillText(`第一話〜第五話準拠｜名門の恩讐・転生と反撃、交錯する皇室と将門の運命`, toX(sbr.left), toY(sbr.top));
+    function setExportStatus(msg, isError) {
+      const el = document.getElementById(`cw-status-msg`);
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add(`is-visible`);
+      el.classList.toggle(`is-error`, Boolean(isError));
     }
 
-    const legendEl = poster.querySelector(`.poster-legend`);
-    if (legendEl) {
-      const lr = legendEl.getBoundingClientRect();
-      ctx.fillStyle = `rgba(34, 23, 15, 0.88)`;
-      ctx.fillRect(toX(lr.left), toY(lr.top), toS(lr.width), toS(lr.height));
-      ctx.strokeStyle = `rgba(216, 184, 118, 0.32)`;
-      ctx.lineWidth = 1.2;
-      ctx.strokeRect(toX(lr.left), toY(lr.top), toS(lr.width), toS(lr.height));
+    function exportDiagramPNG() {
+      const btn = document.getElementById(`cw-export-btn`);
+      const stage = document.getElementById(`cw-stage`);
+      const grid = document.getElementById(`cw-columns-grid`);
+      if (!stage || !grid) return;
 
-      const items = [
-        [cGold, `血縁・家族・君臣`],
-        [cJadeBright, `共闘・信頼・庇護`],
-        [cVermilionBright, `対立・裏切り・宿敵`],
-        [cSakuraBright, `縁談・恋慕・親愛`]
-      ];
-      let lx = toX(lr.left) + toS(14);
-      const ly = toY(lr.top) + toS(lr.height) / 2;
-      ctx.font = `500 ${Math.round(toS(12))}px "Noto Serif JP", serif`;
-      ctx.textAlign = `left`;
-      ctx.textBaseline = `middle`;
-      items.forEach(([col, text]) => {
-        ctx.fillStyle = col;
-        ctx.fillRect(lx, ly - 2, toS(18), 3.5);
-        lx += toS(24);
-        ctx.fillStyle = cWhite;
-        ctx.fillText(text, lx, ly);
-        lx += ctx.measureText(text).width + toS(16);
-      });
-    }
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = `PNG生成中…`;
+      }
 
-    // 3. Faction Boxes
-    const boxes = poster.querySelectorAll(`.faction-box`);
-    const topBarColors = {
-      'faction-box--imperial': cGold,
-      'faction-box--kang': cJadeBright,
-      'faction-box--yun': cVermilionBright,
-      'faction-box--du': cSakuraBright,
-      'faction-box--xie': cGoldMuted
-    };
+      const readyPromise = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
 
-    boxes.forEach(box => {
-      const br = box.getBoundingClientRect();
-      const bx = toX(br.left), by = toY(br.top), bw = toS(br.width), bh = toS(br.height);
-      ctx.fillStyle = `rgba(48, 34, 22, 0.9)`;
-      ctx.fillRect(bx, by, bw, bh);
-      ctx.strokeStyle = cGoldRule;
-      ctx.lineWidth = 1.4;
-      ctx.strokeRect(bx, by, bw, bh);
+      readyPromise.then(function () {
+        const stageRect = stage.getBoundingClientRect();
+        const scale = 2;
+        const W = Math.round(stageRect.width);
+        const H = Math.round(stageRect.height);
 
-      let topAccent = cGold;
-      Object.keys(topBarColors).forEach(cls => {
-        if (box.classList.contains(cls)) topAccent = topBarColors[cls];
-      });
-      ctx.fillStyle = topAccent;
-      ctx.fillRect(bx, by, bw, 5);
+        const canvas = document.createElement(`canvas`);
+        canvas.width = W * scale;
+        canvas.height = H * scale;
+        const ctx = canvas.getContext(`2d`);
+        if (!ctx) {
+          setExportStatus(`Canvasの初期化に失敗しました。`, true);
+          return;
+        }
+        ctx.scale(scale, scale);
 
-      const fTitle = box.querySelector(`.faction-title`);
-      const fTag = box.querySelector(`.faction-tag`);
-      if (fTitle) {
-        const ftr = fTitle.getBoundingClientRect();
+        const cDeep = getToken(`--bg-silk-deep`) || `#201710`;
+        const cMid = getToken(`--bg-silk-mid`) || `#322419`;
+        const cWarm = getToken(`--bg-silk-warm`) || `#433121`;
+        const cPanel = getToken(`--bg-panel`) || `rgba(31, 22, 15, 0.84)`;
+        const cCard = getToken(`--bg-card`) || `rgba(48, 36, 25, 0.93)`;
+        const cHero = getToken(`--bg-card-hero`) || `rgba(66, 47, 30, 0.97)`;
+        const cGold = getToken(`--text-gold`) || `#ebd6a4`;
+        const cGoldSoft = getToken(`--text-gold-soft`) || `#cbb582`;
+        const cWhite = getToken(`--text-offwhite`) || `#f7f2e6`;
+        const cMuted = getToken(`--text-muted`) || `#d5c7b0`;
+        const cVerm = getToken(`--accent-vermilion`) || `#a83328`;
+        const cVermBright = getToken(`--accent-vermilion-bright`) || `#eb7666`;
+        const cJade = getToken(`--accent-jade`) || `#3c6658`;
+        const cJadeBright = getToken(`--accent-jade-bright`) || `#79bfa7`;
+        const cSakura = getToken(`--accent-sakura`) || `#e9aeb5`;
+        const cPill = getToken(`--bg-pill`) || `rgba(26, 18, 12, 0.94)`;
+        const fontMain = `"Shippori Mincho", "Noto Serif JP", serif`;
+
+        // 1. Background Sepia Gradient + Silk Weave
+        const rad = ctx.createRadialGradient(W * 0.5, H * 0.38, 20, W * 0.5, H * 0.45, W * 0.65);
+        rad.addColorStop(0, cWarm);
+        rad.addColorStop(0.56, cMid);
+        rad.addColorStop(1, cDeep);
+        ctx.fillStyle = rad;
+        ctx.fillRect(0, 0, W, H);
+
+        ctx.strokeStyle = `rgba(235, 214, 164, 0.04)`;
+        ctx.lineWidth = 1;
+        for (let y = 0; y < H; y += 5) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+        }
+        for (let x = 0; x < W; x += 5) {
+          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+        }
+
+        // 2. Ink-wash Osmanthus Branch & Birds Motif + Mansion Roof Eaves
+        ctx.save();
+        ctx.globalAlpha = 0.22;
         ctx.fillStyle = cGold;
-        ctx.font = `700 ${Math.round(toS(18))}px "Shippori Mincho", "Noto Serif JP", serif`;
-        ctx.textAlign = `left`;
-        ctx.textBaseline = `top`;
-        ctx.fillText(fTitle.textContent.trim(), toX(ftr.left), toY(ftr.top));
-      }
-      if (fTag) {
-        const ftgr = fTag.getBoundingClientRect();
-        ctx.fillStyle = cGoldMuted;
-        ctx.font = `500 ${Math.round(toS(12))}px "Geist Mono", "Noto Serif JP", monospace`;
-        ctx.textAlign = `right`;
-        ctx.textBaseline = `top`;
-        ctx.fillText(fTag.textContent.trim(), toX(ftgr.right), toY(ftgr.top));
-      }
-    });
+        ctx.beginPath();
+        ctx.moveTo(0, 48);
+        ctx.quadraticCurveTo(60, 44, 118, 22);
+        ctx.quadraticCurveTo(155, 38, 220, 42);
+        ctx.lineTo(0, 42);
+        ctx.closePath();
+        ctx.fill();
 
-    // Sub-group bars
-    poster.querySelectorAll(`.sub-group-bar`).forEach(bar => {
-      const sgr = bar.getBoundingClientRect();
-      ctx.fillStyle = cGoldMuted;
-      ctx.font = `500 ${Math.round(toS(11.5))}px "Noto Serif JP", serif`;
-      ctx.textAlign = `left`;
-      ctx.textBaseline = `middle`;
-      ctx.fillText(bar.textContent.trim(), toX(sgr.left), toY(sgr.top) + toS(sgr.height) / 2);
-    });
+        ctx.strokeStyle = cGold;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-10, H - 55);
+        ctx.bezierCurveTo(95, H - 115, 180, H - 150, 290, H - 230);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(620, 65);
+        ctx.bezierCurveTo(550, 115, 480, 145, 395, 180);
+        ctx.stroke();
 
-    // 4. Character Cards
-    const cards = poster.querySelectorAll(`.char-card[data-char]`);
-    cards.forEach(card => {
-      const cr = card.getBoundingClientRect();
-      const cx = toX(cr.left), cy = toY(cr.top), cw = toS(cr.width), ch = toS(cr.height);
-      const isHero = card.classList.contains(`char-card--hero`);
-      const isDim = card.classList.contains(`is-dimmed`);
+        ctx.fillStyle = cGold;
+        ctx.beginPath();
+        ctx.arc(255, H - 190, 4, 0, Math.PI * 2);
+        ctx.arc(465, 152, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = cSakura;
+        ctx.beginPath();
+        ctx.arc(265, H - 196, 3, 0, Math.PI * 2);
+        ctx.arc(476, 146, 2.8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
 
-      ctx.save();
-      if (isDim) ctx.globalAlpha = 0.35;
+        // Double Gold Border
+        ctx.strokeStyle = `rgba(235, 214, 164, 0.72)`;
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(1, 1, W - 2, H - 2);
+        ctx.strokeStyle = `rgba(235, 214, 164, 0.34)`;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(5, 5, W - 10, H - 10);
 
-      ctx.fillStyle = isHero ? `#422720` : `#302216`;
-      ctx.fillRect(cx, cy, cw, ch);
-      ctx.strokeStyle = isHero ? cGoldRule : `rgba(216, 184, 118, 0.32)`;
-      ctx.lineWidth = isHero ? 1.8 : 1;
-      ctx.strokeRect(cx, cy, cw, ch);
+        // 3. Header
+        const headEl = stage.querySelector(`.cw-stage-head`);
+        if (headEl) {
+          const hr = headEl.getBoundingClientRect();
+          const hx = hr.left - stageRect.left;
+          const hy = hr.top - stageRect.top;
 
-      let stripe = cGoldMuted;
-      if (card.classList.contains(`char-card--ally`)) stripe = cJadeBright;
-      else if (card.classList.contains(`char-card--conflict`) || isHero) stripe = cVermilionBright;
-      else if (card.classList.contains(`char-card--bond`)) stripe = cSakuraBright;
-      else if (card.classList.contains(`char-card--family`)) stripe = cGold;
+          ctx.fillStyle = cJadeBright;
+          ctx.font = `600 10px ` + fontMain;
+          ctx.fillText(`重厚お屋敷時代劇・相関図（第1〜5話準拠）`, hx, hy + 10);
 
-      ctx.fillStyle = stripe;
-      ctx.fillRect(cx, cy, isHero ? 7 : 5, ch);
-
-      const charId = card.dataset.char;
-      const data = CHARACTERS[charId];
-      if (data) {
-        const nameEl = card.querySelector(`.char-name`);
-        const kanaEl = card.querySelector(`.char-kana`);
-        const roleEl = card.querySelector(`.char-role`);
-        const actorEl = card.querySelector(`.char-actor`);
-        const badgeEl = card.querySelector(`.char-badge`);
-
-        if (nameEl) {
-          const nr = nameEl.getBoundingClientRect();
-          ctx.fillStyle = cWhite;
-          ctx.font = `700 ${Math.round(toS(15.5))}px "Shippori Mincho", "Noto Serif JP", serif`;
-          ctx.textAlign = `left`;
-          ctx.textBaseline = `top`;
-          ctx.fillText(data.name, toX(nr.left), toY(nr.top));
-        }
-        if (kanaEl) {
-          const kr = kanaEl.getBoundingClientRect();
           ctx.fillStyle = cGold;
-          ctx.font = `500 ${Math.round(toS(11.5))}px "Noto Serif JP", serif`;
+          ctx.font = `700 20px ` + fontMain;
+          ctx.fillText(`中国ドラマ『雲初令』人物相関図`, hx, hy + 32);
+
+          ctx.fillStyle = cMuted;
+          ctx.font = `400 11px ` + fontMain;
+          ctx.fillText(`中秋の重生――偽りの婚礼と一族の雪冤をめぐる三つ巴の陣営図`, hx, hy + 49);
+
+          // Hanko Seal
+          const sealX = hr.right - stageRect.left - 22;
+          const sealY = hy + 2;
+          ctx.fillStyle = cVerm;
+          ctx.fillRect(sealX, sealY, 20, 48);
+          ctx.strokeStyle = cVermBright;
+          ctx.lineWidth = 1.2;
+          ctx.strokeRect(sealX, sealY, 20, 48);
+          ctx.fillStyle = cWhite;
+          ctx.font = `700 11px ` + fontMain;
+          ctx.textAlign = `center`;
+          ctx.fillText(`雲`, sealX + 10, sealY + 14);
+          ctx.fillText(`初`, sealX + 10, sealY + 28);
+          ctx.fillText(`令`, sealX + 10, sealY + 42);
           ctx.textAlign = `left`;
-          ctx.textBaseline = `top`;
-          ctx.fillText(data.kana, toX(kr.left), toY(kr.top));
+
+          ctx.strokeStyle = `rgba(235, 214, 164, 0.36)`;
+          ctx.beginPath();
+          ctx.moveTo(hx, hr.bottom - stageRect.top);
+          ctx.lineTo(hr.right - stageRect.left, hr.bottom - stageRect.top);
+          ctx.stroke();
         }
-        if (badgeEl) {
-          const bgr = badgeEl.getBoundingClientRect();
-          const bx = toX(bgr.left), by = toY(bgr.top), bw = toS(bgr.width), bh = toS(bgr.height);
-          ctx.fillStyle = isHero ? cVermilion : `#463324`;
-          ctx.fillRect(bx, by, bw, bh);
-          ctx.fillStyle = isHero ? cWhite : cGold;
-          ctx.font = `600 ${Math.round(toS(11))}px "Noto Serif JP", serif`;
+
+        // 4. Faction Panels (dynamic header & count from DOM)
+        const factionMap = [
+          { sel: `.cw-faction-royal`, topColor: cJade },
+          { sel: `.cw-faction-yun`, topColor: cGold },
+          { sel: `.cw-faction-xie`, topColor: cVerm }
+        ];
+
+        factionMap.forEach(function (f) {
+          const el = stage.querySelector(f.sel);
+          if (!el) return;
+          const fr = el.getBoundingClientRect();
+          const fx = fr.left - stageRect.left;
+          const fy = fr.top - stageRect.top;
+          const fw = fr.width;
+          const fh = fr.height;
+          const titleEl = el.querySelector(`.cw-faction-name`);
+          const tagEl = el.querySelector(`.cw-faction-tag`);
+          const titleTxt = titleEl ? titleEl.textContent : ``;
+          const tagTxt = tagEl ? tagEl.textContent : ``;
+
+          ctx.fillStyle = cPanel;
+          drawRoundedRect(ctx, fx, fy, fw, fh, 2);
+          ctx.fill();
+          ctx.strokeStyle = `rgba(235, 214, 164, 0.36)`;
+          ctx.lineWidth = 1;
+          ctx.stroke();
+
+          ctx.fillStyle = f.topColor;
+          ctx.fillRect(fx, fy, fw, 3);
+
+          ctx.fillStyle = cGold;
+          ctx.font = `700 12.5px ` + fontMain;
+          ctx.fillText(titleTxt, fx + 8, fy + 19);
+
+          ctx.fillStyle = cGoldSoft;
+          ctx.font = `400 9px ` + fontMain;
+          ctx.textAlign = `right`;
+          ctx.fillText(tagTxt, fx + fw - 8, fy + 19);
+          ctx.textAlign = `left`;
+
+          ctx.strokeStyle = `rgba(235, 214, 164, 0.18)`;
+          ctx.beginPath();
+          ctx.moveTo(fx + 7, fy + 25);
+          ctx.lineTo(fx + fw - 7, fy + 25);
+          ctx.stroke();
+        });
+
+        // Subgroup divider in Yun column
+        const divEl = stage.querySelector(`.cw-subgroup-divider`);
+        if (divEl) {
+          const dr = divEl.getBoundingClientRect();
+          const dx = dr.left - stageRect.left;
+          const dy = dr.top - stageRect.top + dr.height / 2;
+          ctx.fillStyle = cSakura;
+          ctx.font = `600 9px ` + fontMain;
+          ctx.textAlign = `center`;
+          ctx.fillText(`── 杜家（親友・連帯） ──`, dx + dr.width / 2, dy + 3);
+          ctx.textAlign = `left`;
+        }
+
+        // 5. Character Cards
+        CHARACTERS.forEach(function (ch) {
+          const cardEl = stage.querySelector(`[data-char-id="` + ch.id + `"]`);
+          if (!cardEl) return;
+          const cr = cardEl.getBoundingClientRect();
+          const cx = cr.left - stageRect.left;
+          const cy = cr.top - stageRect.top;
+          const cw = cr.width;
+          const chH = cr.height;
+
+          const isDim = cardEl.classList.contains(`is-dimmed`);
+          ctx.save();
+          if (isDim) ctx.globalAlpha = 0.35;
+
+          ctx.fillStyle = ch.hero ? cHero : cCard;
+          drawRoundedRect(ctx, cx, cy, cw, chH, 2);
+          ctx.fill();
+
+          ctx.strokeStyle = cardEl.classList.contains(`is-selected`) || ch.hero ? `rgba(235, 214, 164, 0.78)` : `rgba(235, 214, 164, 0.36)`;
+          ctx.lineWidth = cardEl.classList.contains(`is-selected`) ? 1.5 : 1;
+          ctx.stroke();
+
+          ctx.fillStyle = ch.col === `royal` ? cJadeBright : (ch.col === `yun` ? cGold : cVermBright);
+          ctx.fillRect(cx, cy, 3, chH);
+
+          // Role badge
+          ctx.font = `600 8.5px ` + fontMain;
+          const roleW = ctx.measureText(ch.role).width + 8;
+          const roleX = cx + cw - roleW - 5;
+          const roleY = cy + 4;
+          ctx.fillStyle = ch.hero ? cVerm : cPill;
+          ctx.fillRect(roleX, roleY, roleW, 13);
+          ctx.strokeStyle = `rgba(235, 214, 164, 0.25)`;
+          ctx.lineWidth = 0.8;
+          ctx.strokeRect(roleX, roleY, roleW, 13);
+          ctx.fillStyle = cWhite;
+          ctx.fillText(ch.role, roleX + 4, roleY + 9.5);
+
+          // Character Name + Pinyin
+          ctx.fillStyle = cGold;
+          ctx.font = `700 ` + (ch.hero ? `13px ` : `12px `) + fontMain;
+          ctx.fillText(ch.name, cx + 7, cy + 14.5);
+          const nameW = ctx.measureText(ch.name).width;
+
+          ctx.fillStyle = cMuted;
+          ctx.font = `400 8.2px ` + fontMain;
+          const maxPinW = Math.max(20, roleX - (cx + 7 + nameW) - 4);
+          ctx.fillText(fitText(ctx, `（` + ch.pinyin + `）`, maxPinW), cx + 7 + nameW + 1, cy + 14);
+
+          // Cast Line
+          ctx.fillStyle = cWhite;
+          ctx.font = `400 9px ` + fontMain;
+          ctx.fillText(fitText(ctx, `演：` + ch.actor + `（` + ch.actorPinyin + `）`, cw - 13), cx + 7, cy + 27);
+
+          // Note Line
+          ctx.fillStyle = cMuted;
+          ctx.font = `400 8.5px ` + fontMain;
+          ctx.fillText(fitText(ctx, ch.note, cw - 13), cx + 7, cy + 39);
+
+          ctx.restore();
+        });
+
+        // 6. Relationship Bezier Curves & Labels
+        const gridRect = grid.getBoundingClientRect();
+        const gx = gridRect.left - stageRect.left;
+        const gy = gridRect.top - stageRect.top;
+
+        computedPaths.forEach(function (item) {
+          const r = item.rel;
+          const typeMatch = activeRelFilter === `all` || r.type === activeRelFilter;
+          const charMatch = !activeCharId || r.from === activeCharId || r.to === activeCharId;
+          const isDim = !typeMatch || !charMatch;
+
+          ctx.save();
+          ctx.globalAlpha = isDim ? 0.14 : 1;
+          ctx.strokeStyle = item.color;
+          ctx.lineWidth = (!isDim && (activeCharId || activeRelFilter !== `all`)) ? 2.2 : 1.6;
+          if (item.isDashed) ctx.setLineDash([4, 3]);
+
+          ctx.beginPath();
+          ctx.moveTo(gx + item.p0.x, gy + item.p0.y);
+          ctx.bezierCurveTo(
+            gx + item.p1.x, gy + item.p1.y,
+            gx + item.p2.x, gy + item.p2.y,
+            gx + item.p3.x, gy + item.p3.y
+          );
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.fillStyle = item.color;
+          [item.p0, item.p3].forEach(function (pt) {
+            ctx.beginPath();
+            ctx.arc(gx + pt.x, gy + pt.y, 2.3, 0, Math.PI * 2);
+            ctx.fill();
+          });
+
+          // Pill Label
+          const lx = gx + item.lx;
+          const ly = gy + item.ly;
+          ctx.fillStyle = cPill;
+          drawRoundedRect(ctx, lx - item.labelW / 2, ly - item.labelH / 2, item.labelW, item.labelH, 2);
+          ctx.fill();
+          ctx.strokeStyle = item.color;
+          ctx.lineWidth = 0.9;
+          ctx.stroke();
+
+          ctx.fillStyle = item.color;
+          ctx.font = `600 8px ` + fontMain;
           ctx.textAlign = `center`;
           ctx.textBaseline = `middle`;
-          ctx.fillText(badgeEl.textContent.trim(), bx + bw / 2, by + bh / 2);
-        }
-        if (roleEl) {
-          const rr = roleEl.getBoundingClientRect();
+          ctx.fillText(r.label, lx, ly + 0.5);
+          ctx.restore();
+        });
+
+        // 7. Footer Legend
+        const footEl = stage.querySelector(`.cw-stage-foot`);
+        if (footEl) {
+          const fr = footEl.getBoundingClientRect();
+          const fx = fr.left - stageRect.left;
+          const fy = fr.top - stageRect.top;
+
+          ctx.strokeStyle = `rgba(235, 214, 164, 0.36)`;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(fx, fy);
+          ctx.lineTo(fr.right - stageRect.left, fy);
+          ctx.stroke();
+
+          const legendItems = [
+            { label: `宿敵・対立・裏切り`, color: cVermBright, dash: false },
+            { label: `共闘・救命・助力`, color: cJadeBright, dash: false },
+            { label: `絆・親愛・縁談`, color: cSakura, dash: false },
+            { label: `警戒・駆け引き`, color: cGold, dash: true }
+          ];
+          let lx = fx;
+          const ly = fy + 16;
+          ctx.font = `400 9.5px ` + fontMain;
+          legendItems.forEach(function (it) {
+            ctx.strokeStyle = it.color;
+            ctx.lineWidth = 2;
+            if (it.dash) ctx.setLineDash([4, 2]);
+            ctx.beginPath();
+            ctx.moveTo(lx, ly - 3);
+            ctx.lineTo(lx + 16, ly - 3);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.fillStyle = cWhite;
+            ctx.fillText(it.label, lx + 20, ly);
+            lx += 26 + ctx.measureText(it.label).width;
+          });
+
           ctx.fillStyle = cMuted;
-          ctx.font = `400 ${Math.round(toS(11.5))}px "Noto Serif JP", serif`;
+          ctx.textAlign = `right`;
+          ctx.fillText(`出典：ドラマ『雲初令』第1〜5話／公式キャスト情報`, fr.right - stageRect.left, ly);
           ctx.textAlign = `left`;
-          ctx.textBaseline = `top`;
-          drawTruncatedText(ctx, roleEl.textContent.trim(), toX(rr.left), toY(rr.top), toS(rr.width));
         }
-        if (actorEl) {
-          const ar = actorEl.getBoundingClientRect();
-          ctx.fillStyle = cGoldMuted;
-          ctx.font = `400 ${Math.round(toS(11.5))}px "Noto Serif JP", serif`;
-          ctx.textAlign = `left`;
-          ctx.textBaseline = `top`;
-          drawTruncatedText(ctx, `演：${data.actor}（${data.actorKana}）`, toX(ar.left), toY(ar.top), toS(ar.width));
+
+        // Download PNG
+        canvas.toBlob(function (blob) {
+          if (!blob) {
+            setExportStatus(`PNGデータの作成に失敗しました。`, true);
+            return;
+          }
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement(`a`);
+          link.href = url;
+          link.download = `unchurei_correlation_map.png`;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+          setExportStatus(`PNG画像を保存しました（` + (W * scale) + `×` + (H * scale) + `px・X投稿用）。`, false);
+        }, `image/png`);
+      }).catch(function () {
+        setExportStatus(`フォント読込または画像生成でエラーが発生しました。`, true);
+      }).finally(function () {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = `PNG画像で保存（X投稿用）`;
         }
-      }
-      ctx.restore();
-    });
-
-    // 5. Relationship Curves & Labels
-    const relColorMap = {
-      family: cGold,
-      ally: cJadeBright,
-      conflict: cVermilionBright,
-      bond: cSakuraBright
-    };
-
-    const drawnRels = getVisibleRelations();
-    drawnRels.forEach((rel, idx) => {
-      const fromEl = poster.querySelector(`[data-char="${rel.from}"]`);
-      const toEl = poster.querySelector(`[data-char="${rel.to}"]`);
-      if (!fromEl || !toEl) return;
-
-      const r1 = fromEl.getBoundingClientRect();
-      const r2 = toEl.getBoundingClientRect();
-      const sides = inferSides(r1, r2, rel);
-      const a1 = getAnchorPoint(r1, pRect, sides.exit, idx);
-      const a2 = getAnchorPoint(r2, pRect, sides.enter, idx);
-
-      const p1x = offsetX + a1.x * scale;
-      const p1y = offsetY + a1.y * scale;
-      const p2x = offsetX + a2.x * scale;
-      const p2y = offsetY + a2.y * scale;
-
-      const dx = p2x - p1x;
-      let c1x, c1y, c2x, c2y;
-      if (sides.exit === sides.enter) {
-        const pull = toS(sides.exit === `left` ? -36 : 36);
-        c1x = p1x + pull; c1y = p1y;
-        c2x = p2x + pull; c2y = p2y;
-      } else {
-        const tension = Math.max(toS(26), Math.abs(dx) * 0.42);
-        const dir1 = sides.exit === `right` ? 1 : -1;
-        const dir2 = sides.enter === `right` ? 1 : -1;
-        c1x = p1x + dir1 * tension; c1y = p1y + toS(rel.bend || 0);
-        c2x = p2x + dir2 * tension; c2y = p2y + toS(rel.bend || 0);
-      }
-
-      const col = relColorMap[rel.type];
-      ctx.save();
-      ctx.strokeStyle = col;
-      ctx.lineWidth = toS(2.1);
-      if (TYPE_STYLES[rel.type].dash) {
-        ctx.setLineDash([toS(5), toS(4)]);
-      }
-      ctx.beginPath();
-      ctx.moveTo(p1x, p1y);
-      ctx.bezierCurveTo(c1x, c1y, c2x, c2y, p2x, p2y);
-      ctx.stroke();
-      ctx.setLineDash([]);
-
-      // Arrowheads
-      drawCanvasArrow(ctx, c2x, c2y, p2x, p2y, col, toS(7));
-      if (rel.bidi) {
-        drawCanvasArrow(ctx, c1x, c1y, p1x, p1y, col, toS(7));
-      }
-
-      // Label pill
-      if (showRelLabels) {
-        const t = rel.labelT != null ? rel.labelT : 0.5;
-        const mx = evalBezier(t, p1x, c1x, c2x, p2x);
-        const my = evalBezier(t, p1y, c1y, c2y, p2y);
-        ctx.font = `500 ${Math.round(toS(10.5))}px "Noto Serif JP", serif`;
-        const tw = ctx.measureText(rel.label).width + toS(12);
-        const th = toS(18);
-        ctx.fillStyle = cDeepBg;
-        ctx.fillRect(mx - tw / 2, my - th / 2, tw, th);
-        ctx.strokeStyle = col;
-        ctx.lineWidth = 1.2;
-        ctx.strokeRect(mx - tw / 2, my - th / 2, tw, th);
-        ctx.fillStyle = cWhite;
-        ctx.textAlign = `center`;
-        ctx.textBaseline = `middle`;
-        ctx.fillText(rel.label, mx, my);
-      }
-      ctx.restore();
-    });
-
-    // 6. Footer credit
-    const footEl = poster.querySelector(`.poster-footer`);
-    if (footEl) {
-      const fr = footEl.getBoundingClientRect();
-      ctx.fillStyle = cGoldMuted;
-      ctx.font = `400 ${Math.round(toS(11.5))}px "Noto Serif JP", serif`;
-      ctx.textAlign = `left`;
-      ctx.textBaseline = `top`;
-      ctx.fillText(`※第一話〜第五話の作中登場人物のみ掲載（人物名・役者名カタカナは簡体字中国語読み準拠）`, toX(fr.left), toY(fr.top) + 4);
+      });
     }
 
-    const dataUrl = canvas.toDataURL(`image/png`);
-    if (previewImg) previewImg.src = dataUrl;
-    if (dlLink) dlLink.href = dataUrl;
-    if (statusMsg) statusMsg.textContent = `相関図全体（2400×1350px・PNG）を生成しました。自動ダウンロードされない場合は下の「再ダウンロード」または画像長押し/右クリックで保存できます。`;
-    if (statusBox) statusBox.classList.add(`is-visible`);
+    function initDiagram() {
+      buildCards();
+      selectChar(`yunchu`);
+      renderLines();
 
-    // Trigger automatic download
-    const tmpA = document.createElement(`a`);
-    tmpA.href = dataUrl;
-    tmpA.download = `雲初令_人物相関図.png`;
-    document.body.appendChild(tmpA);
-    tmpA.click();
-    document.body.removeChild(tmpA);
-  } finally {
-    if (btn) btn.disabled = false;
-  }
-}
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(function () {
+          renderLines();
+        });
+      }
 
-function drawCanvasArrow(ctx, fromX, fromY, toX, toY, color, size) {
-  const angle = Math.atan2(toY - fromY, toX - fromX);
-  ctx.fillStyle = color;
-  ctx.beginPath();
-  ctx.moveTo(toX, toY);
-  ctx.lineTo(toX - size * Math.cos(angle - Math.PI / 6), toY - size * Math.sin(angle - Math.PI / 6));
-  ctx.lineTo(toX - size * Math.cos(angle + Math.PI / 6), toY - size * Math.sin(angle + Math.PI / 6));
-  ctx.closePath();
-  ctx.fill();
-}
+      const grid = document.getElementById(`cw-columns-grid`);
+      if (grid && typeof ResizeObserver !== `undefined`) {
+        const ro = new ResizeObserver(function () {
+          renderLines();
+        });
+        ro.observe(grid);
+      } else {
+        window.addEventListener(`resize`, renderLines);
+      }
+    }
 
-function drawTruncatedText(ctx, text, x, y, maxWidth) {
-  if (ctx.measureText(text).width <= maxWidth) {
-    ctx.fillText(text, x, y);
-    return;
-  }
-  let trimmed = text;
-  while (trimmed.length > 1 && ctx.measureText(trimmed + `…`).width > maxWidth) {
-    trimmed = trimmed.slice(0, -1);
-  }
-  ctx.fillText(trimmed + `…`, x, y);
-}
-
-// ============================================================================
-// INITIALIZATION
-// ============================================================================
-function initChart() {
-  applyVisualHighlights();
-  updateDossierPanel(`yunchu`, true);
-
-  const poster = document.getElementById(`poster-canvas`);
-  if (poster && typeof ResizeObserver !== `undefined`) {
-    const ro = new ResizeObserver(() => renderSvgRelations());
-    ro.observe(poster);
-  }
-  window.addEventListener(`resize`, () => renderSvgRelations());
-
-  if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(() => renderSvgRelations());
-  }
-}
-
-if (document.readyState === `loading`) {
-  document.addEventListener(`DOMContentLoaded`, initChart);
-} else {
-  initChart();
-}
-</script>
+    if (document.readyState === `loading`) {
+      document.addEventListener(`DOMContentLoaded`, initDiagram);
+    } else {
+      initDiagram();
+    }
+  </script>
 </body>
 </html>
