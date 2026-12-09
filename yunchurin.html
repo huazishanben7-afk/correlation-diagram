@@ -446,7 +446,7 @@ button, input, select, textarea { font-family: inherit; }
   z-index: 3;
   display: grid;
   grid-template-columns: minmax(0, 1.02fr) minmax(0, 1.06fr) minmax(0, 1.02fr);
-  gap: 38px;
+  gap: 14px;
   align-items: stretch;
 }
 
@@ -816,7 +816,7 @@ button, input, select, textarea { font-family: inherit; }
   }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 300px) {
   .chart-grid {
     grid-template-columns: 1fr;
     gap: var(--space-md);
@@ -835,9 +835,6 @@ button, input, select, textarea { font-family: inherit; }
   }
   .poster-canvas {
     padding: 12px;
-  }
-  .card-subgrid {
-    grid-template-columns: 1fr;
   }
   .pill-btn, .btn-secondary, .btn-export {
     min-height: 44px;
