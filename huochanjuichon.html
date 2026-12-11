@@ -1,0 +1,2168 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="dashboard">
+  <meta name="design-style" content="neon_noir">
+  <title>火場追凶 — 火災調査×刑偵 人物相関図</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+JP:wght@400;500;700;900&family=Shippori+Mincho:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* Core dark smoky palette */
+      --background: #0d0e12;
+      --surface-container-low: #13151b;
+      --surface-container: #191c24;
+      --surface-container-high: #222631;
+      --surface-navy: #141e30;
+      --surface-navy-high: #1b2a42;
+
+      /* Text tokens */
+      --on-surface: #f2efe8;
+      --on-surface-variant: #aab1bf;
+      --on-surface-dim: #7b8394;
+
+      /* Borders */
+      --outline: #434b5e;
+      --outline-variant: #2b3140;
+
+      /* Accents: Flame Amber, Forensic Cyan, Caution Tape Yellow & Red */
+      --primary: #ff6b1a;
+      --on-primary: #140800;
+      --primary-container: #381b0c;
+      --on-primary-container: #ffd2b3;
+      --secondary: #18c8f5;
+      --tertiary: #facc15;
+      --error: #dc2626;
+      --on-error: #fff5f5;
+      --positive: #34d399;
+      --warning: #f59e0b;
+      --focus: #18c8f5;
+
+      /* Search input & caution tape specific tokens */
+      --search-bg: #e4e6eb;
+      --search-text: #272930;
+      --search-placeholder: #5a606e;
+      --tape-bg: #eab308;
+      --tape-stripe: #18181b;
+      --tape-text: #b91c1c;
+
+      /* Faction & relationship tokens */
+      --fire-accent: #ff7a29;
+      --police-accent: #22d3ee;
+      --case-accent: #f43f5e;
+      --medical-accent: #a78bfa;
+      --past-accent: #f59e0b;
+
+      /* Data series tokens */
+      --data-1: #ff6b1a;
+      --data-2: #18c8f5;
+      --data-3: #facc15;
+      --data-4: #a78bfa;
+      --data-context: #525b70;
+
+      /* Typography */
+      --font-headline: 'Shippori Mincho', 'Noto Sans JP', serif;
+      --font-body: 'Noto Sans JP', sans-serif;
+      --font-label: 'JetBrains Mono', 'Noto Sans JP', monospace;
+
+      --display-size: 2.15rem;
+      --headline-size: 1.05rem;
+      --subhead-size: 0.85rem;
+      --body-size: 0.72rem;
+      --label-size: 0.65rem;
+
+      /* Radii */
+      --rounded: 0.1875rem;
+      --rounded-lg: 0.3125rem;
+      --rounded-full: 0.75rem;
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 0.875rem;
+      --space-lg: 1.25rem;
+      --space-xl: 2rem;
+
+      /* Effects */
+      --glow-flame: 0 0 14px color-mix(in srgb, var(--primary) 35%, transparent);
+      --glow-cyan: 0 0 14px color-mix(in srgb, var(--secondary) 32%, transparent);
+      --shadow-card: 0 4px 14px color-mix(in srgb, var(--background) 75%, transparent);
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+    }
+
+    /* Hatena Blog Safe Wrapper Isolation: Zero global body/header/a overrides */
+    .correlation-scroll-host {
+      width: 100%;
+      max-width: 780px;
+      margin: 0 auto;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      background: transparent;
+    }
+
+    .correlation-wrapper,
+    .correlation-wrapper *,
+    .correlation-wrapper *::before,
+    .correlation-wrapper *::after {
+      box-sizing: border-box;
+    }
+
+    .correlation-wrapper {
+      width: 100%;
+      min-width: 700px;
+      max-width: 780px;
+      margin: 0 auto;
+      background-color: var(--background);
+      background-image:
+        radial-gradient(ellipse 68% 42% at 14% 8%, color-mix(in srgb, var(--secondary) 13%, transparent), transparent 65%),
+        radial-gradient(ellipse 64% 48% at 88% 92%, color-mix(in srgb, var(--primary) 16%, transparent), transparent 68%),
+        radial-gradient(ellipse 50% 35% at 52% 45%, color-mix(in srgb, var(--surface-navy) 55%, transparent), transparent 75%),
+        repeating-linear-gradient(
+          to bottom,
+          transparent 0 3px,
+          color-mix(in srgb, var(--on-surface) 2%, transparent) 3px 4px
+        );
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.45;
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded-lg);
+      overflow: hidden;
+      position: relative;
+      text-align: left;
+    }
+
+    .correlation-wrapper button,
+    .correlation-wrapper input {
+      font-family: inherit;
+    }
+
+    .correlation-wrapper :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Caution Tape Banner (Top & Bottom) */
+    .correlation-wrapper .caution-tape {
+      position: relative;
+      height: 22px;
+      background-color: var(--tape-bg);
+      background-image: repeating-linear-gradient(
+        -45deg,
+        var(--tape-bg) 0px,
+        var(--tape-bg) 10px,
+        var(--tape-stripe) 10px,
+        var(--tape-stripe) 16px
+      );
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-top: 1px solid var(--tape-stripe);
+      border-bottom: 1px solid var(--tape-stripe);
+      overflow: hidden;
+    }
+
+    .correlation-wrapper .caution-tape-label {
+      background-color: var(--tape-bg);
+      color: var(--tape-text);
+      font-family: var(--font-label);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      padding: 1px 12px;
+      text-transform: uppercase;
+      white-space: nowrap;
+      border-left: 2px solid var(--tape-stripe);
+      border-right: 2px solid var(--tape-stripe);
+    }
+
+    /* Control & Export Toolbar (Outside the exported diagram stage, or integrated neatly) */
+    .correlation-wrapper .cw-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      background-color: var(--surface-container-low);
+      border-bottom: 1px solid var(--outline-variant);
+      flex-wrap: nowrap;
+    }
+
+    .correlation-wrapper .cw-search-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: 1 1 auto;
+      min-width: 190px;
+    }
+
+    .correlation-wrapper .cw-search-label {
+      font-family: var(--font-label);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--secondary);
+      white-space: nowrap;
+    }
+
+    .correlation-wrapper .cw-search-input {
+      width: 100%;
+      height: 30px;
+      background-color: var(--search-bg);
+      color: var(--search-text);
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded);
+      padding: 0 10px;
+      font-size: 11px;
+      font-weight: 500;
+      transition: box-shadow var(--dur-micro) var(--ease-out);
+    }
+
+    .correlation-wrapper .cw-search-input::placeholder {
+      color: var(--search-placeholder);
+    }
+
+    .correlation-wrapper .cw-search-input:focus {
+      box-shadow: var(--glow-cyan);
+    }
+
+    .correlation-wrapper .cw-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .correlation-wrapper .cw-btn {
+      height: 30px;
+      padding: 0 11px;
+      border-radius: var(--rounded);
+      font-family: var(--font-body);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid var(--outline);
+      background-color: var(--surface-container);
+      color: var(--on-surface);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  border-color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out);
+    }
+
+    .correlation-wrapper .cw-btn:hover {
+      background-color: var(--surface-container-high);
+      border-color: var(--on-surface-variant);
+    }
+
+    .correlation-wrapper .cw-btn-primary {
+      background-color: var(--surface-navy-high);
+      border-color: var(--secondary);
+      color: var(--on-surface);
+    }
+
+    .correlation-wrapper .cw-btn-primary:hover {
+      border-color: var(--secondary);
+      box-shadow: var(--glow-cyan);
+      background-color: color-mix(in srgb, var(--secondary) 16%, var(--surface-navy-high));
+    }
+
+    .correlation-wrapper .cw-btn-amber {
+      border-color: var(--primary);
+      color: var(--on-primary-container);
+      background-color: var(--primary-container);
+    }
+
+    .correlation-wrapper .cw-btn-amber:hover {
+      box-shadow: var(--glow-flame);
+    }
+
+    /* Episode / Case Filter Strip */
+    .correlation-wrapper .cw-filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px var(--space-md);
+      background-color: color-mix(in srgb, var(--surface-container-low) 90%, var(--background));
+      border-bottom: 1px solid var(--outline-variant);
+      overflow-x: auto;
+    }
+
+    .correlation-wrapper .cw-filter-chip {
+      height: 24px;
+      padding: 0 9px;
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline-variant);
+      background-color: var(--surface-container);
+      color: var(--on-surface-variant);
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out),
+                  border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .correlation-wrapper .cw-filter-chip:hover {
+      color: var(--on-surface);
+      border-color: var(--outline);
+    }
+
+    .correlation-wrapper .cw-filter-chip.is-active {
+      background-color: var(--primary-container);
+      border-color: var(--primary);
+      color: var(--on-primary-container);
+      box-shadow: var(--glow-flame);
+    }
+
+    /* Main Visual Correlation Board (This whole area is exported into the PNG) */
+    .correlation-wrapper .diagram-export-frame {
+      position: relative;
+      background-color: var(--background);
+      background-image:
+        radial-gradient(ellipse 65% 40% at 15% 10%, color-mix(in srgb, var(--secondary) 14%, transparent), transparent 65%),
+        radial-gradient(ellipse 60% 45% at 85% 90%, color-mix(in srgb, var(--primary) 17%, transparent), transparent 68%),
+        linear-gradient(180deg, color-mix(in srgb, var(--surface-navy) 28%, transparent) 0%, transparent 40%, color-mix(in srgb, var(--primary-container) 20%, transparent) 100%);
+    }
+
+    /* Header inside the Diagram */
+    .correlation-wrapper .diagram-header {
+      padding: 12px 16px 10px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid var(--outline-variant);
+      position: relative;
+    }
+
+    .correlation-wrapper .title-block {
+      min-width: 0;
+    }
+
+    .correlation-wrapper .title-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 3px;
+    }
+
+    .correlation-wrapper .badge-cyan {
+      font-family: var(--font-label);
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      padding: 2px 7px;
+      border-radius: var(--rounded);
+      background-color: color-mix(in srgb, var(--secondary) 18%, var(--surface-navy));
+      border: 1px solid color-mix(in srgb, var(--secondary) 65%, transparent);
+      color: var(--secondary);
+      text-transform: uppercase;
+    }
+
+    .correlation-wrapper .badge-amber {
+      font-family: var(--font-label);
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      padding: 2px 7px;
+      border-radius: var(--rounded);
+      background-color: var(--primary-container);
+      border: 1px solid color-mix(in srgb, var(--primary) 65%, transparent);
+      color: var(--on-primary-container);
+    }
+
+    .correlation-wrapper .diagram-title {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: 30px;
+      font-weight: 800;
+      line-height: 1.05;
+      letter-spacing: 0.06em;
+      color: var(--on-surface);
+      filter: url(#soot-distress);
+      text-shadow:
+        0 2px 10px color-mix(in srgb, var(--primary) 42%, transparent),
+        0 0 22px color-mix(in srgb, var(--background) 95%, transparent);
+      display: inline-block;
+    }
+
+    .correlation-wrapper .diagram-title .title-accent {
+      color: var(--primary);
+    }
+
+    .correlation-wrapper .diagram-subtitle {
+      margin: 4px 0 0;
+      font-size: 11px;
+      color: var(--on-surface-variant);
+      letter-spacing: 0.03em;
+    }
+
+    /* Legend & Status Box on Header Right */
+    .correlation-wrapper .header-legend {
+      display: grid;
+      grid-template-columns: repeat(2, auto);
+      gap: 4px 12px;
+      padding: 7px 10px;
+      background-color: color-mix(in srgb, var(--surface-container) 88%, transparent);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      flex-shrink: 0;
+    }
+
+    .correlation-wrapper .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 9.5px;
+      color: var(--on-surface-variant);
+      white-space: nowrap;
+    }
+
+    .correlation-wrapper .legend-line {
+      width: 16px;
+      height: 2.5px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    .correlation-wrapper .legend-line.is-ally { background-color: var(--police-accent); }
+    .correlation-wrapper .legend-line.is-command { background-color: var(--fire-accent); }
+    .correlation-wrapper .legend-line.is-conflict { background-color: var(--case-accent); }
+    .correlation-wrapper .legend-line.is-past { background-color: var(--past-accent); }
+
+    /* 3-Column Correlation Grid Stage (NEVER collapses to 1 column) */
+    .correlation-wrapper .diagram-stage {
+      position: relative;
+      padding: 12px 32px 16px;
+      min-height: 640px;
+    }
+
+    .correlation-wrapper .relation-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      min-height: 640px;
+      pointer-events: none;
+      z-index: 2;
+      overflow: visible;
+    }
+
+    .correlation-wrapper .columns-grid {
+      position: relative;
+      z-index: 3;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.06fr);
+      column-gap: 54px;
+      align-items: start;
+    }
+
+    .correlation-wrapper .faction-column {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      padding: 8px;
+      border-radius: var(--rounded-lg);
+      background-color: color-mix(in srgb, var(--surface-container-low) 78%, transparent);
+      border: 1px solid var(--outline-variant);
+    }
+
+    .correlation-wrapper .faction-column.is-fire {
+      background-color: color-mix(in srgb, var(--surface-navy) 58%, var(--surface-container-low));
+      border-color: color-mix(in srgb, var(--fire-accent) 32%, var(--outline-variant));
+    }
+
+    .correlation-wrapper .faction-column.is-police {
+      background-color: color-mix(in srgb, var(--surface-navy) 64%, var(--surface-container-low));
+      border-color: color-mix(in srgb, var(--police-accent) 30%, var(--outline-variant));
+    }
+
+    .correlation-wrapper .faction-column.is-cases {
+      background-color: color-mix(in srgb, var(--surface-container) 78%, transparent);
+      border-color: color-mix(in srgb, var(--case-accent) 30%, var(--outline-variant));
+    }
+
+    .correlation-wrapper .faction-header {
+      padding: 5px 7px;
+      border-radius: var(--rounded);
+      border-left: 3px solid var(--primary);
+      background-color: color-mix(in srgb, var(--background) 65%, transparent);
+    }
+
+    .correlation-wrapper .faction-column.is-fire .faction-header {
+      border-left-color: var(--fire-accent);
+    }
+
+    .correlation-wrapper .faction-column.is-police .faction-header {
+      border-left-color: var(--police-accent);
+    }
+
+    .correlation-wrapper .faction-column.is-cases .faction-header {
+      border-left-color: var(--case-accent);
+    }
+
+    .correlation-wrapper .faction-title {
+      margin: 0;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      color: var(--on-surface);
+      line-height: 1.25;
+    }
+
+    .correlation-wrapper .faction-sub {
+      margin: 1px 0 0;
+      font-family: var(--font-label);
+      font-size: 9px;
+      color: var(--on-surface-variant);
+      letter-spacing: 0.03em;
+    }
+
+    .correlation-wrapper .sub-divider {
+      font-family: var(--font-label);
+      font-size: 8.5px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: var(--tertiary);
+      padding: 3px 4px 1px;
+      border-bottom: 1px dashed var(--outline-variant);
+      margin-top: 2px;
+    }
+
+    /* Character Cards (Text-only, compact, zero avatar/face icons) */
+    .correlation-wrapper .char-card {
+      position: relative;
+      background-color: var(--surface-container);
+      border: 1px solid var(--outline-variant);
+      border-left: 3px solid var(--outline);
+      border-radius: var(--rounded);
+      padding: 6px 8px;
+      cursor: pointer;
+      box-shadow: var(--shadow-card);
+      transition: transform var(--dur-micro) var(--ease-out),
+                  border-color var(--dur-micro) var(--ease-out),
+                  background-color var(--dur-micro) var(--ease-out),
+                  opacity var(--dur-short) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out);
+      text-align: left;
+      width: 100%;
+    }
+
+    .correlation-wrapper .faction-column.is-fire .char-card {
+      background-color: color-mix(in srgb, var(--surface-navy) 75%, var(--surface-container));
+      border-left-color: var(--fire-accent);
+    }
+
+    .correlation-wrapper .faction-column.is-police .char-card {
+      background-color: color-mix(in srgb, var(--surface-navy) 78%, var(--surface-container));
+      border-left-color: var(--police-accent);
+    }
+
+    .correlation-wrapper .faction-column.is-cases .char-card {
+      background-color: color-mix(in srgb, var(--surface-container-high) 65%, var(--surface-container));
+      border-left-color: var(--case-accent);
+    }
+
+    .correlation-wrapper .faction-column.is-cases .char-card.is-medical {
+      border-left-color: var(--medical-accent);
+    }
+
+    .correlation-wrapper .char-card.is-lead {
+      border-color: color-mix(in srgb, var(--primary) 55%, var(--outline));
+      border-left-width: 4px;
+      background-color: color-mix(in srgb, var(--primary-container) 28%, var(--surface-navy-high));
+    }
+
+    .correlation-wrapper .char-card:hover {
+      background-color: var(--surface-container-high);
+      border-color: var(--secondary);
+      transform: translateY(-1px);
+    }
+
+    .correlation-wrapper .char-card.is-selected {
+      border-color: var(--primary);
+      box-shadow: var(--glow-flame);
+      background-color: color-mix(in srgb, var(--primary-container) 45%, var(--surface-container-high));
+    }
+
+    .correlation-wrapper .char-card.is-connected {
+      border-color: var(--secondary);
+      box-shadow: var(--glow-cyan);
+    }
+
+    .correlation-wrapper .char-card.is-dimmed {
+      opacity: 0.28;
+    }
+
+    .correlation-wrapper .char-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .correlation-wrapper .char-name {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--on-surface);
+      line-height: 1.2;
+    }
+
+    .correlation-wrapper .char-kana {
+      font-size: 9px;
+      font-weight: 500;
+      color: var(--on-surface-variant);
+    }
+
+    .correlation-wrapper .char-tag {
+      font-family: var(--font-label);
+      font-size: 8.5px;
+      font-weight: 700;
+      padding: 1px 4px;
+      border-radius: 2px;
+      background-color: color-mix(in srgb, var(--surface-container-high) 85%, transparent);
+      border: 1px solid var(--outline-variant);
+      color: var(--on-surface-variant);
+      white-space: nowrap;
+    }
+
+    .correlation-wrapper .char-tag.is-protagonist {
+      background-color: var(--primary-container);
+      border-color: var(--primary);
+      color: var(--on-primary-container);
+    }
+
+    .correlation-wrapper .char-tag.is-dead {
+      background-color: color-mix(in srgb, var(--error) 22%, var(--background));
+      border-color: color-mix(in srgb, var(--error) 60%, transparent);
+      color: var(--on-error);
+    }
+
+    .correlation-wrapper .char-tag.is-suspect {
+      background-color: color-mix(in srgb, var(--tertiary) 18%, var(--background));
+      border-color: color-mix(in srgb, var(--tertiary) 55%, transparent);
+      color: var(--tertiary);
+    }
+
+    .correlation-wrapper .char-cast {
+      margin-top: 2px;
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--secondary);
+      line-height: 1.25;
+    }
+
+    .correlation-wrapper .char-desc {
+      margin: 2px 0 0;
+      font-size: 9.5px;
+      color: var(--on-surface-variant);
+      line-height: 1.32;
+    }
+
+    /* SVG Relationship Labels */
+    .correlation-wrapper .rel-edge {
+      transition: opacity var(--dur-short) var(--ease-out);
+    }
+
+    .correlation-wrapper .rel-edge.is-dimmed {
+      opacity: 0.14;
+    }
+
+    .correlation-wrapper .rel-edge.is-active {
+      opacity: 1;
+    }
+
+    .correlation-wrapper .diagram-footer-note {
+      padding: 5px 16px 7px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-label);
+      font-size: 9px;
+      color: var(--on-surface-dim);
+      border-top: 1px solid var(--outline-variant);
+      background-color: color-mix(in srgb, var(--background) 85%, transparent);
+    }
+
+    /* Interactive Forensic Dossier Inspector (Below Export Frame) */
+    .correlation-wrapper .dossier-panel {
+      padding: var(--space-md);
+      background-color: var(--surface-container-low);
+      border-top: 1px solid var(--outline-variant);
+    }
+
+    .correlation-wrapper .dossier-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-sm);
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--outline-variant);
+    }
+
+    .correlation-wrapper .dossier-title {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--on-surface);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .correlation-wrapper .dossier-status {
+      font-family: var(--font-label);
+      font-size: 10px;
+      color: var(--secondary);
+    }
+
+    .correlation-wrapper .dossier-body {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: var(--space-md);
+      align-items: start;
+    }
+
+    .correlation-wrapper .dossier-summary {
+      margin: 0;
+      font-size: 11.5px;
+      color: var(--on-surface-variant);
+      line-height: 1.55;
+    }
+
+    .correlation-wrapper .dossier-links-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .correlation-wrapper .dossier-link-btn {
+      width: 100%;
+      text-align: left;
+      padding: 5px 8px;
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline-variant);
+      background-color: var(--surface-container);
+      color: var(--on-surface);
+      font-size: 10.5px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      transition: border-color var(--dur-micro) var(--ease-out),
+                  background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .correlation-wrapper .dossier-link-btn:hover {
+      border-color: var(--secondary);
+      background-color: var(--surface-container-high);
+    }
+
+    .correlation-wrapper .dossier-rel-badge {
+      font-family: var(--font-label);
+      font-size: 9px;
+      color: var(--tertiary);
+      white-space: nowrap;
+    }
+
+    /* PNG Export Feedback & Preview Panel */
+    .correlation-wrapper .export-status-msg {
+      padding: 6px var(--space-md);
+      font-size: 11px;
+      color: var(--positive);
+      background-color: color-mix(in srgb, var(--positive) 10%, var(--surface-container-low));
+      border-top: 1px solid color-mix(in srgb, var(--positive) 35%, transparent);
+      display: none;
+    }
+
+    .correlation-wrapper .export-status-msg.is-visible {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .correlation-wrapper .png-preview-box {
+      padding: var(--space-md);
+      background-color: var(--background);
+      border-top: 1px solid var(--outline-variant);
+      display: none;
+    }
+
+    .correlation-wrapper .png-preview-box.is-visible {
+      display: block;
+    }
+
+    .correlation-wrapper .png-preview-img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded);
+      margin-top: 8px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .correlation-wrapper *,
+      .correlation-wrapper *::before,
+      .correlation-wrapper *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="correlation-scroll-host">
+    <div class="correlation-wrapper" id="correlation-wrapper">
+      <!-- SVG Filters for distressed title texture -->
+      <svg width="0" height="0" style="position:absolute;pointer-events:none;" aria-hidden="true">
+        <defs>
+          <filter id="soot-distress" x="-4%" y="-4%" width="108%" height="108%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.12" numOctaves="2" result="noise" />
+            <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.35" xChannelSelector="R" yChannelSelector="G" />
+          </filter>
+        </defs>
+      </svg>
+
+      <!-- Interactive Search & PNG Export Toolbar -->
+      <div class="cw-toolbar">
+        <div class="cw-search-wrap">
+          <label for="cw-search-input" class="cw-search-label">SEARCH</label>
+          <input
+            type="text"
+            id="cw-search-input"
+            class="cw-search-input"
+            placeholder="人物名・カタカナ・キャスト名・キーワード（例：許凱、カリウム、12年前）"
+            oninput="handleSearchInput(this.value)"
+          >
+        </div>
+        <div class="cw-actions">
+          <button type="button" class="cw-btn" id="cw-reset-btn" onclick="resetAllFilters()">表示リセット</button>
+          <button type="button" class="cw-btn cw-btn-primary" id="cw-export-btn" onclick="exportDiagramAsPng()">PNG画像として保存（X投稿用）</button>
+        </div>
+      </div>
+
+      <!-- Case / Episode Quick Filter Chips -->
+      <div class="cw-filter-bar" role="group" aria-label="事件別フィルタ">
+        <button type="button" class="cw-filter-chip is-active" data-case="all" onclick="setCaseFilter('all', this)">全体相関（第1〜3話）</button>
+        <button type="button" class="cw-filter-chip" data-case="past12" onclick="setCaseFilter('past12', this)">12年前「凡星案」</button>
+        <button type="button" class="cw-filter-chip" data-case="ep1_lake" onclick="setCaseFilter('ep1_lake', this)">第1〜2話：別荘＆青都研究院</button>
+        <button type="button" class="cw-filter-chip" data-case="ep2_car" onclick="setCaseFilter('ep2_car', this)">第2話：桑雅の復讐・車内爆燃</button>
+        <button type="button" class="cw-filter-chip" data-case="ep3_red" onclick="setCaseFilter('ep3_red', this)">第3話：連続赤色放火＆維納斯</button>
+      </div>
+
+      <!-- Exportable Single-Image Correlation Board -->
+      <div class="diagram-export-frame" id="diagram-export-frame">
+        <div class="caution-tape" aria-hidden="true">
+          <span class="caution-tape-label">KEEP OUT // FIRE INVESTIGATION SCENE // 立入禁止・火場調査現場</span>
+        </div>
+
+        <div class="diagram-header">
+          <div class="title-block">
+            <div class="title-kicker">
+              <span class="badge-cyan">FILE NO. 01–03</span>
+              <span class="badge-amber">火場調査 × 刑事捜査 相関図</span>
+            </div>
+            <h1 class="diagram-title">火場<span class="title-accent">追凶</span></h1>
+            <p class="diagram-subtitle">灰燼の下の真実を追う — 消防火調科・市局刑偵支隊・各事件関係者（文字情報相関図）</p>
+          </div>
+          <div class="header-legend" aria-label="関係線の凡例">
+            <span class="legend-item"><span class="legend-line is-ally"></span>捜査連携・相棒</span>
+            <span class="legend-item"><span class="legend-line is-command"></span>組織・師弟・治療</span>
+            <span class="legend-item"><span class="legend-line is-conflict"></span>復讐・犯行・犠牲</span>
+            <span class="legend-item"><span class="legend-line is-past"></span>12年前の因縁・制止</span>
+          </div>
+        </div>
+
+        <div class="diagram-stage" id="diagram-stage">
+          <!-- Dynamic Relationship SVG -->
+          <svg class="relation-svg" id="relation-svg" aria-hidden="true"></svg>
+
+          <!-- 3-Column Faction Grid -->
+          <div class="columns-grid" id="columns-grid">
+            <!-- Column 1: Fire Investigation -->
+            <div class="faction-column is-fire" id="col-fire">
+              <div class="faction-header">
+                <h2 class="faction-title">消防・火調部門</h2>
+                <p class="faction-sub">青都市消防支隊 火調科／省総隊・家族</p>
+              </div>
+              <div id="list-fire" style="display:flex;flex-direction:column;gap:15px;"></div>
+            </div>
+
+            <!-- Column 2: Police & Forensics -->
+            <div class="faction-column is-police" id="col-police">
+              <div class="faction-header">
+                <h2 class="faction-title">公安・刑偵・法医</h2>
+                <p class="faction-sub">市局刑偵支隊一大隊・法医・OB</p>
+              </div>
+              <div id="list-police" style="display:flex;flex-direction:column;gap:15px;"></div>
+            </div>
+
+            <!-- Column 3: Medical & Case Suspects / Victims -->
+            <div class="faction-column is-cases" id="col-cases">
+              <div class="faction-header">
+                <h2 class="faction-title">医療・各事件関係者</h2>
+                <p class="faction-sub">維納斯美容医療・研究院・会展・別荘</p>
+              </div>
+              <div id="list-cases" style="display:flex;flex-direction:column;gap:14px;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="diagram-footer-note">
+          <span>※全登場人物名：日本語漢字＋ピンイン読みカタカナ表記｜カード選択で詳細・隠れ関連線を強調表示</span>
+          <span>出典：ドラマ『火場追凶』第01話–第03話 記録</span>
+        </div>
+
+        <div class="caution-tape" aria-hidden="true">
+          <span class="caution-tape-label">EVIDENCE LOCK // ARSON FORENSICS // 火災原因調査・証拠保全区域</span>
+        </div>
+      </div>
+
+      <!-- Inline PNG Export Status & Preview Fallback -->
+      <div class="export-status-msg" id="export-status-msg" role="status" aria-live="polite">
+        <span id="export-status-text">PNG画像を生成しました。</span>
+        <button type="button" class="cw-btn cw-btn-amber" onclick="togglePreviewBox()">生成画像の確認</button>
+      </div>
+      <div class="png-preview-box" id="png-preview-box">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+          <span style="font-size:11px;color:var(--on-surface-variant);">保存されない場合は下の画像を右クリック（スマホは長押し）して保存してください。</span>
+          <button type="button" class="cw-btn" onclick="closePreviewBox()">閉じる</button>
+        </div>
+        <img id="png-preview-img" class="png-preview-img" alt="火場追凶 人物相関図 PNGプレビュー">
+      </div>
+
+      <!-- Interactive Forensic Dossier Inspector -->
+      <div class="dossier-panel" id="dossier-panel">
+        <div class="dossier-header">
+          <h3 class="dossier-title" id="dossier-title">調査ファイル：俞瞳（ユー・トン）</h3>
+          <span class="dossier-status" id="dossier-status">演：許凱（シュー・カイ）｜消防・火調部門</span>
+        </div>
+        <div class="dossier-body">
+          <p class="dossier-summary" id="dossier-summary"></p>
+          <div class="dossier-links-list" id="dossier-links-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CHARACTERS = [
+      // Column 1: Fire Investigation
+      {
+        id: `he-nian`,
+        col: `fire`,
+        name: `賀年`,
+        kana: `ハー・ニエン`,
+        cast: `丁海峰（ディン・ハイフォン）`,
+        tag: `上司・高工`,
+        tagClass: ``,
+        desc: `火調科高級工程師。規律に厳格だが俞瞳の実力を認め、12年前の火災を気にかけ付偉を見舞う。`,
+        cases: [`all`, `past12`, `ep1_lake`, `ep2_car`, `ep3_red`],
+        detail: `青都市消防支隊火調科の上司（賀高工）。無断で現場を離れて病院へ向かった俞瞳を叱責しつつも、鋭い洞察を評価し青都研究院事件を任せる。12年前の「凡星案」の元担当刑事・付偉を密かに見舞っている。`,
+        keywords: `賀年 ハー・ニエン 丁海峰 ディン・ハイフォン 賀高工 凡星案`
+      },
+      {
+        id: `yu-tong`,
+        col: `fire`,
+        isLead: true,
+        name: `俞瞳`,
+        kana: `ユー・トン`,
+        cast: `許凱（シュー・カイ）`,
+        tag: `主人公・火調`,
+        tagClass: `is-protagonist`,
+        desc: `省1位合格の一級消防工程師。幼少期の火災による特殊色覚を持ち、12年前の真相を追って青都へ帰郷。`,
+        cases: [`all`, `past12`, `ep1_lake`, `ep2_car`, `ep3_red`],
+        detail: `元消防隊員から2年で火調試験を省1位で突破。省総隊・孫老の弟子入りを辞退し、父と小瀾を失った12年前の火災「凡星案」を調べるため7年ぶりに青都へ戻る。「五彩斑爛の黒（黒の中の多彩な色）」を見分ける視覚変異を持ち、「不排除（可能性を排除できない）」を報告書からなくすことを信念とする。`,
+        keywords: `俞瞳 ユー・トン 許凱 シュー・カイ 主人公 視覚変異 五彩斑斓 凡星案 小瀾 隣人`
+      },
+      {
+        id: `lu-miaomiao`,
+        col: `fire`,
+        name: `呂淼淼`,
+        kana: `リュー・ミャオミャオ`,
+        cast: `王子璇（ワン・ズーシュエン）`,
+        tag: `相棒・調査員`,
+        tagClass: ``,
+        desc: `火調科の若手。学生時代から俞瞳の論文を保存し慕う。現場採取・成分分析・消火援護を担当。`,
+        cases: [`all`, `ep1_lake`, `ep2_car`, `ep3_red`],
+        detail: `俞瞳を「師兄」と呼び尊敬する後輩調査員。俞瞳の論文『梯形管廊電纜艙火災煙火蔓延的規律』を愛読していた。人工湖の彫刻内プラスチック片採取や爆燃車両での消火器援護をこなし、検査技術の習得を目指す。`,
+        keywords: `呂淼淼 リュー・ミャオミャオ 王子璇 ワン・ズーシュエン 師兄 論文 分析`
+      },
+      {
+        id: `feng-gong`,
+        col: `fire`,
+        name: `封工`,
+        kana: `フォン・ゴン`,
+        cast: ``,
+        tag: `先輩技師`,
+        tagClass: ``,
+        desc: `火調科の先輩技師。別荘火災や後巷現場の初動を担当し、若手の俞瞳・呂淼淼を支える。`,
+        cases: [`all`, `ep1_lake`, `ep3_red`],
+        detail: `陳銘の別荘火災で葉巻がバスローブに落ちた点を指摘し、後巷や密室火災でも初動検証・安全確認を担うベテラン火調員。`,
+        keywords: `封工 フォン・ゴン 先輩 技師`
+      },
+      {
+        id: `sun-lao`,
+        col: `fire`,
+        name: `孫老`,
+        kana: `スン・ラオ`,
+        cast: ``,
+        tag: `省総隊`,
+        tagClass: ``,
+        desc: `省総隊の重鎮。俞瞳を直々の弟子に望み、大火事後の視覚変異の相談を受けていた理解者。`,
+        cases: [`all`, `past12`],
+        detail: `省総隊の指導者。並外れた色覚を得た俞瞳の症状に助言を与え、青都行きを望んだ俞瞳を見送った。`,
+        keywords: `孫老 スン・ラオ 省総隊 視覚変異`
+      },
+      {
+        id: `yu-brother`,
+        col: `fire`,
+        name: `俞瞳の兄`,
+        kana: `ユー・トンのアニ`,
+        cast: ``,
+        tag: `実兄・制止`,
+        tagClass: ``,
+        desc: `12年前の火災調査に反対し「父に汚名を着せるな」と忠告。安全な事務職への異動を勧める。`,
+        cases: [`all`, `past12`],
+        detail: `青都に戻り別居する俞瞳を案じる実兄。「小瀾と両親の分も過去を忘れろ」「父の不注意だったと判明すれば職も失う」と調査の断念を求める。`,
+        keywords: `兄 アニ 12年前 凡星案 小瀾 家族`
+      },
+
+      // Column 2: Police & Forensics
+      {
+        id: `fu-wei`,
+        col: `police`,
+        name: `付偉`,
+        kana: `フー・ウェイ`,
+        cast: ``,
+        tag: `12年前担当`,
+        tagClass: `is-suspect`,
+        desc: `12年前の「凡星案」担当の元刑事。未解決のまま心を痛め、現在は認知症の症状が出ている。`,
+        cases: [`all`, `past12`],
+        detail: `退職後も12年前の凡星案が未解明であることを気に病む元刑事。賀年に続き、俞瞳が真相を尋ねて訪問する。`,
+        keywords: `付偉 フー・ウェイ 元刑事 凡星案 12年前 趙陽`
+      },
+      {
+        id: `lin-yaoyao`,
+        col: `police`,
+        isLead: true,
+        name: `林耀耀`,
+        kana: `リン・ヤオヤオ`,
+        cast: `劉奕鉄（リウ・イーティエ）`,
+        tag: `刑事・バディ`,
+        tagClass: `is-protagonist`,
+        desc: `市局刑偵一大隊。直感と証拠を重んじる熱血刑事。反発しつつ俞瞳を認め、階下の隣人にもなる。`,
+        cases: [`all`, `ep1_lake`, `ep2_car`, `ep3_red`],
+        detail: `当初は私服で現場に現れた俞瞳に対抗意識を燃やすが、実験で立証する姿勢に一目置くように。人工湖事件や爆燃車救出で共闘し、実は同じマンションの上下階に住む隣人であることが判明（俞瞳が水漏れ確認で訪室）。`,
+        keywords: `林耀耀 リン・ヤオヤオ 劉奕鉄 リウ・イーティエ 刑事 刑偵 隣人 水漏れ`
+      },
+      {
+        id: `du-fengjun`,
+        col: `police`,
+        name: `杜逢君`,
+        kana: `ドゥー・フォンジュン`,
+        cast: ``,
+        tag: `若手刑事`,
+        tagClass: ``,
+        desc: `通称・小杜。林耀耀を「耀哥」と呼び慕い、船の燃料検査や監視映像・住民情報の聞き込みを担当。`,
+        cases: [`all`, `ep1_lake`, `ep2_car`, `ep3_red`],
+        detail: `林耀耀の相棒的存在の若手刑事。化学実験棟周辺の全監視カメラ確認や被害者の身元照会を迅速に行う。`,
+        keywords: `杜逢君 ドゥー・フォンジュン 小杜 監視カメラ`
+      },
+      {
+        id: `zhou-yike`,
+        col: `police`,
+        name: `周亦可`,
+        kana: `ジョウ・イーカー`,
+        cast: `王奕婷（ワン・イーティン）`,
+        tag: `捜査・追跡`,
+        tagClass: ``,
+        desc: `警察・捜査連携。程辛の尋問申請や監視カメラからの車両ルート追跡（人民東路→浜江路）を担当。`,
+        cases: [`all`, `ep1_lake`, `ep2_car`, `ep3_red`],
+        detail: `林耀耀と連携し、病院での遺留衣服確認に関わるほか、程辛の尋問手配・リアルタイムの監視カメラ追跡（人民東路から浜江路への左折特定）や夜店周辺の監視解析を担う。`,
+        keywords: `周亦可 ジョウ・イーカー 王奕婷 ワン・イーティン 可可 監視カメラ 追跡`
+      },
+      {
+        id: `zhao-captain`,
+        col: `police`,
+        name: `趙隊長`,
+        kana: `ジャオ・ドゥイチャン`,
+        cast: ``,
+        tag: `支隊隊長`,
+        tagClass: ``,
+        desc: `林耀耀の師父。青都研究院事件を任せ、連続放火犯・熊勇の全市手配や密室火災現場を指揮する。`,
+        cases: [`all`, `ep1_lake`, `ep2_car`, `ep3_red`],
+        detail: `刑偵支隊を統括する隊長。火調科との連携を指示し、熊勇および陽光会展社員・趙杰の事件で現場指揮を執る。`,
+        keywords: `趙隊長 ジャオ・ドゥイチャン 師父 刑偵`
+      },
+      {
+        id: `xu-forensic`,
+        col: `police`,
+        name: `徐法医`,
+        kana: `シュー・ファーイー`,
+        cast: ``,
+        tag: `法医`,
+        tagClass: ``,
+        desc: `林耀耀が「徐叔」と呼ぶベテラン法医。陳銘の血中CO・心筋梗塞所見から生前焼死と特定。`,
+        cases: [`all`, `ep1_lake`],
+        detail: `毒物やアルコール反応を否定し、気道の熱傷と心筋梗塞の兆候を見抜いて「行動不能後の出火」を裏付けた。`,
+        keywords: `徐法医 シュー・ファーイー 徐叔 法医 心筋梗塞`
+      },
+
+      // Column 3: Medical & Cases
+      {
+        id: `yin-chuan`,
+        col: `cases`,
+        isMedical: true,
+        isLead: true,
+        name: `尹川`,
+        kana: `イン・チュアン`,
+        cast: `杜淳（ドゥー・チュン）`,
+        tag: `美容医療院長`,
+        tagClass: `is-suspect`,
+        desc: `維納斯（ヴィーナス）美容医療院長。火傷治療で白笙を担当。香港の「張総」から金銭を迫られる謎の人物。`,
+        cases: [`all`, `ep3_red`],
+        detail: `焼傷修復の専門家として病院と提携し、白笙に最低20万元の再建手術と関愛基金を提案。一方で香港から来た旧知の「張総」に「大儲けしているな、数年分の金では足りない」と意味深な要求を突きつけられている。`,
+        keywords: `尹川 イン・チュアン 杜淳 ドゥー・チュン 維納斯 ヴィーナス 院長 張総 美容`
+      },
+      {
+        id: `bai-sheng`,
+        col: `cases`,
+        isMedical: true,
+        name: `白笙`,
+        kana: `バイ・ション`,
+        cast: ``,
+        tag: `火傷被害者`,
+        tagClass: ``,
+        desc: `24歳。3ヶ月前の集合住宅電動自転車火災で顔・首・腕に深達性II度熱傷を負い、尹川の診察を受ける。`,
+        cases: [`all`, `ep3_red`],
+        detail: `傷痕の肥厚と色素沈着に悩み消極的になっていたが、尹川から「元の姿に戻せる」と修復手術を勧められる。`,
+        keywords: `白笙 バイ・ション 24歳 火傷 電動自転車`
+      },
+      {
+        id: `sang-ya`,
+        col: `cases`,
+        subHeader: `第1〜2話：青都研究院・連続復讐放火`,
+        name: `桑雅`,
+        kana: `サン・ヤー`,
+        cast: ``,
+        tag: `実行犯`,
+        tagClass: `is-dead`,
+        desc: `化工系休学中。盗作と暴行、程辛の裏切りを受け、金属カリウム＋PVA＋シクロペンタンで復讐放火。`,
+        cases: [`all`, `ep1_lake`, `ep2_car`],
+        detail: `誕生日の夜に徐南から車内で性的暴行を受け、程辛が証拠隠滅と取引に使っていたことを知り絶望。門禁と監視死角を利用し、程辛に罪を着せつつ徐南を人工湖で焼殺、さらに車の空調を改造し程辛も狙った（計52gのカリウムを窃取）。`,
+        keywords: `桑雅 サン・ヤー 化工 金属カリウム ポリビニルアルコール PVA シクロペンタン 復讐`
+      },
+      {
+        id: `xu-nan`,
+        col: `cases`,
+        name: `徐南`,
+        kana: `シュー・ナン`,
+        cast: ``,
+        tag: `死亡・被害`,
+        tagClass: `is-dead`,
+        desc: `元体育部長。卒業伝統の樹人碑へ一番乗りし、学士服のカリウムと湖内ガソリンにより焼死。`,
+        cases: [`all`, `ep1_lake`, `ep2_car`],
+        detail: `生前は横暴で論文盗作や暴行（桑雅・唐琳琳ら）で恨まれていた。段沢がいたずらで花粉を撒いた学士服を桑雅にすり替えられ、噴水作動と同時に湖上で炎上、病院で感染症合併症により死亡。`,
+        keywords: `徐南 シュー・ナン 体育部 人工湖 樹人碑 ガソリン 段沢 花粉 死亡`
+      },
+      {
+        id: `cheng-xin`,
+        col: `cases`,
+        name: `程辛`,
+        kana: `チェン・シン`,
+        cast: ``,
+        tag: `救出・裏切`,
+        tagClass: `is-suspect`,
+        desc: `化工系・徐南の元恋人。桑雅の親友を装い証拠を破棄して徐南と取引・復縁。車内爆燃から救出される。`,
+        cases: [`all`, `ep1_lake`, `ep2_car`],
+        detail: `桑雅への暴行を黙認・証拠隠滅し、その見返りに徐南から研修枠と車を得ていた。桑雅から同型の帽子とバッグを贈られ犯人に仕立てられた上、車内爆燃の標的にされたが俞瞳・林耀耀に救助（II度火傷）。`,
+        keywords: `程辛 チェン・シン 元恋人 研修枠 車内爆燃 救出`
+      },
+      {
+        id: `xiong-yong`,
+        col: `cases`,
+        subHeader: `第3話：連続赤色放火 ／ 第1話：別荘火災`,
+        name: `熊勇`,
+        kana: `ション・ヨン`,
+        cast: ``,
+        tag: `容疑・JOJO`,
+        tagClass: `is-suspect`,
+        desc: `陽光会展社員／夜店女装ダンサーJOJO。給湯室火災で俞瞳に救出されるが、赤色物品連続放火の容疑者に。`,
+        cases: [`all`, `ep3_red`],
+        detail: `芳草路66号ビルの電子レンジ爆発火災（金属入り弁当箱）で取り残されたが同僚に見捨てられていた。その後赤いウィッグ姿でジッポオイル（蒸留ナフサ）を用い、後巷や赤い猫小屋への放火容疑で捜査線上に浮上。`,
+        keywords: `熊勇 ション・ヨン JOJO 赤いウィッグ 連続放火 蒸留ナフサ 会展`
+      },
+      {
+        id: `zhao-jie`,
+        col: `cases`,
+        name: `趙杰`,
+        kana: `ジャオ・ジエ`,
+        cast: ``,
+        tag: `密室焼死`,
+        tagClass: `is-dead`,
+        desc: `陽光会展社員・熊勇の同僚。内側から施錠された自宅リビングで焼死。現場に蒸留ナフサ付着のハイヒール。`,
+        cases: [`all`, `ep3_red`],
+        detail: `消防が破拆するまで内側から施錠されていた密室状態で、顔面を中心に激しく焼損し搬送中に死亡。現場に残されたVブランド製ハイヒールから蒸留ナフサ成分が検出される。`,
+        keywords: `趙杰 ジャオ・ジエ 陽光会展 密室 ハイヒール 蒸留ナフサ`
+      },
+      {
+        id: `chen-ming`,
+        col: `cases`,
+        name: `陳銘`,
+        kana: `チェン・ミン`,
+        cast: ``,
+        tag: `事故死`,
+        tagClass: `is-dead`,
+        desc: `49歳・別荘主。突発的心筋梗塞で動けず、葉巻＋自動蚊取りスプレー（ピレスロイド系）の助燃で焼死。`,
+        cases: [`all`, `ep1_lake`],
+        detail: `第1話の導入事件。プール脇で焼死し当初は他殺も疑われたが、俞瞳がオイル膜残留と蚊取り噴霧装置を発見し「心筋梗塞で行動不能後の事故」と実験で証明した。`,
+        keywords: `陳銘 チェン・ミン 別荘 プール 葉巻 蚊取り 心筋梗塞`
+      }
+    ];
+
+    /* Edges carefully planned for zero card overlap at rest:
+       - 'gutter' connects two cards across adjacent columns
+       - 'gap' connects vertically adjacent cards in the same column
+       - 'rail-left' / 'rail-right' arcs cleanly along the outer column gutter
+       - 'focusOnly': true means shown cleanly when either endpoint is selected/hovered (prevents cross-column spaghetti at rest!)
+    */
+    const EDGES = [
+      // Col 1 <-> Col 2 (Cross Gutter 1)
+      { id: `e1`, from: `he-nian`, to: `fu-wei`, type: `past`, label: `12年前の見舞`, route: `gutter`, cases: [`all`, `past12`] },
+      { id: `e2`, from: `yu-tong`, to: `fu-wei`, type: `past`, label: `真相聴取`, route: `gutter`, offsetY: -6, cases: [`all`, `past12`] },
+      { id: `e3`, from: `yu-tong`, to: `lin-yaoyao`, type: `ally`, label: `火調×刑偵・隣人`, route: `gutter`, cases: [`all`, `ep1_lake`, `ep2_car`, `ep3_red`] },
+      { id: `e4`, from: `lu-miaomiao`, to: `zhou-yike`, type: `ally`, label: `証拠・追跡連携`, route: `gutter`, cases: [`all`, `ep1_lake`, `ep2_car`, `ep3_red`] },
+      { id: `e5`, from: `feng-gong`, to: `zhao-captain`, type: `ally`, label: `現場引継`, route: `gutter`, cases: [`all`, `ep1_lake`, `ep3_red`] },
+
+      // Col 1 Intra-Column
+      { id: `e6`, from: `he-nian`, to: `yu-tong`, type: `command`, label: `上司・評価`, route: `gap`, cases: [`all`, `past12`, `ep1_lake`, `ep2_car`, `ep3_red`] },
+      { id: `e7`, from: `yu-tong`, to: `lu-miaomiao`, type: `command`, label: `師兄・相棒`, route: `gap`, cases: [`all`, `ep1_lake`, `ep2_car`, `ep3_red`] },
+      { id: `e8`, from: `sun-lao`, to: `yu-tong`, type: `past`, label: `弟子要請`, route: `rail-left`, railOffset: 8, cases: [`all`, `past12`] },
+      { id: `e9`, from: `yu-brother`, to: `yu-tong`, type: `past`, label: `調査制止`, route: `rail-left`, railOffset: 16, cases: [`all`, `past12`] },
+
+      // Col 2 Intra-Column
+      { id: `e10`, from: `zhao-captain`, to: `lin-yaoyao`, type: `command`, label: `師父`, route: `rail-left`, railOffset: 8, cases: [`all`, `ep1_lake`, `ep2_car`, `ep3_red`] },
+      { id: `e11`, from: `lin-yaoyao`, to: `du-fengjun`, type: `command`, label: `先輩・後輩`, route: `gap`, cases: [`all`, `ep1_lake`, `ep2_car`, `ep3_red`] },
+      { id: `e12`, from: `du-fengjun`, to: `zhou-yike`, type: `ally`, label: `捜査連携`, route: `gap`, cases: [`all`, `ep2_car`, `ep3_red`] },
+      { id: `e13`, from: `lin-yaoyao`, to: `xu-forensic`, type: `ally`, label: `検死照会`, route: `rail-right`, railOffset: 10, focusOnly: true, cases: [`all`, `ep1_lake`] },
+
+      // Col 2 <-> Col 3 (Cross Gutter 2)
+      { id: `e14`, from: `lin-yaoyao`, to: `sang-ya`, type: `ally`, label: `追及・逮捕`, route: `gutter`, offsetY: -4, cases: [`all`, `ep1_lake`, `ep2_car`] },
+      { id: `e15`, from: `zhou-yike`, to: `cheng-xin`, type: `ally`, label: `車両追跡`, route: `gutter`, offsetY: 4, cases: [`all`, `ep2_car`] },
+      { id: `e16`, from: `zhao-captain`, to: `xiong-yong`, type: `ally`, label: `全市手配`, route: `gutter`, cases: [`all`, `ep3_red`] },
+      { id: `e17`, from: `xu-forensic`, to: `chen-ming`, type: `ally`, label: `心筋梗塞特定`, route: `gutter`, cases: [`all`, `ep1_lake`] },
+
+      // Col 3 Intra-Column
+      { id: `e18`, from: `yin-chuan`, to: `bai-sheng`, type: `command`, label: `修復治療提案`, route: `gap`, cases: [`all`, `ep3_red`] },
+      { id: `e19`, from: `sang-ya`, to: `xu-nan`, type: `conflict`, label: `暴行→湖上焼殺`, route: `gap`, cases: [`all`, `ep1_lake`, `ep2_car`] },
+      { id: `e20`, from: `xu-nan`, to: `cheng-xin`, type: `conflict`, label: `元恋人・脅迫`, route: `gap`, cases: [`all`, `ep1_lake`, `ep2_car`] },
+      { id: `e21`, from: `sang-ya`, to: `cheng-xin`, type: `conflict`, label: `車内爆燃`, route: `rail-right`, railOffset: 8, cases: [`all`, `ep2_car`] },
+      { id: `e22`, from: `xiong-yong`, to: `zhao-jie`, type: `conflict`, label: `同僚・密室焼死`, route: `gap`, cases: [`all`, `ep3_red`] },
+
+      // Focus-only cross-board forensic links (revealed cleanly when clicking/hovering Yu Tong or targets)
+      { id: `e23`, from: `yu-tong`, to: `chen-ming`, type: `command`, label: `事故機序を立証`, route: `focus-arc`, focusOnly: true, cases: [`all`, `ep1_lake`] },
+      { id: `e24`, from: `yu-tong`, to: `sang-ya`, type: `command`, label: `カリウム・PVA解明`, route: `focus-arc`, focusOnly: true, cases: [`all`, `ep1_lake`, `ep2_car`] },
+      { id: `e25`, from: `yu-tong`, to: `cheng-xin`, type: `ally`, label: `爆燃車両から救出`, route: `focus-arc`, focusOnly: true, cases: [`all`, `ep2_car`] },
+      { id: `e26`, from: `yu-tong`, to: `xiong-yong`, type: `command`, label: `給湯室救出・石脳油特定`, route: `focus-arc`, focusOnly: true, cases: [`all`, `ep3_red`] }
+    ];
+
+    let activeCase = `all`;
+    let searchQuery = ``;
+    let selectedCharId = null;
+    let hoveredCharId = null;
+
+    function getEdgeColorVar(type) {
+      if (type === `ally`) return `var(--police-accent)`;
+      if (type === `command`) return `var(--fire-accent)`;
+      if (type === `conflict`) return `var(--case-accent)`;
+      return `var(--past-accent)`;
+    }
+
+    function getEdgeHexColor(type) {
+      const styles = getComputedStyle(document.documentElement);
+      if (type === `ally`) return styles.getPropertyValue(`--police-accent`).trim() || `#22d3ee`;
+      if (type === `command`) return styles.getPropertyValue(`--fire-accent`).trim() || `#ff7a29`;
+      if (type === `conflict`) return styles.getPropertyValue(`--case-accent`).trim() || `#f43f5e`;
+      return styles.getPropertyValue(`--past-accent`).trim() || `#f59e0b`;
+    }
+
+    function renderCharacterLists() {
+      const cols = {
+        fire: document.getElementById(`list-fire`),
+        police: document.getElementById(`list-police`),
+        cases: document.getElementById(`list-cases`)
+      };
+      if (!cols.fire || !cols.police || !cols.cases) return;
+
+      cols.fire.innerHTML = ``;
+      cols.police.innerHTML = ``;
+      cols.cases.innerHTML = ``;
+
+      CHARACTERS.forEach(function (ch) {
+        const container = cols[ch.col];
+        if (!container) return;
+
+        if (ch.subHeader) {
+          const div = document.createElement(`div`);
+          div.className = `sub-divider`;
+          div.textContent = ch.subHeader;
+          container.appendChild(div);
+        }
+
+        const btn = document.createElement(`button`);
+        btn.type = `button`;
+        btn.className = `char-card` + (ch.isLead ? ` is-lead` : ``) + (ch.isMedical ? ` is-medical` : ``);
+        btn.id = `card-` + ch.id;
+        btn.dataset.charId = ch.id;
+
+        btn.onclick = function () { selectCharacter(ch.id); };
+        btn.onmouseenter = function () { setHoverCharacter(ch.id); };
+        btn.onmouseleave = function () { setHoverCharacter(null); };
+
+        const castHtml = ch.cast ? `<div class="char-cast">演：${ch.cast}</div>` : ``;
+        const tagHtml = ch.tag ? `<span class="char-tag ${ch.tagClass}">${ch.tag}</span>` : ``;
+
+        btn.innerHTML = `
+          <div class="char-top">
+            <span class="char-name">${ch.name}<span class="char-kana">（${ch.kana}）</span></span>
+            ${tagHtml}
+          </div>
+          ${castHtml}
+          <p class="char-desc">${ch.desc}</p>
+        `;
+        container.appendChild(btn);
+      });
+    }
+
+    function getFocusId() {
+      return hoveredCharId || selectedCharId;
+    }
+
+    function matchesSearch(ch, query) {
+      if (!query) return true;
+      const q = query.trim().toLowerCase();
+      if (!q) return true;
+      const hay = `${ch.name} ${ch.kana} ${ch.cast} ${ch.desc} ${ch.detail} ${ch.keywords}`.toLowerCase();
+      return hay.indexOf(q) !== -1;
+    }
+
+    function updateVisualStates() {
+      const focusId = getFocusId();
+      const hasSearch = searchQuery.trim().length > 0;
+      const connectedSet = new Set();
+
+      if (focusId) {
+        connectedSet.add(focusId);
+        EDGES.forEach(function (e) {
+          if (e.from === focusId) connectedSet.add(e.to);
+          if (e.to === focusId) connectedSet.add(e.from);
+        });
+      }
+
+      CHARACTERS.forEach(function (ch) {
+        const el = document.getElementById(`card-` + ch.id);
+        if (!el) return;
+
+        el.classList.remove(`is-selected`, `is-connected`, `is-dimmed`);
+
+        const inCase = ch.cases.indexOf(activeCase) !== -1;
+        const inSearch = matchesSearch(ch, searchQuery);
+
+        if (!inCase || !inSearch) {
+          el.classList.add(`is-dimmed`);
+        } else if (focusId && !hasSearch && activeCase === `all`) {
+          if (ch.id === focusId) {
+            el.classList.add(`is-selected`);
+          } else if (connectedSet.has(ch.id)) {
+            el.classList.add(`is-connected`);
+          }
+        } else if (focusId && (ch.id === focusId)) {
+          el.classList.add(`is-selected`);
+        } else if (focusId && connectedSet.has(ch.id) && inCase && inSearch) {
+          el.classList.add(`is-connected`);
+        }
+      });
+
+      drawSvgEdges();
+    }
+
+    function computeEdgeGeometry(stageEl) {
+      const stageRect = stageEl.getBoundingClientRect();
+      const focusId = getFocusId();
+      const computed = [];
+
+      EDGES.forEach(function (edge) {
+        const fromEl = document.getElementById(`card-` + edge.from);
+        const toEl = document.getElementById(`card-` + edge.to);
+        if (!fromEl || !toEl) return;
+
+        const isFocusedEndpoint = focusId && (edge.from === focusId || edge.to === focusId);
+        if (edge.focusOnly && !isFocusedEndpoint) return;
+
+        const inCase = edge.cases.indexOf(activeCase) !== -1;
+        const fromCh = CHARACTERS.find(function (c) { return c.id === edge.from; });
+        const toCh = CHARACTERS.find(function (c) { return c.id === edge.to; });
+        const inSearch = (!searchQuery.trim()) ||
+          (fromCh && matchesSearch(fromCh, searchQuery) && toCh && matchesSearch(toCh, searchQuery));
+
+        const r1 = fromEl.getBoundingClientRect();
+        const r2 = toEl.getBoundingClientRect();
+
+        const b1 = {
+          left: r1.left - stageRect.left,
+          right: r1.right - stageRect.left,
+          top: r1.top - stageRect.top,
+          bottom: r1.bottom - stageRect.top,
+          cx: (r1.left + r1.right) / 2 - stageRect.left,
+          cy: (r1.top + r1.bottom) / 2 - stageRect.top
+        };
+        const b2 = {
+          left: r2.left - stageRect.left,
+          right: r2.right - stageRect.left,
+          top: r2.top - stageRect.top,
+          bottom: r2.bottom - stageRect.top,
+          cx: (r2.left + r2.right) / 2 - stageRect.left,
+          cy: (r2.top + r2.bottom) / 2 - stageRect.top
+        };
+
+        let d = ``;
+        let lx = 0;
+        let ly = 0;
+        let geom = null;
+
+        if (edge.route === `gutter`) {
+          const goingRight = b1.cx < b2.cx;
+          const x1 = goingRight ? b1.right : b1.left;
+          const x2 = goingRight ? b2.left : b2.right;
+          const y1 = b1.cy + (edge.offsetY || 0);
+          const y2 = b2.cy + (edge.offsetY || 0);
+          const dx = (x2 - x1) * 0.45;
+          d = `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`;
+          geom = { kind: `bezier`, x1: x1, y1: y1, cx1: x1 + dx, cy1: y1, cx2: x2 - dx, cy2: y2, x2: x2, y2: y2 };
+          lx = (x1 + x2) / 2;
+          ly = (y1 + y2) / 2;
+        } else if (edge.route === `gap`) {
+          const goingDown = b1.cy < b2.cy;
+          const x1 = b1.cx;
+          const y1 = goingDown ? b1.bottom : b1.top;
+          const x2 = b2.cx;
+          const y2 = goingDown ? b2.top : b2.bottom;
+          d = `M ${x1} ${y1} L ${x2} ${y2}`;
+          geom = { kind: `line`, x1: x1, y1: y1, x2: x2, y2: y2 };
+          lx = x1;
+          ly = (y1 + y2) / 2;
+        } else if (edge.route === `rail-left`) {
+          const off = edge.railOffset || 12;
+          const x1 = b1.left;
+          const y1 = b1.cy;
+          const x2 = b2.left;
+          const y2 = b2.cy;
+          const cx = Math.min(x1, x2) - off - 12;
+          d = `M ${x1} ${y1} C ${cx} ${y1}, ${cx} ${y2}, ${x2} ${y2}`;
+          geom = { kind: `bezier`, x1: x1, y1: y1, cx1: cx, cy1: y1, cx2: cx, cy2: y2, x2: x2, y2: y2 };
+          lx = cx + 6;
+          ly = (y1 + y2) / 2 + (edge.offsetY || 0);
+        } else if (edge.route === `rail-right`) {
+          const off = edge.railOffset || 12;
+          const x1 = b1.right;
+          const y1 = b1.cy;
+          const x2 = b2.right;
+          const y2 = b2.cy;
+          const cx = Math.max(x1, x2) + off + 12;
+          d = `M ${x1} ${y1} C ${cx} ${y1}, ${cx} ${y2}, ${x2} ${y2}`;
+          geom = { kind: `bezier`, x1: x1, y1: y1, cx1: cx, cy1: y1, cx2: cx, cy2: y2, x2: x2, y2: y2 };
+          lx = cx - 6;
+          ly = (y1 + y2) / 2 + (edge.offsetY || 0);
+        } else if (edge.route === `focus-arc`) {
+          const x1 = b1.right;
+          const y1 = b1.cy + 6;
+          const x2 = b2.left;
+          const y2 = b2.cy;
+          const midX = (x1 + x2) / 2;
+          const arcY = Math.min(y1, y2) - 24;
+          d = `M ${x1} ${y1} Q ${midX} ${arcY}, ${x2} ${y2}`;
+          geom = { kind: `quad`, x1: x1, y1: y1, cpx: midX, cpy: arcY, x2: x2, y2: y2 };
+          lx = midX;
+          ly = (y1 + y2) * 0.25 + arcY * 0.5;
+        }
+
+        const active = Boolean(isFocusedEndpoint && inCase && inSearch);
+        const dimmed = !inCase || !inSearch || Boolean(focusId && !isFocusedEndpoint && activeCase === `all` && !searchQuery.trim());
+
+        computed.push({
+          edge: edge,
+          d: d,
+          geom: geom,
+          lx: lx,
+          ly: ly,
+          endX: geom ? geom.x2 : 0,
+          endY: geom ? geom.y2 : 0,
+          active: active,
+          dimmed: dimmed
+        });
+      });
+
+      return computed;
+    }
+
+    function drawSvgEdges() {
+      const stage = document.getElementById(`diagram-stage`);
+      const svg = document.getElementById(`relation-svg`);
+      if (!stage || !svg) return;
+
+      const stageRect = stage.getBoundingClientRect();
+      if (stageRect.width < 10) return;
+
+      svg.setAttribute(`viewBox`, `0 0 ${stageRect.width} ${stageRect.height}`);
+
+      const defsHtml = `
+        <defs>
+          <marker id="arr-ally" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+            <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--police-accent)"></path>
+          </marker>
+          <marker id="arr-command" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+            <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--fire-accent)"></path>
+          </marker>
+          <marker id="arr-conflict" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+            <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--case-accent)"></path>
+          </marker>
+          <marker id="arr-past" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+            <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--past-accent)"></path>
+          </marker>
+        </defs>
+      `;
+
+      const items = computeEdgeGeometry(stage);
+      let pathsHtml = defsHtml;
+
+      items.forEach(function (item) {
+        const colorVar = getEdgeColorVar(item.edge.type);
+        const markerId = `url(#arr-${item.edge.type})`;
+        const strokeW = item.active ? 2.4 : 1.6;
+        const dash = item.edge.type === `past` ? `stroke-dasharray="4 3"` : (item.edge.focusOnly ? `stroke-dasharray="5 3"` : ``);
+        const opacityClass = item.dimmed ? `is-dimmed` : (item.active ? `is-active` : ``);
+
+        // Label pill sizing & stage bounds clamp
+        const textLen = item.edge.label.length;
+        const pillW = Math.max(42, textLen * 7.8 + 10);
+        const pillH = 14;
+        const clampedLx = Math.max(pillW / 2 + 4, Math.min(stageRect.width - pillW / 2 - 4, item.lx));
+
+        pathsHtml += `
+          <g class="rel-edge ${opacityClass}">
+            <path d="${item.d}" fill="none" stroke="${colorVar}" stroke-width="${strokeW}" ${dash} marker-end="${markerId}" opacity="${item.active ? 1 : 0.82}"></path>
+            <rect x="${clampedLx - pillW / 2}" y="${item.ly - pillH / 2}" width="${pillW}" height="${pillH}" rx="3" fill="var(--background)" stroke="${colorVar}" stroke-width="${item.active ? 1.2 : 0.8}" opacity="0.95"></rect>
+            <text x="${clampedLx}" y="${item.ly + 3}" text-anchor="middle" fill="var(--on-surface)" font-family="var(--font-body)" font-size="8" font-weight="700">${item.edge.label}</text>
+          </g>
+        `;
+      });
+
+      svg.innerHTML = pathsHtml;
+    }
+
+    function updateDossier(charId) {
+      const ch = CHARACTERS.find(function (c) { return c.id === charId; });
+      if (!ch) return;
+
+      const titleEl = document.getElementById(`dossier-title`);
+      const statusEl = document.getElementById(`dossier-status`);
+      const summaryEl = document.getElementById(`dossier-summary`);
+      const listEl = document.getElementById(`dossier-links-list`);
+
+      if (!titleEl || !statusEl || !summaryEl || !listEl) return;
+
+      const colLabel = ch.col === `fire` ? `消防・火調部門` : (ch.col === `police` ? `公安・刑偵・法医` : `医療・事件関係者`);
+      titleEl.textContent = `調査ファイル：${ch.name}（${ch.kana}）`;
+      statusEl.textContent = (ch.cast ? `演：${ch.cast}｜` : ``) + colLabel;
+      summaryEl.textContent = ch.detail;
+
+      listEl.innerHTML = ``;
+      const relatedEdges = EDGES.filter(function (e) {
+        return e.from === ch.id || e.to === ch.id;
+      });
+
+      if (relatedEdges.length === 0) {
+        const emptyNote = document.createElement(`div`);
+        emptyNote.style.fontSize = `11px`;
+        emptyNote.style.color = `var(--on-surface-variant)`;
+        emptyNote.textContent = `直接の関連線が選択されていません。`;
+        listEl.appendChild(emptyNote);
+        return;
+      }
+
+      relatedEdges.forEach(function (edge) {
+        const otherId = edge.from === ch.id ? edge.to : edge.from;
+        const other = CHARACTERS.find(function (c) { return c.id === otherId; });
+        if (!other) return;
+
+        const btn = document.createElement(`button`);
+        btn.type = `button`;
+        btn.className = `dossier-link-btn`;
+        btn.onclick = function () { selectCharacter(other.id); };
+
+        btn.innerHTML = `
+          <span>${other.name}（${other.kana}）</span>
+          <span class="dossier-rel-badge">${edge.label}</span>
+        `;
+        listEl.appendChild(btn);
+      });
+    }
+
+    function selectCharacter(charId) {
+      selectedCharId = (selectedCharId === charId) ? null : charId;
+      updateDossier(selectedCharId || charId);
+      updateVisualStates();
+    }
+
+    function setHoverCharacter(charId) {
+      hoveredCharId = charId;
+      updateVisualStates();
+    }
+
+    function setCaseFilter(caseKey, btnEl) {
+      activeCase = caseKey;
+      const chips = document.querySelectorAll(`.cw-filter-chip`);
+      chips.forEach(function (chip) {
+        chip.classList.remove(`is-active`);
+      });
+      if (btnEl) btnEl.classList.add(`is-active`);
+      updateVisualStates();
+    }
+
+    function handleSearchInput(val) {
+      searchQuery = val || ``;
+      updateVisualStates();
+    }
+
+    function resetAllFilters() {
+      activeCase = `all`;
+      searchQuery = ``;
+      selectedCharId = null;
+      hoveredCharId = null;
+
+      const input = document.getElementById(`cw-search-input`);
+      if (input) input.value = ``;
+
+      const chips = document.querySelectorAll(`.cw-filter-chip`);
+      chips.forEach(function (chip) {
+        chip.classList.toggle(`is-active`, chip.dataset.case === `all`);
+      });
+
+      updateDossier(`yu-tong`);
+      updateVisualStates();
+    }
+
+    function togglePreviewBox() {
+      const box = document.getElementById(`png-preview-box`);
+      if (box) box.classList.toggle(`is-visible`);
+    }
+
+    function closePreviewBox() {
+      const box = document.getElementById(`png-preview-box`);
+      if (box) box.classList.remove(`is-visible`);
+    }
+
+    /* Pure Canvas 2D High-Res PNG Exporter (Zero external dependencies, zero taint risk) */
+    function canvasWrapText(ctx, text, x, y, maxWidth, lineHeight, maxLines) {
+      const chars = text.split(``);
+      let line = ``;
+      let curY = y;
+      let lineCount = 0;
+
+      for (let i = 0; i < chars.length; i++) {
+        const testLine = line + chars[i];
+        if (ctx.measureText(testLine).width > maxWidth && line.length > 0) {
+          lineCount++;
+          if (maxLines && lineCount >= maxLines) {
+            ctx.fillText(line.slice(0, -1) + `…`, x, curY);
+            return curY + lineHeight;
+          }
+          ctx.fillText(line, x, curY);
+          line = chars[i];
+          curY += lineHeight;
+        } else {
+          line = testLine;
+        }
+      }
+      if (line) {
+        ctx.fillText(line, x, curY);
+        curY += lineHeight;
+      }
+      return curY;
+    }
+
+    function drawRoundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    function drawCautionTapeCanvas(ctx, x, y, w, h, label, tapeBg, stripeColor, textColor) {
+      ctx.save();
+      ctx.fillStyle = tapeBg;
+      ctx.fillRect(x, y, w, h);
+
+      ctx.beginPath();
+      ctx.rect(x, y, w, h);
+      ctx.clip();
+
+      ctx.strokeStyle = stripeColor;
+      ctx.lineWidth = 6;
+      for (let sx = -h; sx < w + h; sx += 16) {
+        ctx.beginPath();
+        ctx.moveTo(sx, y + h);
+        ctx.lineTo(sx + h, y);
+        ctx.stroke();
+      }
+
+      ctx.font = `700 10px "JetBrains Mono", sans-serif`;
+      const tw = ctx.measureText(label).width + 24;
+      const lx = x + (w - tw) / 2;
+      ctx.fillStyle = tapeBg;
+      ctx.fillRect(lx, y + 1, tw, h - 2);
+      ctx.strokeStyle = stripeColor;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(lx, y);
+      ctx.lineTo(lx, y + h);
+      ctx.moveTo(lx + tw, y);
+      ctx.lineTo(lx + tw, y + h);
+      ctx.stroke();
+
+      ctx.fillStyle = textColor;
+      ctx.textAlign = `center`;
+      ctx.textBaseline = `middle`;
+      ctx.fillText(label, x + w / 2, y + h / 2 + 0.5);
+      ctx.restore();
+    }
+
+    function exportDiagramAsPng() {
+      const frame = document.getElementById(`diagram-export-frame`);
+      const stage = document.getElementById(`diagram-stage`);
+      const statusBox = document.getElementById(`export-status-msg`);
+      const statusText = document.getElementById(`export-status-text`);
+      const previewImg = document.getElementById(`png-preview-img`);
+      const previewBox = document.getElementById(`png-preview-box`);
+
+      if (!frame || !stage) return;
+
+      const styles = getComputedStyle(document.documentElement);
+      const cBg = styles.getPropertyValue(`--background`).trim() || `#0d0e12`;
+      const cSurfLow = styles.getPropertyValue(`--surface-container-low`).trim() || `#13151b`;
+      const cSurf = styles.getPropertyValue(`--surface-container`).trim() || `#191c24`;
+      const cSurfHigh = styles.getPropertyValue(`--surface-container-high`).trim() || `#222631`;
+      const cNavy = styles.getPropertyValue(`--surface-navy`).trim() || `#141e30`;
+      const cText = styles.getPropertyValue(`--on-surface`).trim() || `#f2efe8`;
+      const cMuted = styles.getPropertyValue(`--on-surface-variant`).trim() || `#aab1bf`;
+      const cDim = styles.getPropertyValue(`--on-surface-dim`).trim() || `#7b8394`;
+      const cOutline = styles.getPropertyValue(`--outline`).trim() || `#434b5e`;
+      const cOutlineVar = styles.getPropertyValue(`--outline-variant`).trim() || `#2b3140`;
+      const cPrimary = styles.getPropertyValue(`--primary`).trim() || `#ff6b1a`;
+      const cPrimaryCont = styles.getPropertyValue(`--primary-container`).trim() || `#381b0c`;
+      const cPrimaryOnCont = styles.getPropertyValue(`--on-primary-container`).trim() || `#ffd2b3`;
+      const cSecondary = styles.getPropertyValue(`--secondary`).trim() || `#18c8f5`;
+      const cTertiary = styles.getPropertyValue(`--tertiary`).trim() || `#facc15`;
+      const cError = styles.getPropertyValue(`--error`).trim() || `#dc2626`;
+      const cTapeBg = styles.getPropertyValue(`--tape-bg`).trim() || `#eab308`;
+      const cTapeStripe = styles.getPropertyValue(`--tape-stripe`).trim() || `#18181b`;
+      const cTapeText = styles.getPropertyValue(`--tape-text`).trim() || `#b91c1c`;
+      const cFire = styles.getPropertyValue(`--fire-accent`).trim() || `#ff7a29`;
+      const cPolice = styles.getPropertyValue(`--police-accent`).trim() || `#22d3ee`;
+      const cCase = styles.getPropertyValue(`--case-accent`).trim() || `#f43f5e`;
+      const cMedical = styles.getPropertyValue(`--medical-accent`).trim() || `#a78bfa`;
+
+      const frameRect = frame.getBoundingClientRect();
+      const stageRect = stage.getBoundingClientRect();
+      const stageOffsetY = stageRect.top - frameRect.top;
+      const stageOffsetX = stageRect.left - frameRect.left;
+
+      const scale = 2;
+      const W = Math.round(frameRect.width);
+      const H = Math.round(frameRect.height);
+
+      const canvas = document.createElement(`canvas`);
+      canvas.width = W * scale;
+      canvas.height = H * scale;
+      const ctx = canvas.getContext(`2d`);
+      if (!ctx) return;
+
+      ctx.scale(scale, scale);
+
+      // 1. Background & Ambient Fire/Flashlight Glows
+      ctx.fillStyle = cBg;
+      ctx.fillRect(0, 0, W, H);
+
+      const gCyan = ctx.createRadialGradient(W * 0.14, H * 0.08, 10, W * 0.14, H * 0.08, W * 0.55);
+      gCyan.addColorStop(0, `rgba(24, 200, 245, 0.16)`);
+      gCyan.addColorStop(1, `rgba(24, 200, 245, 0)`);
+      ctx.fillStyle = gCyan;
+      ctx.fillRect(0, 0, W, H);
+
+      const gFlame = ctx.createRadialGradient(W * 0.86, H * 0.92, 10, W * 0.86, H * 0.92, W * 0.58);
+      gFlame.addColorStop(0, `rgba(255, 107, 26, 0.20)`);
+      gFlame.addColorStop(1, `rgba(255, 107, 26, 0)`);
+      ctx.fillStyle = gFlame;
+      ctx.fillRect(0, 0, W, H);
+
+      // 2. Top & Bottom Caution Tapes
+      drawCautionTapeCanvas(ctx, 0, 0, W, 22, `KEEP OUT // FIRE INVESTIGATION SCENE // 立入禁止・火場調査現場`, cTapeBg, cTapeStripe, cTapeText);
+      drawCautionTapeCanvas(ctx, 0, H - 22, W, 22, `EVIDENCE LOCK // ARSON FORENSICS // 火災原因調査・証拠保全区域`, cTapeBg, cTapeStripe, cTapeText);
+
+      // 3. Header Section
+      const headerTop = 34;
+      // Kicker badges
+      ctx.font = `700 9.5px "JetBrains Mono", sans-serif`;
+      drawRoundRect(ctx, 16, headerTop, 88, 16, 3);
+      ctx.fillStyle = cNavy;
+      ctx.fill();
+      ctx.strokeStyle = cSecondary;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.fillStyle = cSecondary;
+      ctx.textAlign = `center`;
+      ctx.textBaseline = `middle`;
+      ctx.fillText(`FILE NO. 01–03`, 60, headerTop + 8.5);
+
+      drawRoundRect(ctx, 110, headerTop, 134, 16, 3);
+      ctx.fillStyle = cPrimaryCont;
+      ctx.fill();
+      ctx.strokeStyle = cPrimary;
+      ctx.stroke();
+      ctx.fillStyle = cPrimaryOnCont;
+      ctx.fillText(`火場調査 × 刑事捜査 相関図`, 177, headerTop + 8.5);
+
+      // Distressed Title
+      ctx.textAlign = `left`;
+      ctx.textBaseline = `alphabetic`;
+      ctx.font = `800 30px "Shippori Mincho", "Noto Sans JP", serif`;
+      ctx.shadowColor = `rgba(255, 107, 26, 0.45)`;
+      ctx.shadowBlur = 10;
+      ctx.fillStyle = cText;
+      ctx.fillText(`火場`, 16, headerTop + 48);
+      const w1 = ctx.measureText(`火場`).width;
+      ctx.fillStyle = cPrimary;
+      ctx.fillText(`追凶`, 16 + w1 + 2, headerTop + 48);
+      ctx.shadowBlur = 0;
+
+      // Subtle distressed soot flecks across title
+      ctx.fillStyle = cBg;
+      for (let s = 0; s < 26; s++) {
+        const fx = 18 + (s * 17) % 130;
+        const fy = headerTop + 25 + (s * 11) % 24;
+        ctx.fillRect(fx, fy, 1.5, 1.2);
+      }
+
+      // Subtitle
+      ctx.font = `400 11px "Noto Sans JP", sans-serif`;
+      ctx.fillStyle = cMuted;
+      ctx.fillText(`灰燼の下の真実を追う — 消防火調科・市局刑偵支隊・各事件関係者（文字情報相関図）`, 16, headerTop + 65);
+
+      // Legend box on right
+      const legW = 216;
+      const legH = 44;
+      const legX = W - 16 - legW;
+      const legY = headerTop + 20;
+      drawRoundRect(ctx, legX, legY, legW, legH, 3);
+      ctx.fillStyle = cSurf;
+      ctx.fill();
+      ctx.strokeStyle = cOutlineVar;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      const legItems = [
+        { label: `捜査連携・相棒`, color: cPolice, x: legX + 10, y: legY + 14 },
+        { label: `組織・師弟・治療`, color: cFire, x: legX + 112, y: legY + 14 },
+        { label: `復讐・犯行・犠牲`, color: cCase, x: legX + 10, y: legY + 31 },
+        { label: `12年前の因縁・制止`, color: cMuted, x: legX + 112, y: legY + 31 }
+      ];
+      legItems[3].color = `#f59e0b`;
+      legItems.forEach(function (li) {
+        ctx.fillStyle = li.color;
+        ctx.fillRect(li.x, li.y - 2, 14, 2.5);
+        ctx.font = `500 9.5px "Noto Sans JP", sans-serif`;
+        ctx.fillStyle = cMuted;
+        ctx.textAlign = `left`;
+        ctx.textBaseline = `middle`;
+        ctx.fillText(li.label, li.x + 19, li.y);
+      });
+
+      // Header bottom divider
+      ctx.strokeStyle = cOutlineVar;
+      ctx.beginPath();
+      ctx.moveTo(0, stageOffsetY);
+      ctx.lineTo(W, stageOffsetY);
+      ctx.stroke();
+
+      // 4. Faction Columns
+      const colConfigs = [
+        { id: `col-fire`, border: `rgba(255, 122, 41, 0.35)`, fill: `rgba(20, 30, 48, 0.72)`, bar: cFire, title: `消防・火調部門`, sub: `青都市消防支隊 火調科／省総隊・家族` },
+        { id: `col-police`, border: `rgba(34, 211, 238, 0.35)`, fill: `rgba(20, 30, 48, 0.78)`, bar: cPolice, title: `公安・刑偵・法医`, sub: `市局刑偵支隊一大隊・法医・OB` },
+        { id: `col-cases`, border: `rgba(244, 63, 94, 0.35)`, fill: `rgba(25, 28, 36, 0.82)`, bar: cCase, title: `医療・各事件関係者`, sub: `維納斯美容医療・研究院・会展・別荘` }
+      ];
+
+      colConfigs.forEach(function (cfg) {
+        const colEl = document.getElementById(cfg.id);
+        if (!colEl) return;
+        const r = colEl.getBoundingClientRect();
+        const cx = r.left - frameRect.left;
+        const cy = r.top - frameRect.top;
+        const cw = r.width;
+        const ch = r.height;
+
+        drawRoundRect(ctx, cx, cy, cw, ch, 5);
+        ctx.fillStyle = cfg.fill;
+        ctx.fill();
+        ctx.strokeStyle = cfg.border;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        // Faction header box
+        drawRoundRect(ctx, cx + 8, cy + 8, cw - 16, 34, 3);
+        ctx.fillStyle = `rgba(13, 14, 18, 0.7)`;
+        ctx.fill();
+        ctx.fillStyle = cfg.bar;
+        ctx.fillRect(cx + 8, cy + 8, 3, 34);
+
+        ctx.textAlign = `left`;
+        ctx.textBaseline = `alphabetic`;
+        ctx.font = `900 11px "Noto Sans JP", sans-serif`;
+        ctx.fillStyle = cText;
+        ctx.fillText(cfg.title, cx + 16, cy + 23);
+
+        ctx.font = `400 8.5px "JetBrains Mono", "Noto Sans JP", sans-serif`;
+        ctx.fillStyle = cMuted;
+        ctx.fillText(cfg.sub, cx + 16, cy + 36);
+      });
+
+      // Sub-dividers inside Cases column
+      const subDivs = frame.querySelectorAll(`.sub-divider`);
+      subDivs.forEach(function (sd) {
+        const r = sd.getBoundingClientRect();
+        const sx = r.left - frameRect.left;
+        const sy = r.top - frameRect.top;
+        ctx.textAlign = `left`;
+        ctx.textBaseline = `alphabetic`;
+        ctx.font = `700 8.5px "JetBrains Mono", "Noto Sans JP", sans-serif`;
+        ctx.fillStyle = cTertiary;
+        ctx.fillText(sd.textContent, sx + 4, sy + 11);
+        ctx.strokeStyle = cOutlineVar;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(sx, sy + r.height - 1);
+        ctx.lineTo(sx + r.width, sy + r.height - 1);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      });
+
+      // 5. Relationship Lines
+      const edgeItems = computeEdgeGeometry(stage);
+      edgeItems.forEach(function (item) {
+        if (item.dimmed || !item.geom) return;
+        const col = getEdgeHexColor(item.edge.type);
+
+        ctx.save();
+        ctx.translate(stageOffsetX, stageOffsetY);
+        ctx.strokeStyle = col;
+        ctx.lineWidth = item.active ? 2.2 : 1.5;
+        if (item.edge.type === `past` || item.edge.focusOnly) {
+          ctx.setLineDash([4, 3]);
+        }
+        ctx.beginPath();
+        ctx.moveTo(item.geom.x1, item.geom.y1);
+        if (item.geom.kind === `bezier`) {
+          ctx.bezierCurveTo(item.geom.cx1, item.geom.cy1, item.geom.cx2, item.geom.cy2, item.geom.x2, item.geom.y2);
+        } else if (item.geom.kind === `quad`) {
+          ctx.quadraticCurveTo(item.geom.cpx, item.geom.cpy, item.geom.x2, item.geom.y2);
+        } else {
+          ctx.lineTo(item.geom.x2, item.geom.y2);
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = col;
+        ctx.beginPath();
+        ctx.arc(item.endX, item.endY, 2.6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+
+      // 6. Character Cards (Text-only)
+      CHARACTERS.forEach(function (ch) {
+        const el = document.getElementById(`card-` + ch.id);
+        if (!el) return;
+        const r = el.getBoundingClientRect();
+        const x = r.left - frameRect.left;
+        const y = r.top - frameRect.top;
+        const w = r.width;
+        const h = r.height;
+
+        const isDimmed = el.classList.contains(`is-dimmed`);
+        ctx.save();
+        if (isDimmed) ctx.globalAlpha = 0.28;
+
+        drawRoundRect(ctx, x, y, w, h, 3);
+        if (ch.isLead) {
+          ctx.fillStyle = `#1d2433`;
+        } else if (ch.col === `fire` || ch.col === `police`) {
+          ctx.fillStyle = `#151f30`;
+        } else {
+          ctx.fillStyle = cSurfHigh;
+        }
+        ctx.fill();
+
+        ctx.strokeStyle = el.classList.contains(`is-selected`) ? cPrimary : (el.classList.contains(`is-connected`) ? cSecondary : cOutlineVar);
+        ctx.lineWidth = (el.classList.contains(`is-selected`) || el.classList.contains(`is-connected`)) ? 1.5 : 1;
+        ctx.stroke();
+
+        // Left accent stripe
+        const stripeCol = ch.col === `fire` ? cFire : (ch.col === `police` ? cPolice : (ch.isMedical ? cMedical : cCase));
+        ctx.fillStyle = stripeCol;
+        ctx.fillRect(x, y, ch.isLead ? 4 : 3, h);
+
+        // Name + Kana
+        ctx.textAlign = `left`;
+        ctx.textBaseline = `alphabetic`;
+        ctx.font = `800 11px "Noto Sans JP", sans-serif`;
+        ctx.fillStyle = cText;
+        ctx.fillText(ch.name, x + 8, y + 15);
+        const nw = ctx.measureText(ch.name).width;
+        ctx.font = `500 8.5px "Noto Sans JP", sans-serif`;
+        ctx.fillStyle = cMuted;
+        ctx.fillText(`（${ch.kana}）`, x + 8 + nw, y + 15);
+
+        // Tag pill top-right
+        if (ch.tag) {
+          ctx.font = `700 8px "JetBrains Mono", "Noto Sans JP", sans-serif`;
+          const tw = ctx.measureText(ch.tag).width + 8;
+          const tx = x + w - tw - 6;
+          const ty = y + 5;
+          drawRoundRect(ctx, tx, ty, tw, 12, 2);
+          ctx.fillStyle = ch.tagClass === `is-protagonist` ? cPrimaryCont : (ch.tagClass === `is-dead` ? `#3b1216` : (ch.tagClass === `is-suspect` ? `#33290e` : cSurf));
+          ctx.fill();
+          ctx.strokeStyle = ch.tagClass === `is-protagonist` ? cPrimary : (ch.tagClass === `is-dead` ? cError : (ch.tagClass === `is-suspect` ? cTertiary : cOutlineVar));
+          ctx.lineWidth = 0.8;
+          ctx.stroke();
+          ctx.fillStyle = ch.tagClass === `is-protagonist` ? cPrimaryOnCont : (ch.tagClass === `is-dead` ? `#fecaca` : (ch.tagClass === `is-suspect` ? cTertiary : cMuted));
+          ctx.textAlign = `center`;
+          ctx.textBaseline = `middle`;
+          ctx.fillText(ch.tag, tx + tw / 2, ty + 6.5);
+        }
+
+        let curY = y + 26;
+        if (ch.cast) {
+          ctx.textAlign = `left`;
+          ctx.textBaseline = `alphabetic`;
+          ctx.font = `700 9px "Noto Sans JP", sans-serif`;
+          ctx.fillStyle = cSecondary;
+          ctx.fillText(`演：${ch.cast}`, x + 8, curY);
+          curY += 11;
+        }
+
+        ctx.textAlign = `left`;
+        ctx.textBaseline = `alphabetic`;
+        ctx.font = `400 8.8px "Noto Sans JP", sans-serif`;
+        ctx.fillStyle = cMuted;
+        canvasWrapText(ctx, ch.desc, x + 8, curY, w - 15, 11.5, 3);
+
+        ctx.restore();
+      });
+
+      // 7. Draw Edge Label Pills on top so labels remain legible
+      edgeItems.forEach(function (item) {
+        if (item.dimmed) return;
+        const col = getEdgeHexColor(item.edge.type);
+        ctx.font = `700 8px "Noto Sans JP", sans-serif`;
+        const pw = Math.max(42, ctx.measureText(item.edge.label).width + 10);
+        const ph = 14;
+        const clampedLx = Math.max(pw / 2 + 4, Math.min(stageRect.width - pw / 2 - 4, item.lx));
+        const px = stageOffsetX + clampedLx;
+        const py = stageOffsetY + item.ly;
+
+        drawRoundRect(ctx, px - pw / 2, py - ph / 2, pw, ph, 3);
+        ctx.fillStyle = cBg;
+        ctx.fill();
+        ctx.strokeStyle = col;
+        ctx.lineWidth = item.active ? 1.2 : 0.8;
+        ctx.stroke();
+
+        ctx.fillStyle = cText;
+        ctx.textAlign = `center`;
+        ctx.textBaseline = `middle`;
+        ctx.fillText(item.edge.label, px, py + 0.5);
+      });
+
+      // 8. Footer source note above bottom tape
+      const footerY = H - 29;
+      ctx.font = `400 8.5px "JetBrains Mono", "Noto Sans JP", sans-serif`;
+      ctx.fillStyle = cDim;
+      ctx.textAlign = `left`;
+      ctx.textBaseline = `alphabetic`;
+      ctx.fillText(`※全登場人物名：日本語漢字＋ピンイン読みカタカナ表記｜文字情報相関図`, 16, footerY);
+      ctx.textAlign = `right`;
+      ctx.fillText(`出典：ドラマ『火場追凶』第01話–第03話 記録`, W - 16, footerY);
+
+      const dataUrl = canvas.toDataURL(`image/png`);
+
+      if (previewImg) previewImg.src = dataUrl;
+      if (previewBox) previewBox.classList.add(`is-visible`);
+      if (statusText) statusText.textContent = `PNG画像を生成しました（${W * scale} × ${H * scale} px｜X投稿用高解像度）。`;
+      if (statusBox) statusBox.classList.add(`is-visible`);
+
+      try {
+        const link = document.createElement(`a`);
+        link.download = `kajoutsuikyou_soukanzu.png`;
+        link.href = dataUrl;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      } catch (err) {
+        // Inline preview fallback is already visible
+      }
+    }
+
+    // Initialize on load
+    (function initCorrelationDiagram() {
+      renderCharacterLists();
+      updateDossier(`yu-tong`);
+      updateVisualStates();
+
+      window.addEventListener(`resize`, function () {
+        drawSvgEdges();
+      });
+
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(function () {
+          drawSvgEdges();
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
