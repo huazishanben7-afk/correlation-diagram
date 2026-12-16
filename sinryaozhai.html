@@ -1,0 +1,2318 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="artifact-type" content="dashboard">
+<meta name="design-style" content="nocturne">
+<title>新聊斎《美人首》人物相関図</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: dark;
+
+  /* Core dark-teal, midnight-indigo & sumi surfaces */
+  --background: #061014;
+  --bg-abyss: #04090d;
+  --bg-teal-deep: #0b1e24;
+  --bg-purple-mist: #191028;
+  --surface-container-low: #0a171c;
+  --surface-container: #0e1f26;
+  --surface-container-high: #152b34;
+  --surface-card: #0c1b21;
+  --surface-card-active: #142a33;
+
+  /* Typography colors */
+  --on-surface: #f4efe6;
+  --on-surface-variant: #b7c6cc;
+  --text-muted: #8fa3ab;
+
+  /* Borders & hairlines */
+  --outline: #3f5c66;
+  --outline-variant: #213840;
+  --gold-rule: rgba(226, 176, 94, 0.36);
+  --gold-rule-soft: rgba(226, 176, 94, 0.18);
+
+  /* Chinese Gothic / Zhiguai accents */
+  --primary: #e2b05e;
+  --on-primary: #0a1014;
+  --primary-container: #2b2214;
+  --on-primary-container: #f7dfb5;
+  --secondary: #3fd49c;
+  --tertiary: #7ec8e3;
+  --error: #f27474;
+  --on-error: #1a0606;
+  --positive: #3fd49c;
+  --warning: #e2b05e;
+  --focus: #e2b05e;
+
+  /* Relationship & faction semantic colors */
+  --rel-curse: #e8485c;
+  --rel-bond: #3fd49c;
+  --rel-scheme: #e2b05e;
+  --rel-eerie: #a875f0;
+  --accent-crimson: #d9384e;
+  --accent-magenta: #c43c7a;
+  --accent-violet: #a875f0;
+  --accent-emerald: #3fd49c;
+
+  /* Atmospheric washes & glass pills (tokens only) */
+  --mist-crimson: rgba(217, 56, 78, 0.16);
+  --mist-violet: rgba(168, 117, 240, 0.14);
+  --mist-emerald: rgba(63, 212, 156, 0.10);
+  --mist-gold: rgba(226, 176, 94, 0.09);
+  --panel-highlight: inset 0 1px 0 rgba(244, 239, 230, 0.06);
+  --pill-bg: rgba(5, 13, 17, 0.94);
+  --badge-bg-crimson: rgba(217, 56, 78, 0.16);
+  --badge-bg-emerald: rgba(63, 212, 156, 0.14);
+  --badge-bg-gold: rgba(226, 176, 94, 0.15);
+  --badge-bg-violet: rgba(168, 117, 240, 0.16);
+  --badge-bg-ice: rgba(126, 200, 227, 0.14);
+  --shadow-glow-gold: 0 0 16px rgba(226, 176, 94, 0.28);
+  --shadow-glow-crimson: 0 0 18px rgba(232, 72, 92, 0.25);
+
+  /* Fonts */
+  --font-headline: 'Shippori Mincho', serif;
+  --font-body: 'Noto Sans JP', sans-serif;
+  --font-label: 'JetBrains Mono', 'Noto Sans JP', monospace;
+
+  /* Type scale (compact dashboard density for 700-800px embed) */
+  --display-size: 1.5rem;
+  --headline-size: 1.125rem;
+  --subhead-size: 0.9375rem;
+  --body-size: 0.8125rem;
+  --label-size: 0.75rem;
+
+  /* Radii & Spacing */
+  --rounded: 0.25rem;
+  --rounded-lg: 0.5rem;
+  --rounded-full: 9999px;
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2.5rem;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+  --dur-long: 420ms;
+}
+
+/* Strictly scoped to .correlation-wrapper for Hatena Blog embed safety */
+.correlation-wrapper {
+  width: 100%;
+  max-width: 780px;
+  margin: 0 auto;
+  background-color: var(--bg-abyss);
+  color: var(--on-surface);
+  font-family: var(--font-body);
+  font-size: var(--body-size);
+  line-height: 1.5;
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--rounded-lg);
+  padding: var(--space-sm);
+  box-shadow: var(--panel-highlight);
+  -webkit-font-smoothing: antialiased;
+}
+
+.correlation-wrapper *,
+.correlation-wrapper *::before,
+.correlation-wrapper *::after {
+  box-sizing: border-box;
+}
+
+.correlation-wrapper button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+/* Top Toolbar (outside PNG export stage) */
+.correlation-wrapper .cr-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-sm) var(--space-sm);
+  margin-bottom: var(--space-sm);
+  background: var(--surface-container-low);
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--rounded);
+}
+
+.correlation-wrapper .cr-filter-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.correlation-wrapper .cr-filter-label {
+  font-size: 0.6875rem;
+  color: var(--text-muted);
+  margin-right: 0.15rem;
+}
+
+.correlation-wrapper .cr-chip {
+  appearance: none;
+  background: var(--surface-container);
+  color: var(--on-surface-variant);
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--rounded-full);
+  padding: 0.25rem 0.6rem;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  line-height: 1.25;
+  min-height: 28px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  transition: background-color var(--dur-micro) var(--ease-out),
+              border-color var(--dur-micro) var(--ease-out),
+              color var(--dur-micro) var(--ease-out);
+}
+
+.correlation-wrapper .cr-chip:hover {
+  background: var(--surface-container-high);
+  color: var(--on-surface);
+  border-color: var(--outline);
+}
+
+.correlation-wrapper .cr-chip:focus-visible,
+.correlation-wrapper .cr-btn:focus-visible,
+.correlation-wrapper .char-card:focus-visible,
+.correlation-wrapper .inspector-rel-btn:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.correlation-wrapper .cr-chip.is-active {
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+  border-color: var(--primary);
+}
+
+.correlation-wrapper .cr-chip-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.correlation-wrapper .cr-chip-dot.is-all { background: var(--on-surface); }
+.correlation-wrapper .cr-chip-dot.is-curse { background: var(--rel-curse); }
+.correlation-wrapper .cr-chip-dot.is-bond { background: var(--rel-bond); }
+.correlation-wrapper .cr-chip-dot.is-scheme { background: var(--rel-scheme); }
+.correlation-wrapper .cr-chip-dot.is-eerie { background: var(--rel-eerie); }
+
+.correlation-wrapper .cr-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.correlation-wrapper .cr-btn {
+  appearance: none;
+  border-radius: var(--rounded);
+  padding: 0.35rem 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+  min-height: 32px;
+  transition: background-color var(--dur-micro) var(--ease-out),
+              box-shadow var(--dur-micro) var(--ease-out),
+              border-color var(--dur-micro) var(--ease-out),
+              opacity var(--dur-micro) var(--ease-out);
+}
+
+.correlation-wrapper .cr-btn-secondary {
+  background: transparent;
+  color: var(--on-surface-variant);
+  border: 1px solid var(--outline);
+}
+
+.correlation-wrapper .cr-btn-secondary:hover:not(:disabled) {
+  background: var(--surface-container-high);
+  color: var(--on-surface);
+}
+
+.correlation-wrapper .cr-btn-secondary:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.correlation-wrapper .cr-btn-primary {
+  background: var(--primary);
+  color: var(--on-primary);
+  border: 1px solid var(--primary);
+}
+
+.correlation-wrapper .cr-btn-primary:hover {
+  box-shadow: var(--shadow-glow-gold);
+}
+
+.correlation-wrapper .cr-status-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  padding: 0.3rem 0.5rem;
+  margin-bottom: var(--space-sm);
+  font-size: 0.75rem;
+  color: var(--on-surface-variant);
+  background: var(--surface-container-low);
+  border-left: 3px solid var(--primary);
+  border-radius: 0 var(--rounded) var(--rounded) 0;
+}
+
+.correlation-wrapper .cr-status-msg {
+  color: var(--on-surface);
+}
+
+.correlation-wrapper .cr-status-msg.is-success {
+  color: var(--positive);
+}
+
+/* Horizontal scroll container for narrow screens — NEVER collapses 3-column layout */
+.correlation-wrapper .diagram-scroll-shell {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border-radius: var(--rounded);
+}
+
+/* Exportable Landscape Stage (720px - 764px fixed-3-col horizontal layout) */
+.correlation-wrapper .diagram-stage {
+  position: relative;
+  width: 100%;
+  min-width: 710px;
+  background-color: var(--background);
+  background-image:
+    radial-gradient(circle at 86% 10%, var(--mist-crimson), transparent 40%),
+    radial-gradient(circle at 14% 48%, var(--mist-violet), transparent 44%),
+    radial-gradient(circle at 52% 92%, var(--mist-emerald), transparent 42%),
+    linear-gradient(155deg, var(--bg-teal-deep) 0%, var(--background) 48%, var(--bg-purple-mist) 100%);
+  border: 1px solid var(--gold-rule);
+  border-radius: var(--rounded);
+  padding: 14px 14px 12px;
+  overflow: hidden;
+}
+
+/* Double inner decorative frame */
+.correlation-wrapper .diagram-stage::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: 1px solid var(--gold-rule-soft);
+  border-radius: 2px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Subtle atmospheric SVG backdrop (moon & bamboo silhouettes only, zero characters) */
+.correlation-wrapper .stage-backdrop-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.55;
+}
+
+.correlation-wrapper .backdrop-stop-crimson { stop-color: var(--accent-crimson); stop-opacity: 0.34; }
+.correlation-wrapper .backdrop-stop-magenta { stop-color: var(--accent-magenta); stop-opacity: 0.12; }
+.correlation-wrapper .backdrop-stop-base { stop-color: var(--background); stop-opacity: 0; }
+.correlation-wrapper .backdrop-moon-ring { fill: none; stroke: var(--accent-crimson); stroke-opacity: 0.22; stroke-width: 1.2; }
+.correlation-wrapper .backdrop-moon-glow { fill: var(--accent-crimson); fill-opacity: 0.06; }
+.correlation-wrapper .backdrop-bamboo { stroke: var(--accent-emerald); stroke-opacity: 0.12; stroke-width: 1.4; fill: none; }
+.correlation-wrapper .backdrop-eaves { fill: none; stroke: var(--primary); stroke-opacity: 0.15; stroke-width: 0.8; }
+
+.correlation-wrapper .stage-header {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding: 2px 6px 8px;
+  border-bottom: 1px solid var(--gold-rule);
+  margin-bottom: 6px;
+}
+
+.correlation-wrapper .stage-title-block {
+  min-width: 0;
+}
+
+.correlation-wrapper .stage-kicker {
+  font-family: var(--font-label);
+  font-size: 0.6875rem;
+  color: var(--primary);
+  margin: 0 0 2px;
+  font-weight: 500;
+}
+
+.correlation-wrapper .stage-title {
+  font-family: var(--font-headline);
+  font-size: var(--display-size);
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--on-surface);
+  margin: 0;
+}
+
+.correlation-wrapper .stage-title-accent {
+  color: var(--rel-curse);
+}
+
+.correlation-wrapper .stage-sub {
+  text-align: right;
+  font-size: 0.6875rem;
+  color: var(--on-surface-variant);
+  line-height: 1.35;
+  flex-shrink: 0;
+}
+
+.correlation-wrapper .stage-sub-strong {
+  display: block;
+  color: var(--tertiary);
+  font-weight: 500;
+}
+
+/* Diagram Canvas Area containing 3 Faction Columns + SVG Overlay */
+.correlation-wrapper .diagram-canvas-area {
+  position: relative;
+  z-index: 3;
+  padding: 28px 46px 32px 46px;
+}
+
+.correlation-wrapper .relation-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 4;
+  overflow: visible;
+}
+
+.correlation-wrapper .relation-labels-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.correlation-wrapper .rel-pill {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  background: var(--pill-bg);
+  border: 1px solid var(--outline);
+  border-radius: var(--rounded-full);
+  padding: 1px 6px;
+  font-size: 0.625rem;
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+  color: var(--on-surface);
+  pointer-events: auto;
+  cursor: pointer;
+  transition: opacity var(--dur-micro) var(--ease-out),
+              transform var(--dur-micro) var(--ease-out),
+              box-shadow var(--dur-micro) var(--ease-out);
+}
+
+.correlation-wrapper .rel-pill.is-curse { border-color: var(--rel-curse); color: var(--on-surface); }
+.correlation-wrapper .rel-pill.is-bond { border-color: var(--rel-bond); color: var(--on-surface); }
+.correlation-wrapper .rel-pill.is-scheme { border-color: var(--rel-scheme); color: var(--on-surface); }
+.correlation-wrapper .rel-pill.is-eerie { border-color: var(--rel-eerie); color: var(--on-surface); }
+
+.correlation-wrapper .rel-pill.is-dimmed { opacity: 0.16; }
+.correlation-wrapper .rel-pill.is-highlighted {
+  transform: translate(-50%, -50%) scale(1.06);
+  box-shadow: var(--shadow-glow-gold);
+  z-index: 8;
+}
+
+/* 3-Column Faction Grid — Strictly 3 columns at all widths */
+.correlation-wrapper .factions-grid {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: 64px;
+  align-items: stretch;
+}
+
+.correlation-wrapper .faction-col {
+  display: flex;
+  flex-direction: column;
+  background: var(--surface-container-low);
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--rounded);
+  padding: 8px 7px 9px;
+  box-shadow: var(--panel-highlight);
+  min-width: 0;
+}
+
+.correlation-wrapper .faction-col.is-yaokai { border-top: 2px solid var(--accent-emerald); }
+.correlation-wrapper .faction-col.is-court { border-top: 2px solid var(--accent-crimson); }
+.correlation-wrapper .faction-col.is-city { border-top: 2px solid var(--accent-violet); }
+
+.correlation-wrapper .faction-head {
+  text-align: center;
+  padding-bottom: 6px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--outline-variant);
+}
+
+.correlation-wrapper .faction-title {
+  font-family: var(--font-headline);
+  font-size: 0.875rem;
+  font-weight: 700;
+  margin: 0;
+  color: var(--on-surface);
+}
+
+.correlation-wrapper .faction-col.is-yaokai .faction-title { color: var(--accent-emerald); }
+.correlation-wrapper .faction-col.is-court .faction-title { color: var(--rel-curse); }
+.correlation-wrapper .faction-col.is-city .faction-title { color: var(--accent-violet); }
+
+.correlation-wrapper .faction-sub {
+  font-size: 0.625rem;
+  color: var(--text-muted);
+  margin: 1px 0 0;
+}
+
+.correlation-wrapper .faction-cards {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.correlation-wrapper .faction-col.is-court .faction-cards {
+  gap: 10px;
+}
+
+/* Character Card (Text Only) */
+.correlation-wrapper .char-card {
+  position: relative;
+  text-align: left;
+  width: 100%;
+  background: var(--surface-card);
+  border: 1px solid var(--outline-variant);
+  border-left: 3px solid var(--outline);
+  border-radius: var(--rounded);
+  padding: 6px 7px;
+  box-shadow: var(--panel-highlight);
+  transition: background-color var(--dur-micro) var(--ease-out),
+              border-color var(--dur-micro) var(--ease-out),
+              opacity var(--dur-micro) var(--ease-out),
+              box-shadow var(--dur-micro) var(--ease-out);
+}
+
+.correlation-wrapper .char-card:hover {
+  background: var(--surface-card-active);
+  border-color: var(--outline);
+}
+
+.correlation-wrapper .char-card.tone-emerald { border-left-color: var(--accent-emerald); }
+.correlation-wrapper .char-card.tone-crimson { border-left-color: var(--rel-curse); }
+.correlation-wrapper .char-card.tone-gold { border-left-color: var(--primary); }
+.correlation-wrapper .char-card.tone-violet { border-left-color: var(--accent-violet); }
+.correlation-wrapper .char-card.tone-ice { border-left-color: var(--tertiary); }
+
+.correlation-wrapper .char-card.is-selected {
+  background: var(--surface-container-high);
+  border-color: var(--primary);
+  box-shadow: var(--shadow-glow-gold);
+}
+
+.correlation-wrapper .char-card.is-related {
+  border-color: var(--tertiary);
+}
+
+.correlation-wrapper .char-card.is-dimmed {
+  opacity: 0.28;
+}
+
+.correlation-wrapper .char-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  margin-bottom: 1px;
+}
+
+.correlation-wrapper .char-name {
+  font-family: var(--font-headline);
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--on-surface);
+  line-height: 1.2;
+}
+
+.correlation-wrapper .char-role-tag {
+  font-size: 0.5625rem;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 3px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.correlation-wrapper .char-role-tag.tag-emerald {
+  background: var(--badge-bg-emerald);
+  color: var(--accent-emerald);
+}
+.correlation-wrapper .char-role-tag.tag-crimson {
+  background: var(--badge-bg-crimson);
+  color: var(--rel-curse);
+}
+.correlation-wrapper .char-role-tag.tag-gold {
+  background: var(--badge-bg-gold);
+  color: var(--primary);
+}
+.correlation-wrapper .char-role-tag.tag-violet {
+  background: var(--badge-bg-violet);
+  color: var(--accent-violet);
+}
+.correlation-wrapper .char-role-tag.tag-ice {
+  background: var(--badge-bg-ice);
+  color: var(--tertiary);
+}
+
+.correlation-wrapper .char-pinyin {
+  font-size: 0.625rem;
+  color: var(--primary);
+  line-height: 1.2;
+  margin-bottom: 2px;
+}
+
+.correlation-wrapper .char-cast {
+  font-size: 0.625rem;
+  font-weight: 500;
+  color: var(--tertiary);
+  line-height: 1.25;
+  margin-bottom: 2px;
+}
+
+.correlation-wrapper .char-cast.is-uncredited {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.correlation-wrapper .char-desc {
+  font-size: 0.625rem;
+  color: var(--on-surface-variant);
+  line-height: 1.32;
+  margin: 0;
+}
+
+/* Stage Footer Legend inside PNG */
+.correlation-wrapper .stage-footer {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 7px 6px 2px;
+  margin-top: 2px;
+  border-top: 1px solid var(--gold-rule-soft);
+  font-size: 0.625rem;
+  color: var(--on-surface-variant);
+}
+
+.correlation-wrapper .legend-items {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.correlation-wrapper .legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.correlation-wrapper .legend-line {
+  width: 18px;
+  height: 2px;
+  display: inline-block;
+}
+
+.correlation-wrapper .legend-line.is-curse { background: var(--rel-curse); }
+.correlation-wrapper .legend-line.is-bond { background: var(--rel-bond); }
+.correlation-wrapper .legend-line.is-scheme { background: var(--rel-scheme); }
+.correlation-wrapper .legend-line.is-eerie { background: var(--rel-eerie); }
+
+.correlation-wrapper .stage-credit {
+  color: var(--text-muted);
+  font-size: 0.625rem;
+}
+
+/* Interactive Detail Inspector below diagram */
+.correlation-wrapper .inspector-panel {
+  margin-top: var(--space-sm);
+  background: var(--surface-container-low);
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--rounded);
+  padding: var(--space-sm) var(--space-md);
+}
+
+.correlation-wrapper .inspector-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  padding-bottom: var(--space-xs);
+  border-bottom: 1px solid var(--outline-variant);
+  margin-bottom: var(--space-xs);
+}
+
+.correlation-wrapper .inspector-title {
+  font-family: var(--font-headline);
+  font-size: var(--headline-size);
+  font-weight: 700;
+  color: var(--on-surface);
+  margin: 0;
+}
+
+.correlation-wrapper .inspector-meta {
+  font-size: 0.75rem;
+  color: var(--tertiary);
+}
+
+.correlation-wrapper .inspector-summary {
+  margin: 0 0 var(--space-sm);
+  color: var(--on-surface-variant);
+  font-size: var(--body-size);
+  line-height: 1.55;
+}
+
+.correlation-wrapper .inspector-rels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.correlation-wrapper .inspector-rel-btn {
+  appearance: none;
+  background: var(--surface-container);
+  color: var(--on-surface);
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--rounded);
+  padding: 0.3rem 0.55rem;
+  font-size: 0.75rem;
+  text-align: left;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  transition: background-color var(--dur-micro) var(--ease-out),
+              border-color var(--dur-micro) var(--ease-out);
+}
+
+.correlation-wrapper .inspector-rel-btn:hover {
+  background: var(--surface-container-high);
+  border-color: var(--outline);
+}
+
+.correlation-wrapper .inspector-rel-type {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 3px;
+}
+
+.correlation-wrapper .inspector-rel-type.is-curse { background: var(--badge-bg-crimson); color: var(--rel-curse); }
+.correlation-wrapper .inspector-rel-type.is-bond { background: var(--badge-bg-emerald); color: var(--rel-bond); }
+.correlation-wrapper .inspector-rel-type.is-scheme { background: var(--badge-bg-gold); color: var(--rel-scheme); }
+.correlation-wrapper .inspector-rel-type.is-eerie { background: var(--badge-bg-violet); color: var(--rel-eerie); }
+
+/* PNG Preview fallback panel */
+.correlation-wrapper .png-preview-box {
+  margin-top: var(--space-sm);
+  background: var(--surface-container-low);
+  border: 1px solid var(--gold-rule);
+  border-radius: var(--rounded);
+  padding: var(--space-sm);
+}
+
+.correlation-wrapper .png-preview-box[hidden] {
+  display: none;
+}
+
+.correlation-wrapper .png-preview-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-xs);
+  font-size: 0.75rem;
+  color: var(--primary);
+}
+
+.correlation-wrapper .png-preview-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--outline-variant);
+  border-radius: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .correlation-wrapper *,
+  .correlation-wrapper *::before,
+  .correlation-wrapper *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+
+<div class="correlation-wrapper" id="correlation-root">
+  <!-- Interactive Controls (not included in PNG export) -->
+  <div class="cr-toolbar" role="toolbar" aria-label="相関図フィルターと画像保存">
+    <div class="cr-filter-group" id="filter-group">
+      <span class="cr-filter-label">関係絞り込み:</span>
+      <button type="button" class="cr-chip is-active" data-filter="all" onclick="setRelationFilter('all')">
+        <span class="cr-chip-dot is-all" aria-hidden="true"></span>すべて
+      </button>
+      <button type="button" class="cr-chip" data-filter="curse" onclick="setRelationFilter('curse')">
+        <span class="cr-chip-dot is-curse" aria-hidden="true"></span>宿怨・追跡
+      </button>
+      <button type="button" class="cr-chip" data-filter="bond" onclick="setRelationFilter('bond')">
+        <span class="cr-chip-dot is-bond" aria-hidden="true"></span>庇護・情愛
+      </button>
+      <button type="button" class="cr-chip" data-filter="scheme" onclick="setRelationFilter('scheme')">
+        <span class="cr-chip-dot is-scheme" aria-hidden="true"></span>偽装・策謀
+      </button>
+      <button type="button" class="cr-chip" data-filter="eerie" onclick="setRelationFilter('eerie')">
+        <span class="cr-chip-dot is-eerie" aria-hidden="true"></span>怪異・執着
+      </button>
+    </div>
+    <div class="cr-actions">
+      <button type="button" class="cr-btn cr-btn-secondary" id="clear-select-btn" onclick="clearSelection()" disabled>選択解除</button>
+      <button type="button" class="cr-btn cr-btn-primary" id="export-png-btn" onclick="exportDiagramPng()">PNG保存（X投稿用）</button>
+    </div>
+  </div>
+
+  <div class="cr-status-bar">
+    <span id="status-message" class="cr-status-msg">人物カードまたは関係線ラベルをクリックすると、因果の詳細を下に表示します。</span>
+    <span>3勢力・13名（出典内登場人物のみ反映）</span>
+  </div>
+
+  <!-- Horizontal scroll protection: never collapses 3 columns into 1 column -->
+  <div class="diagram-scroll-shell">
+    <div class="diagram-stage" id="diagram-stage">
+      <!-- Atmospheric Zhighuai Backdrop SVG (strictly scenic, no people/icons) -->
+      <svg class="stage-backdrop-svg" viewBox="0 0 760 560" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <radialGradient id="crimsonMoonGrad" cx="88%" cy="14%" r="22%">
+            <stop offset="0%" class="backdrop-stop-crimson"/>
+            <stop offset="45%" class="backdrop-stop-magenta"/>
+            <stop offset="100%" class="backdrop-stop-base"/>
+          </radialGradient>
+        </defs>
+        <rect width="760" height="560" fill="url(#crimsonMoonGrad)"/>
+        <!-- Faint crimson full moon ring -->
+        <circle cx="672" cy="76" r="46" class="backdrop-moon-ring"/>
+        <circle cx="672" cy="76" r="38" class="backdrop-moon-glow"/>
+        <!-- Subtle bamboo silhouettes in deep margins -->
+        <g class="backdrop-bamboo">
+          <path d="M18 560 Q22 400 16 220 Q13 110 21 0"/>
+          <path d="M29 560 Q31 430 27 280"/>
+          <path d="M741 560 Q736 380 743 180"/>
+        </g>
+        <!-- Pavilion roof eaves hairline motif -->
+        <path d="M12 52 Q380 42 748 52" class="backdrop-eaves"/>
+      </svg>
+
+      <!-- Stage Header -->
+      <div class="stage-header">
+        <div class="stage-title-block">
+          <p class="stage-kicker">ドラマ『新聊斎』第1〜3話〈美人首〉単元</p>
+          <h1 class="stage-title">新聊斎<span class="stage-title-accent">《美人首》</span>人物相関図</h1>
+        </div>
+        <div class="stage-sub">
+          <span class="stage-sub-strong">翠蘅山の霊狐 × 大梁の和親 × 紅筆の生首怪異</span>
+          <span>出典内登場人物・文字情報相関図</span>
+        </div>
+      </div>
+
+      <!-- Canvas Area: 3 Faction Columns + Dynamic SVG Lines -->
+      <div class="diagram-canvas-area" id="diagram-canvas-area">
+        <svg class="relation-svg" id="relation-svg" aria-hidden="true"></svg>
+        <div class="relation-labels-layer" id="relation-labels-layer"></div>
+
+        <div class="factions-grid" id="factions-grid">
+          <!-- Column 1: 翠蘅山・妖と捉妖 -->
+          <section class="faction-col is-yaokai" aria-label="翠蘅山・妖と捉妖の因縁">
+            <header class="faction-head">
+              <h2 class="faction-title">翠蘅山・妖と捉妖</h2>
+              <p class="faction-sub">霊狐の出自と百年前の呪印</p>
+            </header>
+            <div class="faction-cards" id="col-yaokai"></div>
+          </section>
+
+          <!-- Column 2: 大梁朝廷・将軍府 -->
+          <section class="faction-col is-court" aria-label="大梁朝廷・将軍府と和親">
+            <header class="faction-head">
+              <h2 class="faction-title">大梁朝廷・将軍府</h2>
+              <p class="faction-sub">和親の政略と身代り隠蔽</p>
+            </header>
+            <div class="faction-cards" id="col-court"></div>
+          </section>
+
+          <!-- Column 3: 大梁城・《美人首》 -->
+          <section class="faction-col is-city" aria-label="大梁城・美人首の怪異">
+            <header class="faction-head">
+              <h2 class="faction-title">大梁城・《美人首》</h2>
+              <p class="faction-sub">換顔の欲望と紅筆が生んだ怪異</p>
+            </header>
+            <div class="faction-cards" id="col-city"></div>
+          </section>
+        </div>
+      </div>
+
+      <!-- Stage Footer Legend (included in PNG) -->
+      <div class="stage-footer">
+        <div class="legend-items">
+          <span class="legend-item"><span class="legend-line is-curse"></span>宿怨・追跡</span>
+          <span class="legend-item"><span class="legend-line is-bond"></span>庇護・情愛</span>
+          <span class="legend-item"><span class="legend-line is-scheme"></span>偽装・策謀</span>
+          <span class="legend-item"><span class="legend-line is-eerie"></span>怪異・執着</span>
+        </div>
+        <div class="stage-credit">出典：ドラマ『新聊斎』第1〜3話 ／ 人物イラスト不使用</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive Character Inspector -->
+  <section class="inspector-panel" id="inspector-panel" aria-live="polite">
+    <div class="inspector-head">
+      <h3 class="inspector-title" id="inspector-title">喜悦（シーユエ）</h3>
+      <span class="inspector-meta" id="inspector-meta">演：張淼怡（ジャン・ミャオイー）｜ 翠蘅山・霊狐</span>
+    </div>
+    <p class="inspector-summary" id="inspector-summary"></p>
+    <div class="inspector-rels" id="inspector-rels"></div>
+  </section>
+
+  <!-- PNG Preview Fallback Panel -->
+  <div class="png-preview-box" id="png-preview-box" hidden>
+    <div class="png-preview-bar">
+      <span id="png-preview-label">生成済みPNG画像（右クリックまたは長押しで保存できます）</span>
+      <button type="button" class="cr-btn cr-btn-secondary" onclick="closePngPreview()">閉じる</button>
+    </div>
+    <img id="png-preview-img" class="png-preview-img" alt="新聊斎《美人首》人物相関図 PNGプレビュー">
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var CHARACTERS = [
+    // Left Column: 翠蘅山・妖と捉妖
+    {
+      id: 'baizhu',
+      col: 'col-yaokai',
+      factionLabel: '翠蘅山・百年前の因縁',
+      name: '白竹',
+      pinyin: 'バイジュー',
+      role: '千年の大妖',
+      tone: 'crimson',
+      tagTone: 'tag-crimson',
+      cast: '※出典内言及（故人）',
+      credited: false,
+      shortDesc: `百年前に討たれた大妖。夏家に「狐呪」を残す`,
+      detail: `百年前に邪法を修めたとして夏飛雪の曾祖らに討伐された千年の大妖。死に際して夏家代々を蝕む呪印を残し、孤児となった娘の遺縁が喜悦ではないかと疑われている。`
+    },
+    {
+      id: 'yunque',
+      col: 'col-yaokai',
+      factionLabel: '翠蘅山・妖界',
+      name: '雲雀爺爺',
+      pinyin: 'ウンチュエ・イェイェ',
+      role: '山中の師',
+      tone: 'emerald',
+      tagTone: 'tag-emerald',
+      cast: '※出典内登場（千年の老妖）',
+      credited: false,
+      shortDesc: `不殺を守る古妖。人界へ出た喜悦を案じ支える`,
+      detail: `翠蘅山で千年修行を積んだ老妖。百年間、山中で喜悦を育て見守り続けた。人心を「海の如し」と警戒し、喜悦を守るため夏飛雪と対峙するも殺生は踏みとどまる。`
+    },
+    {
+      id: 'xiyue',
+      col: 'col-yaokai',
+      factionLabel: '翠蘅山・霊狐',
+      name: '喜悦',
+      pinyin: 'シーユエ',
+      role: '主人公・霊狐',
+      tone: 'emerald',
+      tagTone: 'tag-emerald',
+      cast: '演：張淼怡（ジャン・ミャオイー）',
+      credited: true,
+      shortDesc: `異瞳の白狐。人の温もりを求め大梁城で公主役となる`,
+      detail: `翠蘅山で百年修行し人化した異瞳の白狐。瑶華公主が逃げ切る時間を稼ぐため身代りとして将軍府に入り、春花を救って換顔を施す。後に十年修為の紅筆を春花に託す。`
+    },
+    {
+      id: 'xiafeixue',
+      col: 'col-yaokai',
+      factionLabel: '捉妖世家',
+      name: '夏飛雪',
+      pinyin: 'シア・フェイシュエ',
+      role: '捉妖師',
+      tone: 'gold',
+      tagTone: 'tag-gold',
+      cast: '演：常華森（チャン・ホアセン）',
+      credited: true,
+      shortDesc: `狐呪を解くため白竹の縁者である喜悦を追う`,
+      detail: `代々妖を祓う夏家の出身。満月の夜に発動する「狐呪」で父を失い、解呪の鍵として異瞳の白狐・喜悦を追跡。羅安民の悪用には反発し、第3話末では飛頭妖物と対峙する。`
+    },
+
+    // Center Column: 大梁朝廷・将軍府
+    {
+      id: 'hanzhen',
+      col: 'col-court',
+      factionLabel: '大梁・和親事件',
+      name: '韓震',
+      pinyin: 'ハン・ジェン',
+      role: '公主の恋人',
+      tone: 'ice',
+      tagTone: 'tag-ice',
+      cast: '演：黒沢（ヘイザー）',
+      credited: true,
+      shortDesc: `瑶華と駆け落ちを図るが裴昭に追いつめられる`,
+      detail: `瑶華公主が「韓郎」と呼び慕う恋人。赫瀾への和親を阻止しようと公主を連れて逃亡するが、皇命を背負う裴昭の軍勢に包囲され、二人は悲痛な別離を迎える。`
+    },
+    {
+      id: 'yaohua',
+      col: 'col-court',
+      factionLabel: '大梁皇室',
+      name: '瑶華公主',
+      pinyin: 'ヤオホア・ゴンジュー',
+      role: '大梁の公主',
+      tone: 'crimson',
+      tagTone: 'tag-crimson',
+      cast: '演：林允（リン・ユン）※二役',
+      credited: true,
+      shortDesc: `和親を拒み嫁衣のまま投身。喜悦が身代りとなる`,
+      detail: `赫瀾への政略結婚（和親）を命じられた公主。韓震への想いを貫き「黄泉路で待つ」と言い残して身を投げた。喜悦を「姉」として気遣わせ、逃亡の時間を稼がせた人物。`
+    },
+    {
+      id: 'peizhao',
+      col: 'col-court',
+      factionLabel: '大梁・将軍府',
+      name: '裴昭',
+      pinyin: 'ペイ・ジャオ',
+      role: '防御使・将軍',
+      tone: 'gold',
+      tagTone: 'tag-gold',
+      cast: '演：葉祖新（イエ・ズーシン）',
+      credited: true,
+      shortDesc: `皇命を重んじる武人。喜悦を公主と誤認し迎える`,
+      detail: `大梁城防御使。和親の護衛中に白狐の介入で公主を失い、山中で喜悦を公主と誤認して府に迎える。正体発覚後は羅安民の策に従い、夏飛雪を招いて喜悦を捕縛する。`
+    },
+    {
+      id: 'luoanmin',
+      col: 'col-court',
+      factionLabel: '大梁朝廷',
+      name: '羅安民',
+      pinyin: 'ルオ・アンミン',
+      role: '欽差賜婚使',
+      tone: 'crimson',
+      tagTone: 'tag-crimson',
+      cast: '※出典内登場（朝廷使者）',
+      credited: false,
+      shortDesc: `失踪の責を免れるため喜悦に和親代役を強要`,
+      detail: `皇帝派遣の賜婚使。公主失踪が露見すれば全員斬首になると恐れ、裴昭に隠蔽を指示。喜悦を捕らえると拷問し、公主の姿に化けて代わりに赫瀾へ嫁ぐよう迫る。`
+    },
+    {
+      id: 'peifuren',
+      col: 'col-court',
+      factionLabel: '大梁・将軍府',
+      name: '裴夫人',
+      pinyin: 'ペイ・フージン',
+      role: '将軍の妻',
+      tone: 'ice',
+      tagTone: 'tag-ice',
+      cast: '※出典内登場（裴氏）',
+      credited: false,
+      shortDesc: `喜悦に優しく接するが、白狐の真姿を見て戦慄`,
+      detail: `裴昭の妻。姫として迎えられた喜悦を妹のように温かく世話するが、法力消耗で白狐へ戻った姿を目撃して気絶。後に羅安民から朱砂入りの湯を飲ませる役を強いられる。`
+    },
+
+    // Right Column: 大梁城・《美人首》
+    {
+      id: 'chunhua',
+      col: 'col-city',
+      factionLabel: '大梁城・市井',
+      name: '春花',
+      pinyin: 'チュンホア',
+      role: '換顔した女',
+      tone: 'crimson',
+      tagTone: 'tag-crimson',
+      cast: '演：林允（リン・ユン）※二役',
+      credited: true,
+      shortDesc: `美貌と紅筆を得た後、強欲に駆られ怪異を生む`,
+      detail: `容貌を理由に夫から離縁を迫られ入水したところを喜悦に救われ絶世の美女となる。やがて欲に溺れて金を取り始め、託された紅筆で木偶を試し書きし美人首を生み出す。`
+    },
+    {
+      id: 'ninggongzi',
+      col: 'col-city',
+      factionLabel: '大梁城・市井',
+      name: '寧公子',
+      pinyin: 'ニン・ゴンズー',
+      role: '美人画の書生',
+      tone: 'gold',
+      tagTone: 'tag-gold',
+      cast: '※出典内登場（画師）',
+      credited: false,
+      shortDesc: `春花に脅され木偶に美しい顔と名を描き霊識を宿す`,
+      detail: `科挙の旅費を稼ぐため美人画を売っていた書生。春花に部屋へ閉じ込められ、紅筆で5つの生首に美しい顔と名前を描かされる。以後「身体をくれ」と美人首に付きまとわれる。`
+    },
+    {
+      id: 'biluo',
+      col: 'col-city',
+      factionLabel: '《美人首》の怪異',
+      name: '碧落',
+      pinyin: 'ビールオ',
+      role: '美人首',
+      tone: 'violet',
+      tagTone: 'tag-violet',
+      cast: '演：張子鑫（ジャン・ズーシン）',
+      credited: true,
+      shortDesc: `紅筆と寧公子の画で目覚めた生首。体を渇望`,
+      detail: `春花の試し書きから寧公子の筆によって美しい顔と「碧落」の名を授かり、霊識を得た5つの美人首のひとり。夜に外を飛び酔客を驚かせ、人間の身体を強く求めている。`
+    },
+    {
+      id: 'taoyao',
+      col: 'col-city',
+      factionLabel: '《美人首》の怪異',
+      name: '桃夭',
+      pinyin: 'タオヤオ',
+      role: '美人首',
+      tone: 'violet',
+      tagTone: 'tag-violet',
+      cast: '演：丁燃（ディン・ラン）',
+      credited: true,
+      shortDesc: `気性の激しい美人首。春花を憎み寧公子に執着`,
+      detail: `碧落と共に名と顔を得た美人首のひとり。春花の不実な夫に噛みつこうとするほど気が強く、生みの親である寧公子に「必ず身体を見つけて」と寄り添い離れない。`
+    }
+  ];
+
+  // Edges carefully routed across clean corridors to avoid overlaps
+  var EDGES = [
+    // Left Column Internal & Left Outer Arcs
+    {
+      id: 'e-baizhu-xiafeixue',
+      from: 'baizhu',
+      to: 'xiafeixue',
+      type: 'curse',
+      label: `百年前の狐呪`,
+      route: 'left-outer',
+      offset: -34,
+      labelT: 0.60,
+      bidirectional: false,
+      note: `白竹の討伐を機に、夏家代々へ「月満の夜に心を蝕む狐呪」が受け継がれた。`
+    },
+    {
+      id: 'e-baizhu-xiyue',
+      from: 'baizhu',
+      to: 'xiyue',
+      type: 'bond',
+      label: `母娘の遺縁？`,
+      route: 'left-inner',
+      offset: -15,
+      labelT: 0.28,
+      bidirectional: false,
+      note: `白竹が残した孤児ではないかと夏飛雪に追われるが、喜悦自身は出自の記憶を持たない。`
+    },
+    {
+      id: 'e-yunque-xiyue',
+      from: 'yunque',
+      to: 'xiyue',
+      type: 'bond',
+      label: `師弟・庇護`,
+      route: 'vertical',
+      labelT: 0.50,
+      bidirectional: true,
+      note: `百年間山中で喜悦を育てた保護者。人界の危うさを説き、危機のたびに救出に動く。`
+    },
+    {
+      id: 'e-xiyue-xiafeixue',
+      from: 'xiyue',
+      to: 'xiafeixue',
+      type: 'curse',
+      label: `追跡と葛藤`,
+      route: 'vertical',
+      labelT: 0.50,
+      bidirectional: true,
+      note: `呪印を解くため喜悦を執拗に追うが、喜悦は決して彼を殺さず、夏飛雪もまた彼女を道具にさせなかった。`
+    },
+
+    // Left <-> Center Gap 1
+    {
+      id: 'e-xiyue-yaohua',
+      from: 'xiyue',
+      to: 'yaohua',
+      type: 'scheme',
+      label: `逃亡援護・偽装`,
+      route: 'gap1',
+      fromY: -14,
+      toY: 6,
+      bendX: -4,
+      labelT: 0.44,
+      bidirectional: false,
+      note: `和親から逃れた瑶華公主が遠くへ逃げられるよう、喜悦はあえて公主の身代りとなって時間を稼いだ。`
+    },
+    {
+      id: 'e-xiyue-peizhao',
+      from: 'xiyue',
+      to: 'peizhao',
+      type: 'scheme',
+      label: `誤認保護→捕縛`,
+      route: 'gap1',
+      fromY: -3,
+      toY: -4,
+      bendX: 0,
+      labelT: 0.52,
+      bidirectional: true,
+      note: `最初は喜悦を本物の公主と信じ丁重に警護したが、正体を知ると一転して捕縛側へ回る。`
+    },
+    {
+      id: 'e-luoanmin-xiyue',
+      from: 'luoanmin',
+      to: 'xiyue',
+      type: 'scheme',
+      label: `和親代役を強要`,
+      route: 'gap1-rev',
+      fromY: -10,
+      toY: 8,
+      bendX: 4,
+      labelT: 0.56,
+      bidirectional: false,
+      note: `喜悦を鞭打って尋問した末、本物の公主の代わりに赫瀾へ嫁ぐよう強要する。`
+    },
+    {
+      id: 'e-xiyue-peifuren',
+      from: 'xiyue',
+      to: 'peifuren',
+      type: 'bond',
+      label: `親愛と戦慄`,
+      route: 'gap1',
+      fromY: 18,
+      toY: 4,
+      bendX: -8,
+      labelT: 0.72,
+      bidirectional: true,
+      note: `姉妹の如く打ち解けたが、白狐の正体を見た裴夫人は恐怖に震え、朱砂の湯を運ぶ葛藤を負う。`
+    },
+    {
+      id: 'e-luoanmin-xiafeixue',
+      from: 'luoanmin',
+      to: 'xiafeixue',
+      type: 'curse',
+      label: `捉妖依頼→決裂`,
+      route: 'gap1-rev',
+      fromY: 10,
+      toY: -6,
+      bendX: 6,
+      labelT: 0.34,
+      bidirectional: true,
+      note: `将軍府へ招かれ喜悦を捕らえた夏飛雪だが、和親の道具にする非道に激怒し羅安民と決裂する。`
+    },
+
+    // Center Column Internal
+    {
+      id: 'e-hanzhen-yaohua',
+      from: 'hanzhen',
+      to: 'yaohua',
+      type: 'bond',
+      label: `悲恋・駆け落ち`,
+      route: 'vertical',
+      labelT: 0.50,
+      bidirectional: true,
+      note: `和親の運命に抗い共に逃亡するも、追手に囲まれ瑶華は「黄泉路で待つ」と身を投げた。`
+    },
+    {
+      id: 'e-peizhao-yaohua',
+      from: 'peizhao',
+      to: 'yaohua',
+      type: 'curse',
+      label: `和親追撃`,
+      route: 'vertical',
+      labelT: 0.50,
+      bidirectional: false,
+      note: `「和親は皇命、私情で廃せぬ」として逃亡中の瑶華と韓震を断崖まで追いつめた。`
+    },
+    {
+      id: 'e-luoanmin-peizhao',
+      from: 'luoanmin',
+      to: 'peizhao',
+      type: 'scheme',
+      label: `上官・失踪隠蔽`,
+      route: 'vertical',
+      labelT: 0.50,
+      bidirectional: true,
+      note: `公主失踪の罪を恐れ、真実を伏せたまま妖を捉えて場を繕う共犯関係へ引き込む。`
+    },
+    {
+      id: 'e-luoanmin-peifuren',
+      from: 'luoanmin',
+      to: 'peifuren',
+      type: 'scheme',
+      label: `朱砂湯を強要`,
+      route: 'vertical',
+      labelT: 0.50,
+      bidirectional: false,
+      note: `喜悦が最も心を許す裴夫人を利用し、妖気を焼く朱砂入りの湯を差し出させた。`
+    },
+    {
+      id: 'e-peizhao-peifuren',
+      from: 'peizhao',
+      to: 'peifuren',
+      type: 'bond',
+      label: `将軍夫妻`,
+      route: 'center-right-bypass',
+      offset: 26,
+      labelT: 0.50,
+      bidirectional: true,
+      note: `白狐を見て倒れた妻を気遣い、朝廷の無理難題から家族を守ろうと苦慮する夫婦。`
+    },
+
+    // Top Corridor: 喜悦 -> 春花
+    {
+      id: 'e-xiyue-chunhua',
+      from: 'xiyue',
+      to: 'chunhua',
+      type: 'bond',
+      label: `入水救済・紅筆を託す`,
+      route: 'top-corridor',
+      labelT: 0.54,
+      bidirectional: false,
+      note: `夫に捨てられ入水した春花を救って美しく換顔し、去り際に十年修為の「紅い筆」を授けた。`
+    },
+
+    // Bottom Corridor: 夏飛雪 -> 桃夭・碧落
+    {
+      id: 'e-xiafeixue-taoyao',
+      from: 'xiafeixue',
+      to: 'taoyao',
+      type: 'curse',
+      label: `飛頭妖物として対峙`,
+      route: 'bottom-corridor',
+      labelT: 0.50,
+      bidirectional: false,
+      note: `第3話終盤、夜の街で身体を奪おうと飛び回る「飛頭妖物」の正体を突き止め斬りかかる。`
+    },
+
+    // Right Column Internal & Right Outer Arcs
+    {
+      id: 'e-chunhua-ning',
+      from: 'chunhua',
+      to: 'ninggongzi',
+      type: 'scheme',
+      label: `監禁・画筆強要`,
+      route: 'vertical',
+      labelT: 0.50,
+      bidirectional: false,
+      note: `異形の首を人間に描かせるため寧公子を部屋に閉じ込め、後に悦顔堂の絵師に抱き込む。`
+    },
+    {
+      id: 'e-ning-biluo',
+      from: 'ninggongzi',
+      to: 'biluo',
+      type: 'eerie',
+      label: `美貌と名を授与`,
+      route: 'vertical',
+      labelT: 0.50,
+      bidirectional: false,
+      note: `紅筆で木偶の頭に美しい顔を描き「碧落」ら5つの名を与えたことで、霊識を宿らせてしまう。`
+    },
+    {
+      id: 'e-biluo-taoyao',
+      from: 'biluo',
+      to: 'taoyao',
+      type: 'eerie',
+      label: `体を求める仲間`,
+      route: 'vertical',
+      labelT: 0.50,
+      bidirectional: true,
+      note: `頭だけの姿から抜け出し「人間の身体」を得るため、深夜の街を彷徨う美人首たち。`
+    },
+    {
+      id: 'e-chunhua-biluo',
+      from: 'chunhua',
+      to: 'biluo',
+      type: 'eerie',
+      label: `試し書きで創生`,
+      route: 'right-inner',
+      offset: 18,
+      labelT: 0.50,
+      bidirectional: false,
+      note: `喜悦から託された紅筆を木偶に試し書きした結果、喋り飛ぶ生首たちを生み出してしまった。`
+    },
+    {
+      id: 'e-ning-taoyao',
+      from: 'ninggongzi',
+      to: 'taoyao',
+      type: 'eerie',
+      label: `身体を求め執着`,
+      route: 'right-outer',
+      offset: 34,
+      labelT: 0.58,
+      bidirectional: true,
+      note: `名付け親である寧公子を慕い、「身体をくれないと離れない」と付きまとう。`
+    }
+  ];
+
+  var TYPE_META = {
+    curse: { label: '宿怨・追跡', cssToken: '--rel-curse', className: 'is-curse', dashed: false },
+    bond: { label: '庇護・情愛', cssToken: '--rel-bond', className: 'is-bond', dashed: false },
+    scheme: { label: '偽装・策謀', cssToken: '--rel-scheme', className: 'is-scheme', dashed: true },
+    eerie: { label: '怪異・執着', cssToken: '--rel-eerie', className: 'is-eerie', dashed: false }
+  };
+
+  var state = {
+    selectedCharId: null,
+    activeFilter: 'all',
+    renderedEdges: []
+  };
+
+  function getCssToken(tokenName) {
+    var root = document.getElementById('correlation-root');
+    if (!root) return '#e2b05e';
+    var val = getComputedStyle(root).getPropertyValue(tokenName).trim();
+    return val || '#e2b05e';
+  }
+
+  function findChar(id) {
+    for (var i = 0; i < CHARACTERS.length; i++) {
+      if (CHARACTERS[i].id === id) return CHARACTERS[i];
+    }
+    return null;
+  }
+
+  function renderCards() {
+    var colIds = ['col-yaokai', 'col-court', 'col-city'];
+    for (var c = 0; c < colIds.length; c++) {
+      var colEl = document.getElementById(colIds[c]);
+      if (colEl) colEl.innerHTML = '';
+    }
+
+    for (var i = 0; i < CHARACTERS.length; i++) {
+      var ch = CHARACTERS[i];
+      var parent = document.getElementById(ch.col);
+      if (!parent) continue;
+
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'char-card tone-' + ch.tone;
+      btn.id = 'card-' + ch.id;
+      btn.setAttribute('data-char-id', ch.id);
+      btn.onclick = (function (cid) {
+        return function () { selectCharacter(cid); };
+      })(ch.id);
+
+      var topRow = document.createElement('div');
+      topRow.className = 'char-top-row';
+
+      var nameSpan = document.createElement('span');
+      nameSpan.className = 'char-name';
+      nameSpan.textContent = ch.name;
+
+      var roleSpan = document.createElement('span');
+      roleSpan.className = 'char-role-tag ' + ch.tagTone;
+      roleSpan.textContent = ch.role;
+
+      topRow.appendChild(nameSpan);
+      topRow.appendChild(roleSpan);
+
+      var pinyinDiv = document.createElement('div');
+      pinyinDiv.className = 'char-pinyin';
+      pinyinDiv.textContent = '（' + ch.pinyin + '）';
+
+      var castDiv = document.createElement('div');
+      castDiv.className = ch.credited ? 'char-cast' : 'char-cast is-uncredited';
+      castDiv.textContent = ch.cast;
+
+      var descP = document.createElement('p');
+      descP.className = 'char-desc';
+      descP.textContent = ch.shortDesc;
+
+      btn.appendChild(topRow);
+      btn.appendChild(pinyinDiv);
+      btn.appendChild(castDiv);
+      btn.appendChild(descP);
+
+      parent.appendChild(btn);
+    }
+  }
+
+  function cubicAt(p0, p1, p2, p3, t) {
+    var mt = 1 - t;
+    var mt2 = mt * mt;
+    var t2 = t * t;
+    var x = mt2 * mt * p0.x + 3 * mt2 * t * p1.x + 3 * mt * t2 * p2.x + t2 * t * p3.x;
+    var y = mt2 * mt * p0.y + 3 * mt2 * t * p1.y + 3 * mt * t2 * p2.y + t2 * t * p3.y;
+    return { x: x, y: y };
+  }
+
+  function computeEdgeGeometry(edge, cardRects, areaRect) {
+    var fromR = cardRects[edge.from];
+    var toR = cardRects[edge.to];
+    if (!fromR || !toR) return null;
+
+    var p0, p1, p2, p3;
+    var r = edge.route;
+
+    if (r === 'vertical') {
+      var topCard = fromR.cy < toR.cy ? fromR : toR;
+      var botCard = fromR.cy < toR.cy ? toR : fromR;
+      var goingDown = fromR.cy < toR.cy;
+      p0 = { x: fromR.cx, y: goingDown ? topCard.bottom : botCard.top };
+      p3 = { x: toR.cx, y: goingDown ? botCard.top : topCard.bottom };
+      p1 = { x: p0.x, y: (p0.y + p3.y) / 2 };
+      p2 = { x: p3.x, y: (p0.y + p3.y) / 2 };
+    } else if (r === 'left-outer' || r === 'left-inner') {
+      var leftX = Math.min(fromR.left, toR.left);
+      var ctrlX = leftX + (edge.offset || -24);
+      p0 = { x: fromR.left, y: fromR.cy + (fromR.cy < toR.cy ? 4 : -4) };
+      p3 = { x: toR.left, y: toR.cy + (fromR.cy < toR.cy ? -4 : 4) };
+      p1 = { x: ctrlX, y: p0.y };
+      p2 = { x: ctrlX, y: p3.y };
+    } else if (r === 'right-outer' || r === 'right-inner' || r === 'center-right-bypass') {
+      var rightX = Math.max(fromR.right, toR.right);
+      var ctrlXR = rightX + (edge.offset || 24);
+      p0 = { x: fromR.right, y: fromR.cy + (fromR.cy < toR.cy ? 4 : -4) };
+      p3 = { x: toR.right, y: toR.cy + (fromR.cy < toR.cy ? -4 : 4) };
+      p1 = { x: ctrlXR, y: p0.y };
+      p2 = { x: ctrlXR, y: p3.y };
+    } else if (r === 'gap1') {
+      p0 = { x: fromR.right, y: fromR.cy + (edge.fromY || 0) };
+      p3 = { x: toR.left, y: toR.cy + (edge.toY || 0) };
+      var midX = (p0.x + p3.x) / 2 + (edge.bendX || 0);
+      p1 = { x: midX, y: p0.y };
+      p2 = { x: midX, y: p3.y };
+    } else if (r === 'gap1-rev') {
+      p0 = { x: fromR.left, y: fromR.cy + (edge.fromY || 0) };
+      p3 = { x: toR.right, y: toR.cy + (edge.toY || 0) };
+      var midXR = (p0.x + p3.x) / 2 + (edge.bendX || 0);
+      p1 = { x: midXR, y: p0.y };
+      p2 = { x: midXR, y: p3.y };
+    } else if (r === 'top-corridor') {
+      var gap1X = (fromR.right + areaRect.width / 2) * 0.62;
+      var topY = 12;
+      p0 = { x: fromR.right, y: fromR.top + 8 };
+      p3 = { x: toR.left, y: toR.top + 12 };
+      p1 = { x: fromR.right + 32, y: topY };
+      p2 = { x: toR.left - 44, y: topY };
+      void gap1X;
+    } else if (r === 'bottom-corridor') {
+      var botY = areaRect.height - 12;
+      p0 = { x: fromR.right, y: fromR.bottom - 8 };
+      p3 = { x: toR.left, y: toR.bottom - 12 };
+      p1 = { x: fromR.right + 34, y: botY };
+      p2 = { x: toR.left - 34, y: botY };
+    } else {
+      p0 = { x: fromR.cx, y: fromR.cy };
+      p3 = { x: toR.cx, y: toR.cy };
+      p1 = p0;
+      p2 = p3;
+    }
+
+    var labelPt = cubicAt(p0, p1, p2, p3, edge.labelT || 0.5);
+    return {
+      edge: edge,
+      p0: p0,
+      p1: p1,
+      p2: p2,
+      p3: p3,
+      labelPt: labelPt,
+      d: 'M ' + p0.x.toFixed(1) + ' ' + p0.y.toFixed(1) +
+         ' C ' + p1.x.toFixed(1) + ' ' + p1.y.toFixed(1) + ', ' +
+         p2.x.toFixed(1) + ' ' + p2.y.toFixed(1) + ', ' +
+         p3.x.toFixed(1) + ' ' + p3.y.toFixed(1)
+    };
+  }
+
+  function isEdgeVisible(edge) {
+    if (state.activeFilter !== 'all' && edge.type !== state.activeFilter) {
+      return false;
+    }
+    return true;
+  }
+
+  function isEdgeHighlighted(edge) {
+    if (!state.selectedCharId) return true;
+    return edge.from === state.selectedCharId || edge.to === state.selectedCharId;
+  }
+
+  function renderRelations() {
+    var area = document.getElementById('diagram-canvas-area');
+    var svg = document.getElementById('relation-svg');
+    var labelsLayer = document.getElementById('relation-labels-layer');
+    if (!area || !svg || !labelsLayer) return;
+
+    var areaRect = area.getBoundingClientRect();
+    if (areaRect.width === 0 || areaRect.height === 0) return;
+
+    var cardRects = {};
+    for (var i = 0; i < CHARACTERS.length; i++) {
+      var cid = CHARACTERS[i].id;
+      var cardEl = document.getElementById('card-' + cid);
+      if (!cardEl) continue;
+      var cr = cardEl.getBoundingClientRect();
+      cardRects[cid] = {
+        left: cr.left - areaRect.left,
+        right: cr.right - areaRect.left,
+        top: cr.top - areaRect.top,
+        bottom: cr.bottom - areaRect.top,
+        cx: (cr.left + cr.right) / 2 - areaRect.left,
+        cy: (cr.top + cr.bottom) / 2 - areaRect.top,
+        width: cr.width,
+        height: cr.height
+      };
+    }
+
+    svg.setAttribute('viewBox', '0 0 ' + areaRect.width.toFixed(1) + ' ' + areaRect.height.toFixed(1));
+    svg.innerHTML = '';
+    labelsLayer.innerHTML = '';
+
+    var svgNS = 'http://www.w3.org/2000/svg';
+    var defs = document.createElementNS(svgNS, 'defs');
+
+    var typeKeys = Object.keys(TYPE_META);
+    for (var k = 0; k < typeKeys.length; k++) {
+      var tk = typeKeys[k];
+      var colVal = getCssToken(TYPE_META[tk].cssToken);
+
+      var markerEnd = document.createElementNS(svgNS, 'marker');
+      markerEnd.setAttribute('id', 'arrow-' + tk);
+      markerEnd.setAttribute('viewBox', '0 0 10 10');
+      markerEnd.setAttribute('refX', '8');
+      markerEnd.setAttribute('refY', '5');
+      markerEnd.setAttribute('markerWidth', '5.5');
+      markerEnd.setAttribute('markerHeight', '5.5');
+      markerEnd.setAttribute('orient', 'auto');
+      var mPath = document.createElementNS(svgNS, 'path');
+      mPath.setAttribute('d', 'M 0 1.5 L 9 5 L 0 8.5 z');
+      mPath.setAttribute('fill', colVal);
+      markerEnd.appendChild(mPath);
+      defs.appendChild(markerEnd);
+
+      var markerStart = document.createElementNS(svgNS, 'marker');
+      markerStart.setAttribute('id', 'arrow-start-' + tk);
+      markerStart.setAttribute('viewBox', '0 0 10 10');
+      markerStart.setAttribute('refX', '2');
+      markerStart.setAttribute('refY', '5');
+      markerStart.setAttribute('markerWidth', '5');
+      markerStart.setAttribute('markerHeight', '5');
+      markerStart.setAttribute('orient', 'auto');
+      var msPath = document.createElementNS(svgNS, 'path');
+      msPath.setAttribute('d', 'M 10 1.5 L 1 5 L 10 8.5 z');
+      msPath.setAttribute('fill', colVal);
+      markerStart.appendChild(msPath);
+      defs.appendChild(markerStart);
+    }
+    svg.appendChild(defs);
+
+    var rendered = [];
+    for (var e = 0; e < EDGES.length; e++) {
+      var edge = EDGES[e];
+      if (!isEdgeVisible(edge)) continue;
+      var geom = computeEdgeGeometry(edge, cardRects, areaRect);
+      if (!geom) continue;
+      rendered.push(geom);
+
+      var meta = TYPE_META[edge.type];
+      var strokeColor = getCssToken(meta.cssToken);
+      var highlighted = isEdgeHighlighted(edge);
+      var opacity = highlighted ? '0.92' : '0.14';
+
+      var path = document.createElementNS(svgNS, 'path');
+      path.setAttribute('d', geom.d);
+      path.setAttribute('fill', 'none');
+      path.setAttribute('stroke', strokeColor);
+      path.setAttribute('stroke-width', highlighted ? '1.8' : '1.2');
+      path.setAttribute('stroke-opacity', opacity);
+      if (meta.dashed) {
+        path.setAttribute('stroke-dasharray', '4 3');
+      }
+      path.setAttribute('marker-end', 'url(#arrow-' + edge.type + ')');
+      if (edge.bidirectional) {
+        path.setAttribute('marker-start', 'url(#arrow-start-' + edge.type + ')');
+      }
+      svg.appendChild(path);
+
+      var pill = document.createElement('button');
+      pill.type = 'button';
+      pill.className = 'rel-pill ' + meta.className +
+        (highlighted ? (state.selectedCharId ? ' is-highlighted' : '') : ' is-dimmed');
+      pill.style.left = geom.labelPt.x.toFixed(1) + 'px';
+      pill.style.top = geom.labelPt.y.toFixed(1) + 'px';
+      pill.textContent = edge.label;
+      pill.title = edge.note;
+      pill.onclick = (function (ed) {
+        return function () { focusEdge(ed); };
+      })(edge);
+      labelsLayer.appendChild(pill);
+    }
+
+    state.renderedEdges = rendered;
+    updateCardHighlightStates();
+  }
+
+  function updateCardHighlightStates() {
+    var sel = state.selectedCharId;
+    var relatedSet = {};
+    if (sel) {
+      relatedSet[sel] = true;
+      for (var i = 0; i < EDGES.length; i++) {
+        var ed = EDGES[i];
+        if (!isEdgeVisible(ed)) continue;
+        if (ed.from === sel) relatedSet[ed.to] = true;
+        if (ed.to === sel) relatedSet[ed.from] = true;
+      }
+    }
+
+    for (var c = 0; c < CHARACTERS.length; c++) {
+      var ch = CHARACTERS[c];
+      var el = document.getElementById('card-' + ch.id);
+      if (!el) continue;
+      el.classList.remove('is-selected', 'is-related', 'is-dimmed');
+      if (!sel) continue;
+      if (ch.id === sel) {
+        el.classList.add('is-selected');
+      } else if (relatedSet[ch.id]) {
+        el.classList.add('is-related');
+      } else {
+        el.classList.add('is-dimmed');
+      }
+    }
+
+    var clearBtn = document.getElementById('clear-select-btn');
+    if (clearBtn) clearBtn.disabled = !sel;
+  }
+
+  function renderInspector(charId, focusedEdge) {
+    var ch = findChar(charId || 'xiyue');
+    if (!ch) return;
+
+    var titleEl = document.getElementById('inspector-title');
+    var metaEl = document.getElementById('inspector-meta');
+    var sumEl = document.getElementById('inspector-summary');
+    var relsEl = document.getElementById('inspector-rels');
+
+    if (titleEl) titleEl.textContent = ch.name + '（' + ch.pinyin + '）';
+    if (metaEl) metaEl.textContent = ch.cast + ' ｜ ' + ch.factionLabel + '（' + ch.role + '）';
+    if (sumEl) {
+      sumEl.textContent = focusedEdge
+        ? '【選択中の関係：' + focusedEdge.label + '】' + focusedEdge.note
+        : ch.detail;
+    }
+
+    if (relsEl) {
+      relsEl.innerHTML = '';
+      for (var i = 0; i < EDGES.length; i++) {
+        var ed = EDGES[i];
+        if (ed.from !== ch.id && ed.to !== ch.id) continue;
+        var otherId = ed.from === ch.id ? ed.to : ed.from;
+        var other = findChar(otherId);
+        if (!other) continue;
+        var meta = TYPE_META[ed.type];
+
+        var rBtn = document.createElement('button');
+        rBtn.type = 'button';
+        rBtn.className = 'inspector-rel-btn';
+        rBtn.onclick = (function (targetId, edgeObj) {
+          return function () {
+            state.selectedCharId = targetId;
+            renderRelations();
+            renderInspector(targetId, edgeObj);
+          };
+        })(other.id, ed);
+
+        var tBadge = document.createElement('span');
+        tBadge.className = 'inspector-rel-type ' + meta.className;
+        tBadge.textContent = meta.label;
+
+        var rText = document.createElement('span');
+        var arrow = ed.bidirectional ? ' ⇄ ' : (ed.from === ch.id ? ' → ' : ' ← ');
+        rText.textContent = other.name + arrow + ed.label;
+
+        rBtn.appendChild(tBadge);
+        rBtn.appendChild(rText);
+        relsEl.appendChild(rBtn);
+      }
+    }
+  }
+
+  function focusEdge(edge) {
+    state.selectedCharId = edge.from;
+    renderRelations();
+    renderInspector(edge.from, edge);
+    var msg = document.getElementById('status-message');
+    if (msg) {
+      var f = findChar(edge.from);
+      var t = findChar(edge.to);
+      msg.className = 'cr-status-msg';
+      msg.textContent = (f ? f.name : '') + ' ↔ ' + (t ? t.name : '') + '：「' + edge.label + '」を表示中';
+    }
+  }
+
+  // Hoisted global handlers for inline HTML onclick
+  function selectCharacter(charId) {
+    state.selectedCharId = charId;
+    renderRelations();
+    renderInspector(charId, null);
+    var ch = findChar(charId);
+    var msg = document.getElementById('status-message');
+    if (msg && ch) {
+      msg.className = 'cr-status-msg';
+      msg.textContent = ch.name + '（' + ch.pinyin + '）の関係線を強調表示しています。';
+    }
+  }
+  window.selectCharacter = selectCharacter;
+
+  function clearSelection() {
+    state.selectedCharId = null;
+    renderRelations();
+    renderInspector('xiyue', null);
+    var msg = document.getElementById('status-message');
+    if (msg) {
+      msg.className = 'cr-status-msg';
+      msg.textContent = `選択を解除し、全人物・全関係線を表示しています。`;
+    }
+  }
+  window.clearSelection = clearSelection;
+
+  function setRelationFilter(filterKey) {
+    state.activeFilter = filterKey;
+    var chips = document.querySelectorAll('#filter-group .cr-chip');
+    for (var i = 0; i < chips.length; i++) {
+      var c = chips[i];
+      if (c.getAttribute('data-filter') === filterKey) {
+        c.classList.add('is-active');
+      } else {
+        c.classList.remove('is-active');
+      }
+    }
+    renderRelations();
+    var msg = document.getElementById('status-message');
+    if (msg) {
+      msg.className = 'cr-status-msg';
+      msg.textContent = filterKey === 'all'
+        ? `すべての関係線を表示しています。`
+        : `「` + TYPE_META[filterKey].label + `」の関係線のみ表示しています。`;
+    }
+  }
+  window.setRelationFilter = setRelationFilter;
+
+  function closePngPreview() {
+    var box = document.getElementById('png-preview-box');
+    if (box) box.hidden = true;
+  }
+  window.closePngPreview = closePngPreview;
+
+  // High-DPI 2x Canvas PNG Renderer (zero external dependencies)
+  function roundRectPath(ctx, x, y, w, h, r) {
+    var rad = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rad, y);
+    ctx.lineTo(x + w - rad, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+    ctx.lineTo(x + w, y + h - rad);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+    ctx.lineTo(x + rad, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+    ctx.lineTo(x, y + rad);
+    ctx.quadraticCurveTo(x, y, x + rad, y);
+    ctx.closePath();
+  }
+
+  function wrapCanvasText(ctx, text, maxWidth) {
+    var chars = text.split('');
+    var lines = [];
+    var current = '';
+    for (var i = 0; i < chars.length; i++) {
+      var test = current + chars[i];
+      if (ctx.measureText(test).width > maxWidth && current.length > 0) {
+        lines.push(current);
+        current = chars[i];
+      } else {
+        current = test;
+      }
+    }
+    if (current) lines.push(current);
+    return lines;
+  }
+
+  function drawArrowHead(ctx, fromPt, tipPt, color) {
+    var angle = Math.atan2(tipPt.y - fromPt.y, tipPt.x - fromPt.x);
+    var len = 7.5;
+    ctx.save();
+    ctx.translate(tipPt.x, tipPt.y);
+    ctx.rotate(angle);
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(-len, -3.5);
+    ctx.lineTo(-len, 3.5);
+    ctx.closePath();
+    ctx.fillStyle = color;
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function exportDiagramPng() {
+    var stage = document.getElementById('diagram-stage');
+    var area = document.getElementById('diagram-canvas-area');
+    var statusMsg = document.getElementById('status-message');
+    if (!stage || !area) return;
+
+    // Ensure layout geometry is fresh
+    renderRelations();
+
+    var stageRect = stage.getBoundingClientRect();
+    var areaRect = area.getBoundingClientRect();
+    var offsetAreaX = areaRect.left - stageRect.left;
+    var offsetAreaY = areaRect.top - stageRect.top;
+
+    var scale = 2;
+    var W = Math.round(stageRect.width);
+    var H = Math.round(stageRect.height);
+
+    var canvas = document.createElement('canvas');
+    canvas.width = W * scale;
+    canvas.height = H * scale;
+    var ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    ctx.scale(scale, scale);
+
+    var cBg = getCssToken('--background');
+    var cTeal = getCssToken('--bg-teal-deep');
+    var cPurple = getCssToken('--bg-purple-mist');
+    var cSurfLow = getCssToken('--surface-container-low');
+    var cCard = getCssToken('--surface-card');
+    var cOutlineVar = getCssToken('--outline-variant');
+    var cOnSurf = getCssToken('--on-surface');
+    var cOnSurfVar = getCssToken('--on-surface-variant');
+    var cMuted = getCssToken('--text-muted');
+    var cGold = getCssToken('--primary');
+    var cGoldRule = getCssToken('--gold-rule');
+    var cGoldSoft = getCssToken('--gold-rule-soft');
+    var cTertiary = getCssToken('--tertiary');
+    var cCrimson = getCssToken('--rel-curse');
+    var cEmerald = getCssToken('--accent-emerald');
+    var cViolet = getCssToken('--accent-violet');
+    var cPillBg = getCssToken('--pill-bg');
+
+    var fontSerif = getCssToken('--font-headline');
+    var fontSans = getCssToken('--font-body');
+
+    // 1. Painterly dark-teal & midnight-purple gradient background
+    var bgGrad = ctx.createLinearGradient(0, 0, W * 0.85, H);
+    bgGrad.addColorStop(0, cTeal);
+    bgGrad.addColorStop(0.5, cBg);
+    bgGrad.addColorStop(1, cPurple);
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, W, H);
+
+    // Atmospheric radial glows (crimson moon, violet mist, emerald wisp)
+    var gMoon = ctx.createRadialGradient(W * 0.88, H * 0.12, 4, W * 0.88, H * 0.12, 220);
+    gMoon.addColorStop(0, getCssToken('--mist-crimson'));
+    gMoon.addColorStop(1, 'transparent');
+    ctx.fillStyle = gMoon;
+    ctx.fillRect(0, 0, W, H);
+
+    var gViolet = ctx.createRadialGradient(W * 0.14, H * 0.48, 8, W * 0.14, H * 0.48, 250);
+    gViolet.addColorStop(0, getCssToken('--mist-violet'));
+    gViolet.addColorStop(1, 'transparent');
+    ctx.fillStyle = gViolet;
+    ctx.fillRect(0, 0, W, H);
+
+    var gEm = ctx.createRadialGradient(W * 0.52, H * 0.92, 6, W * 0.52, H * 0.92, 240);
+    gEm.addColorStop(0, getCssToken('--mist-emerald'));
+    gEm.addColorStop(1, 'transparent');
+    ctx.fillStyle = gEm;
+    ctx.fillRect(0, 0, W, H);
+
+    // Crimson moon ring & subtle bamboo stalks
+    ctx.save();
+    ctx.strokeStyle = cCrimson;
+    ctx.globalAlpha = 0.22;
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.arc(W - 88, 76, 44, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.globalAlpha = 0.08;
+    ctx.fillStyle = cCrimson;
+    ctx.beginPath();
+    ctx.arc(W - 88, 76, 36, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = cEmerald;
+    ctx.globalAlpha = 0.12;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(18, H);
+    ctx.quadraticCurveTo(22, H * 0.55, 16, 0);
+    ctx.moveTo(W - 19, H);
+    ctx.quadraticCurveTo(W - 23, H * 0.65, W - 17, 160);
+    ctx.stroke();
+    ctx.restore();
+
+    // Double gold outer & inner frame
+    ctx.strokeStyle = cGoldRule;
+    ctx.lineWidth = 1;
+    ctx.strokeRect(0.5, 0.5, W - 1, H - 1);
+    ctx.strokeStyle = cGoldSoft;
+    ctx.strokeRect(5.5, 5.5, W - 11, H - 11);
+
+    // 2. Stage Header text
+    var headEl = stage.querySelector('.stage-header');
+    if (headEl) {
+      var hr = headEl.getBoundingClientRect();
+      var hx = hr.left - stageRect.left;
+      var hy = hr.top - stageRect.top;
+      var hw = hr.width;
+      var hh = hr.height;
+
+      ctx.font = '500 11px ' + fontSans;
+      ctx.fillStyle = cGold;
+      ctx.textBaseline = 'top';
+      ctx.fillText('ドラマ『新聊斎』第1〜3話〈美人首〉単元', hx + 6, hy + 2);
+
+      ctx.font = '700 24px ' + fontSerif;
+      ctx.fillStyle = cOnSurf;
+      var t1 = '新聊斎';
+      var t2 = '《美人首》';
+      var t3 = '人物相関図';
+      var tx = hx + 6;
+      var ty = hy + 18;
+      ctx.fillText(t1, tx, ty);
+      tx += ctx.measureText(t1).width;
+      ctx.fillStyle = cCrimson;
+      ctx.fillText(t2, tx, ty);
+      tx += ctx.measureText(t2).width;
+      ctx.fillStyle = cOnSurf;
+      ctx.fillText(t3, tx, ty);
+
+      ctx.textAlign = 'right';
+      ctx.font = '500 11px ' + fontSans;
+      ctx.fillStyle = cTertiary;
+      ctx.fillText('翠蘅山の霊狐 × 大梁の和親 × 紅筆の生首怪異', hx + hw - 6, hy + 18);
+      ctx.font = '400 11px ' + fontSans;
+      ctx.fillStyle = cOnSurfVar;
+      ctx.fillText('出典内登場人物・文字情報相関図', hx + hw - 6, hy + 34);
+      ctx.textAlign = 'left';
+
+      ctx.strokeStyle = cGoldRule;
+      ctx.beginPath();
+      ctx.moveTo(hx, hy + hh);
+      ctx.lineTo(hx + hw, hy + hh);
+      ctx.stroke();
+    }
+
+    // 3. Faction Columns
+    var cols = stage.querySelectorAll('.faction-col');
+    for (var ci = 0; ci < cols.length; ci++) {
+      var col = cols[ci];
+      var cr = col.getBoundingClientRect();
+      var cx = cr.left - stageRect.left;
+      var cy = cr.top - stageRect.top;
+      var cw = cr.width;
+      var chH = cr.height;
+
+      roundRectPath(ctx, cx, cy, cw, chH, 4);
+      ctx.fillStyle = cSurfLow;
+      ctx.fill();
+      ctx.strokeStyle = cOutlineVar;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      var topStripeColor = col.classList.contains('is-yaokai')
+        ? cEmerald
+        : (col.classList.contains('is-court') ? cCrimson : cViolet);
+      ctx.fillStyle = topStripeColor;
+      ctx.fillRect(cx + 1, cy, cw - 2, 2.5);
+
+      var ft = col.querySelector('.faction-title');
+      var fs = col.querySelector('.faction-sub');
+      ctx.textAlign = 'center';
+      if (ft) {
+        ctx.font = '700 14px ' + fontSerif;
+        ctx.fillStyle = topStripeColor;
+        ctx.fillText(ft.textContent, cx + cw / 2, cy + 9);
+      }
+      if (fs) {
+        ctx.font = '400 10px ' + fontSans;
+        ctx.fillStyle = cMuted;
+        ctx.fillText(fs.textContent, cx + cw / 2, cy + 27);
+      }
+      ctx.strokeStyle = cOutlineVar;
+      ctx.beginPath();
+      ctx.moveTo(cx + 8, cy + 43);
+      ctx.lineTo(cx + cw - 8, cy + 43);
+      ctx.stroke();
+      ctx.textAlign = 'left';
+    }
+
+    // 4. Character Cards
+    for (var i = 0; i < CHARACTERS.length; i++) {
+      var chObj = CHARACTERS[i];
+      var cardEl = document.getElementById('card-' + chObj.id);
+      if (!cardEl) continue;
+      var r = cardEl.getBoundingClientRect();
+      var x = r.left - stageRect.left;
+      var y = r.top - stageRect.top;
+      var w = r.width;
+      var h = r.height;
+
+      var isSel = state.selectedCharId === chObj.id;
+      var isDim = cardEl.classList.contains('is-dimmed');
+
+      ctx.save();
+      if (isDim) ctx.globalAlpha = 0.35;
+
+      roundRectPath(ctx, x, y, w, h, 4);
+      ctx.fillStyle = isSel ? getCssToken('--surface-container-high') : cCard;
+      ctx.fill();
+      ctx.strokeStyle = isSel ? cGold : cOutlineVar;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      // Left accent stripe
+      var stripeCol = cGold;
+      if (chObj.tone === 'emerald') stripeCol = cEmerald;
+      else if (chObj.tone === 'crimson') stripeCol = cCrimson;
+      else if (chObj.tone === 'violet') stripeCol = cViolet;
+      else if (chObj.tone === 'ice') stripeCol = cTertiary;
+      ctx.fillStyle = stripeCol;
+      ctx.fillRect(x, y + 1, 3, h - 2);
+
+      // Name + Role tag
+      ctx.textBaseline = 'top';
+      ctx.font = '700 13.5px ' + fontSerif;
+      ctx.fillStyle = cOnSurf;
+      ctx.fillText(chObj.name, x + 8, y + 6);
+
+      // Role pill on top-right
+      ctx.font = '700 9px ' + fontSans;
+      var roleW = ctx.measureText(chObj.role).width + 10;
+      var roleX = x + w - roleW - 7;
+      var roleY = y + 6;
+      roundRectPath(ctx, roleX, roleY, roleW, 14, 3);
+      ctx.fillStyle = chObj.tone === 'emerald'
+        ? getCssToken('--badge-bg-emerald')
+        : (chObj.tone === 'crimson'
+          ? getCssToken('--badge-bg-crimson')
+          : (chObj.tone === 'violet'
+            ? getCssToken('--badge-bg-violet')
+            : (chObj.tone === 'ice' ? getCssToken('--badge-bg-ice') : getCssToken('--badge-bg-gold'))));
+      ctx.fill();
+      ctx.fillStyle = stripeCol;
+      ctx.textAlign = 'center';
+      ctx.fillText(chObj.role, roleX + roleW / 2, roleY + 2.5);
+      ctx.textAlign = 'left';
+
+      // Pinyin
+      ctx.font = '400 10px ' + fontSans;
+      ctx.fillStyle = cGold;
+      ctx.fillText('（' + chObj.pinyin + '）', x + 7, y + 23);
+
+      // Cast
+      ctx.font = (chObj.credited ? '500' : '400') + ' 10px ' + fontSans;
+      ctx.fillStyle = chObj.credited ? cTertiary : cMuted;
+      ctx.fillText(chObj.cast, x + 8, y + 37);
+
+      // Wrapped shortDesc
+      ctx.font = '400 10px ' + fontSans;
+      ctx.fillStyle = cOnSurfVar;
+      var lines = wrapCanvasText(ctx, chObj.shortDesc, w - 16);
+      for (var li = 0; li < Math.min(lines.length, 2); li++) {
+        ctx.fillText(lines[li], x + 8, y + 51 + li * 13);
+      }
+
+      ctx.restore();
+    }
+
+    // 5. Relationship Curves
+    for (var ei = 0; ei < state.renderedEdges.length; ei++) {
+      var g = state.renderedEdges[ei];
+      var ed = g.edge;
+      var meta = TYPE_META[ed.type];
+      var lineCol = getCssToken(meta.cssToken);
+      var lit = isEdgeHighlighted(ed);
+
+      var p0 = { x: g.p0.x + offsetAreaX, y: g.p0.y + offsetAreaY };
+      var p1 = { x: g.p1.x + offsetAreaX, y: g.p1.y + offsetAreaY };
+      var p2 = { x: g.p2.x + offsetAreaX, y: g.p2.y + offsetAreaY };
+      var p3 = { x: g.p3.x + offsetAreaX, y: g.p3.y + offsetAreaY };
+
+      ctx.save();
+      ctx.globalAlpha = lit ? 0.92 : 0.16;
+      ctx.strokeStyle = lineCol;
+      ctx.lineWidth = lit ? 1.8 : 1.2;
+      if (meta.dashed) ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      ctx.moveTo(p0.x, p0.y);
+      ctx.bezierCurveTo(p1.x, p1.y, p2.x, p2.y, p3.x, p3.y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      drawArrowHead(ctx, p2, p3, lineCol);
+      if (ed.bidirectional) {
+        drawArrowHead(ctx, p1, p0, lineCol);
+      }
+      ctx.restore();
+    }
+
+    // 6. Relationship Label Pills (drawn on top of curves)
+    for (var pi = 0; pi < state.renderedEdges.length; pi++) {
+      var gp = state.renderedEdges[pi];
+      var edp = gp.edge;
+      var metaP = TYPE_META[edp.type];
+      var pillCol = getCssToken(metaP.cssToken);
+      var litP = isEdgeHighlighted(edp);
+
+      var lx = gp.labelPt.x + offsetAreaX;
+      var ly = gp.labelPt.y + offsetAreaY;
+
+      ctx.save();
+      ctx.globalAlpha = litP ? 1 : 0.18;
+      ctx.font = '500 10px ' + fontSans;
+      var pw = ctx.measureText(edp.label).width + 12;
+      var ph = 16;
+
+      roundRectPath(ctx, lx - pw / 2, ly - ph / 2, pw, ph, 8);
+      ctx.fillStyle = cPillBg;
+      ctx.fill();
+      ctx.strokeStyle = pillCol;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      ctx.fillStyle = cOnSurf;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(edp.label, lx, ly + 0.5);
+      ctx.restore();
+    }
+
+    // 7. Footer Legend inside PNG
+    var footEl = stage.querySelector('.stage-footer');
+    if (footEl) {
+      var fr = footEl.getBoundingClientRect();
+      var fx = fr.left - stageRect.left;
+      var fy = fr.top - stageRect.top;
+      var fw = fr.width;
+
+      ctx.strokeStyle = cGoldSoft;
+      ctx.beginPath();
+      ctx.moveTo(fx, fy);
+      ctx.lineTo(fx + fw, fy);
+      ctx.stroke();
+
+      var legendKeys = ['curse', 'bond', 'scheme', 'eerie'];
+      var curX = fx + 6;
+      var curY = fy + 13;
+      ctx.font = '500 10px ' + fontSans;
+      ctx.textBaseline = 'middle';
+      for (var lk = 0; lk < legendKeys.length; lk++) {
+        var lm = TYPE_META[legendKeys[lk]];
+        ctx.fillStyle = getCssToken(lm.cssToken);
+        ctx.fillRect(curX, curY - 1, 18, 2);
+        curX += 23;
+        ctx.fillStyle = cOnSurfVar;
+        ctx.fillText(lm.label, curX, curY);
+        curX += ctx.measureText(lm.label).width + 12;
+      }
+
+      ctx.textAlign = 'right';
+      ctx.fillStyle = cMuted;
+      ctx.fillText('出典：ドラマ『新聊斎』第1〜3話 ／ 人物イラスト不使用', fx + fw - 6, curY);
+      ctx.textAlign = 'left';
+    }
+
+    // Trigger download + show inline preview
+    var dataUrl = canvas.toDataURL('image/png');
+    var previewBox = document.getElementById('png-preview-box');
+    var previewImg = document.getElementById('png-preview-img');
+    var previewLbl = document.getElementById('png-preview-label');
+
+    if (previewImg) previewImg.src = dataUrl;
+    if (previewLbl) previewLbl.textContent = '生成済みPNG画像（' + (W * scale) + '×' + (H * scale) + 'px／右クリックまたは長押し保存可）';
+    if (previewBox) previewBox.hidden = false;
+
+    try {
+      canvas.toBlob(function (blob) {
+        if (!blob) return;
+        var url = URL.createObjectURL(blob);
+        var link = document.createElement('a');
+        link.href = url;
+        link.download = 'shinryosai-bijinshu-correlation.png';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 3000);
+      }, 'image/png');
+    } catch (err) {
+      // Fallback preview already visible below
+    }
+
+    if (statusMsg) {
+      statusMsg.className = 'cr-status-msg is-success';
+      statusMsg.textContent = 'PNG画像を生成しました（' + (W * scale) + '×' + (H * scale) + 'px）。ダウンロードされない場合は下のプレビューから保存してください。';
+    }
+  }
+  window.exportDiagramPng = exportDiagramPng;
+
+  // Boot & responsive layout recalculation
+  function init() {
+    renderCards();
+    renderInspector('xiyue', null);
+    renderRelations();
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(function () {
+        renderRelations();
+      });
+    }
+
+    var area = document.getElementById('diagram-canvas-area');
+    if (window.ResizeObserver && area) {
+      var ro = new ResizeObserver(function () {
+        renderRelations();
+      });
+      ro.observe(area);
+    } else {
+      window.addEventListener('resize', renderRelations);
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>
+</body>
+</html>
