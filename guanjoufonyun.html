@@ -1,0 +1,2058 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="artifact-type" content="dashboard">
+<meta name="design-style" content="kiln">
+<title>広州風雲（广州风云）人物相関図 — 乾隆五十八年・広州十三行</title>
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: light;
+  --background: #f4f1ea;
+  --surface-container-low: #ebe6db;
+  --surface-container: #e3ddd0;
+  --surface-container-high: #d9d1c2;
+  --on-surface: #1c1b18;
+  --on-surface-variant: #5e5a51;
+  --outline: #1c1b18;
+  --outline-variant: #d2cbbd;
+  --primary: #1c1b18;
+  --on-primary: #f4f1ea;
+  --primary-container: #ebe6db;
+  --on-primary-container: #1c1b18;
+  --secondary: #4a5d46;
+  --tertiary: #9e3b2b;
+  --error: #9e2a22;
+  --on-error: #f4f1ea;
+  --positive: #246b4b;
+  --warning: #9a661a;
+  --focus: #9e3b2b;
+  --data-1: #4a5d46;
+  --data-2: #9e3b2b;
+  --data-3: #1c1b18;
+  --data-4: #8a6f48;
+  --data-context: #c7bfb0;
+
+  /* 広州風雲・歴史群像劇カスタムトークン */
+  --gz-sky-top: #f2dfb6;
+  --gz-amber-mid: #e6c483;
+  --gz-harbor-low: #d4a664;
+  --gz-wood-dark: #2c1e16;
+  --gz-wood-mid: #432e22;
+  --gz-wood-ink: #1a120d;
+  --gz-gold-ink: #f3dcab;
+  --gz-gold-rule: #b88c4a;
+  --gz-card-paper: #f7f1e3;
+  --gz-card-paper-hover: #fffaf0;
+  --gz-card-border: #8c775c;
+  --gz-title-crimson: #9e1f19;
+  --gz-title-vermilion: #c93728;
+  --gz-badge-jade: #1e824c;
+  --gz-badge-text: #ffffff;
+  --gz-glass-red: #b52b27;
+  --gz-glass-blue: #235789;
+  --gz-glass-yellow: #d9a021;
+  --gz-glass-green: #2c7a52;
+  --gz-rel-kin: #8f5c14;
+  --gz-rel-trade: #1e6b48;
+  --gz-rel-conflict: #b02820;
+  --gz-rel-court: #24507a;
+  --gz-faction-west: #2b4d6f;
+  --gz-faction-hong: #8a561c;
+  --gz-faction-court: #8f2420;
+  --gz-white: #ffffff;
+
+  --font-headline: 'Shippori Mincho', serif;
+  --font-body: 'Noto Sans JP', sans-serif;
+  --font-label: 'Geist Mono', 'Noto Sans JP', monospace;
+
+  --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+  --headline-size: clamp(1.125rem, 1rem + 0.4vw, 1.375rem);
+  --subhead-size: 1rem;
+  --body-size: 0.875rem;
+  --label-size: 0.75rem;
+
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2.5rem;
+
+  --rounded: 0.125rem;
+  --rule-sumi-left: 2px solid var(--outline);
+  --rule-linen: 1px solid var(--outline-variant);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+  --dur-long: 420ms;
+}
+
+/* ブログ側のデザインと干渉しないよう .gzfy-correlation-wrapper 配下に完全隔離 */
+.gzfy-correlation-wrapper {
+  --sky-top: var(--gz-sky-top);
+  --amber-mid: var(--gz-amber-mid);
+  --harbor-low: var(--gz-harbor-low);
+  --wood-dark: var(--gz-wood-dark);
+  --wood-mid: var(--gz-wood-mid);
+  --wood-ink: var(--gz-wood-ink);
+  --gold-ink: var(--gz-gold-ink);
+  --gold-rule: var(--gz-gold-rule);
+  --card-paper: var(--gz-card-paper);
+  --card-border: var(--gz-card-border);
+  --title-crimson: var(--gz-title-crimson);
+  --title-vermilion: var(--gz-title-vermilion);
+  --badge-jade: var(--gz-badge-jade);
+  --badge-text: var(--gz-badge-text);
+
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 780px;
+  margin: var(--space-md) auto;
+  padding: var(--space-sm);
+  font-family: var(--font-body);
+  color: var(--on-surface);
+  background: var(--background);
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--rounded);
+  line-height: 1.5;
+}
+
+.gzfy-correlation-wrapper *,
+.gzfy-correlation-wrapper *::before,
+.gzfy-correlation-wrapper *::after {
+  box-sizing: border-box;
+}
+
+.gzfy-correlation-wrapper button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.gzfy-correlation-wrapper button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* 上部操作ツールバー（画像保存対象外） */
+.gzfy-correlation-wrapper .gzfy-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-sm);
+  margin-bottom: var(--space-sm);
+  background: var(--surface-container-low);
+  border-left: var(--rule-sumi-left);
+  border-radius: var(--rounded);
+}
+
+.gzfy-correlation-wrapper .gzfy-filter-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.gzfy-correlation-wrapper .gzfy-btn {
+  appearance: none;
+  border: 1px solid var(--outline-variant);
+  background: var(--card-paper);
+  color: var(--on-surface);
+  font-size: 11px;
+  font-weight: 500;
+  padding: 5px 9px;
+  min-height: 32px;
+  border-radius: var(--rounded);
+  transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.gzfy-correlation-wrapper .gzfy-btn:hover {
+  background: var(--surface-container-high);
+}
+
+.gzfy-correlation-wrapper .gzfy-btn.is-active {
+  background: var(--wood-dark);
+  color: var(--gold-ink);
+  border-color: var(--wood-dark);
+}
+
+.gzfy-correlation-wrapper .gzfy-btn-export {
+  background: var(--title-crimson);
+  color: var(--gz-white);
+  border-color: var(--title-crimson);
+  font-weight: 700;
+  padding: 6px 12px;
+}
+
+.gzfy-correlation-wrapper .gzfy-btn-export:hover {
+  background: var(--title-vermilion);
+  border-color: var(--title-vermilion);
+}
+
+.gzfy-correlation-wrapper .gzfy-action-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+/* 横長相関図ビューポート：絶対に1列縦積みせず、3列+SVGを維持 */
+.gzfy-correlation-wrapper .gzfy-board-viewport {
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  background: var(--wood-ink);
+  padding: 3px;
+  border-radius: var(--rounded);
+}
+
+.gzfy-correlation-wrapper .gzfy-board-viewport.is-scaled {
+  overflow-x: hidden;
+}
+
+/* 相関図本体：横幅748px基準で700〜800px枠内に最適収容 */
+.gzfy-correlation-wrapper .gzfy-board {
+  position: relative;
+  width: 748px;
+  min-width: 748px;
+  margin: 0 auto;
+  background: linear-gradient(172deg, var(--sky-top) 0%, var(--amber-mid) 54%, var(--harbor-low) 100%);
+  border: 4px solid var(--wood-dark);
+  box-shadow: inset 0 0 0 1px var(--gold-rule);
+  overflow: hidden;
+  transform-origin: top left;
+}
+
+/* 背景の夕暮れ港町・帆船シルエットSVG */
+.gzfy-correlation-wrapper .gzfy-bg-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* 両端の満洲窓（ステンドグラス）木枠 */
+.gzfy-correlation-wrapper .gzfy-manchu-rail {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 16px;
+  background: var(--wood-dark);
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  padding: 4px 3px;
+  gap: 3px;
+}
+
+.gzfy-correlation-wrapper .gzfy-manchu-rail.is-left {
+  left: 0;
+  border-right: 1px solid var(--gold-rule);
+}
+
+.gzfy-correlation-wrapper .gzfy-manchu-rail.is-right {
+  right: 0;
+  border-left: 1px solid var(--gold-rule);
+}
+
+.gzfy-correlation-wrapper .gzfy-pane {
+  flex: 1;
+  border: 1px solid var(--wood-ink);
+  opacity: 0.88;
+}
+
+.gzfy-correlation-wrapper .gzfy-pane-r { background: var(--gz-glass-red); }
+.gzfy-correlation-wrapper .gzfy-pane-b { background: var(--gz-glass-blue); }
+.gzfy-correlation-wrapper .gzfy-pane-y { background: var(--gz-glass-yellow); }
+.gzfy-correlation-wrapper .gzfy-pane-g { background: var(--gz-glass-green); }
+
+/* ボード内部コンテナ */
+.gzfy-correlation-wrapper .gzfy-board-inner {
+  position: relative;
+  z-index: 2;
+  padding: 12px 26px 10px 26px;
+}
+
+/* タイトルヘッダー帯 */
+.gzfy-correlation-wrapper .gzfy-header-band {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1.5px solid var(--wood-mid);
+  margin-bottom: 6px;
+}
+
+.gzfy-correlation-wrapper .gzfy-badge-left {
+  background: var(--badge-jade);
+  color: var(--badge-text);
+  font-family: var(--font-label);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  padding: 4px 8px;
+  border: 1px solid var(--wood-ink);
+  white-space: nowrap;
+}
+
+.gzfy-correlation-wrapper .gzfy-title-center {
+  text-align: center;
+  flex: 1;
+}
+
+.gzfy-correlation-wrapper .gzfy-main-title {
+  margin: 0;
+  font-family: var(--font-headline);
+  font-weight: 800;
+  font-size: 29px;
+  line-height: 1.05;
+  letter-spacing: 0.16em;
+  color: var(--title-crimson);
+  text-shadow: 0 1px 0 var(--sky-top), 1px 2px 3px rgba(26, 18, 13, 0.22);
+}
+
+.gzfy-correlation-wrapper .gzfy-sub-title {
+  margin: 3px 0 0 0;
+  font-family: var(--font-headline);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--wood-dark);
+  letter-spacing: 0.08em;
+}
+
+.gzfy-correlation-wrapper .gzfy-seal-right {
+  border: 1.5px solid var(--title-crimson);
+  color: var(--title-crimson);
+  background: rgba(247, 241, 227, 0.72);
+  font-family: var(--font-headline);
+  font-weight: 700;
+  font-size: 10px;
+  line-height: 1.15;
+  padding: 4px 3px;
+  writing-mode: vertical-rl;
+  letter-spacing: 0.14em;
+}
+
+/* 上部・朝廷外交アーク専用レーン */
+.gzfy-correlation-wrapper .gzfy-top-arc-lane {
+  height: 26px;
+  position: relative;
+}
+
+/* 3列勢力グリッド（絶対に折り返さない固定3列） */
+.gzfy-correlation-wrapper .gzfy-columns {
+  display: grid;
+  grid-template-columns: 158px 294px 158px;
+  gap: 39px;
+  align-items: start;
+  position: relative;
+}
+
+/* 各勢力パネル */
+.gzfy-correlation-wrapper .gzfy-faction-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.gzfy-correlation-wrapper .gzfy-faction-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--wood-dark);
+  color: var(--gold-ink);
+  padding: 5px 8px;
+  border-bottom: 2px solid var(--gold-rule);
+}
+
+.gzfy-correlation-wrapper .gzfy-faction-title {
+  font-family: var(--font-headline);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  margin: 0;
+}
+
+.gzfy-correlation-wrapper .gzfy-faction-sub {
+  font-family: var(--font-label);
+  font-size: 9px;
+  color: var(--sky-top);
+  opacity: 0.9;
+}
+
+/* 左列・右列の縦積みカードリスト */
+.gzfy-correlation-wrapper .gzfy-card-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+/* 中央列の2サブ列グリッド */
+.gzfy-correlation-wrapper .gzfy-center-subgrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 14px;
+  row-gap: 9px;
+}
+
+/* 人物カード（文字のみ・和紙木札風） */
+.gzfy-correlation-wrapper .gzfy-card {
+  position: relative;
+  z-index: 3;
+  background: var(--card-paper);
+  border: 1px solid var(--card-border);
+  border-left-width: 3.5px;
+  padding: 5px 6px 5px 7px;
+  min-height: 54px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  text-align: left;
+  width: 100%;
+  transition: transform var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out), opacity var(--dur-short) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+}
+
+.gzfy-correlation-wrapper .gzfy-card[data-faction="west"] {
+  border-left-color: var(--gz-faction-west);
+}
+
+.gzfy-correlation-wrapper .gzfy-card[data-faction="hong"] {
+  border-left-color: var(--gz-faction-hong);
+}
+
+.gzfy-correlation-wrapper .gzfy-card[data-faction="court"] {
+  border-left-color: var(--gz-faction-court);
+}
+
+.gzfy-correlation-wrapper .gzfy-card:hover {
+  background: var(--gz-card-paper-hover);
+  box-shadow: 0 2px 6px rgba(26, 18, 13, 0.22);
+  transform: translateY(-1px);
+}
+
+.gzfy-correlation-wrapper .gzfy-card.is-selected {
+  background: var(--gz-card-paper-hover);
+  box-shadow: 0 0 0 2px var(--title-crimson), 0 4px 10px rgba(26, 18, 13, 0.28);
+}
+
+.gzfy-correlation-wrapper .gzfy-card.is-dimmed {
+  opacity: 0.34;
+}
+
+.gzfy-correlation-wrapper .gzfy-card-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 3px;
+}
+
+.gzfy-correlation-wrapper .gzfy-char-name {
+  font-family: var(--font-headline);
+  font-weight: 700;
+  font-size: 11.5px;
+  color: var(--on-surface);
+  line-height: 1.2;
+}
+
+.gzfy-correlation-wrapper .gzfy-char-vtag {
+  writing-mode: vertical-rl;
+  font-family: var(--font-headline);
+  font-size: 8px;
+  font-weight: 700;
+  color: var(--on-surface);
+  border-left: 1px solid var(--outline-variant);
+  padding-left: 2px;
+  line-height: 1;
+  position: absolute;
+  top: 4px;
+  right: 4px;
+}
+
+.gzfy-correlation-wrapper .gzfy-char-kana {
+  font-size: 8.5px;
+  color: var(--on-surface-variant);
+  line-height: 1.15;
+  margin-top: 1px;
+  padding-right: 11px;
+}
+
+.gzfy-correlation-wrapper .gzfy-char-role {
+  font-size: 9px;
+  font-weight: 500;
+  color: var(--wood-mid);
+  line-height: 1.2;
+  margin-top: 2px;
+  padding-right: 8px;
+}
+
+.gzfy-correlation-wrapper .gzfy-char-cast {
+  font-size: 8.5px;
+  color: var(--secondary);
+  font-weight: 500;
+  line-height: 1.15;
+  margin-top: 2px;
+  border-top: 1px dashed var(--outline-variant);
+  padding-top: 2px;
+}
+
+/* 中央最下段左の小札（勢力メモ） */
+.gzfy-correlation-wrapper .gzfy-center-note-box {
+  border: 1px dashed var(--wood-mid);
+  background: rgba(247, 241, 227, 0.56);
+  padding: 5px 6px;
+  font-size: 8.5px;
+  line-height: 1.3;
+  color: var(--wood-dark);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.gzfy-correlation-wrapper .gzfy-center-note-title {
+  font-family: var(--font-headline);
+  font-weight: 700;
+  font-size: 9.5px;
+  color: var(--title-crimson);
+  margin-bottom: 2px;
+}
+
+/* SVG関係線レイヤー（カード間・外周を通し常に表示） */
+.gzfy-correlation-wrapper .gzfy-svg-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.gzfy-correlation-wrapper .gzfy-edge-path {
+  fill: none;
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  transition: opacity var(--dur-short) var(--ease-out), stroke-width var(--dur-short) var(--ease-out);
+}
+
+.gzfy-correlation-wrapper .gzfy-edge-path.is-dimmed {
+  opacity: 0.14;
+}
+
+.gzfy-correlation-wrapper .gzfy-edge-path.is-highlighted {
+  stroke-width: 2.6;
+  opacity: 1;
+}
+
+.gzfy-correlation-wrapper .gzfy-edge-label-bg {
+  fill: var(--card-paper);
+  stroke-width: 0.9;
+  rx: 2;
+  ry: 2;
+}
+
+.gzfy-correlation-wrapper .gzfy-edge-label-text {
+  font-family: var(--font-body);
+  font-size: 8.2px;
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.gzfy-correlation-wrapper .gzfy-edge-group.is-dimmed {
+  opacity: 0.14;
+}
+
+/* フッター（凡例＋白文字クレジット） */
+.gzfy-correlation-wrapper .gzfy-board-footer {
+  margin-top: 10px;
+  background: var(--wood-dark);
+  color: var(--gz-white);
+  padding: 6px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-top: 1.5px solid var(--gold-rule);
+}
+
+.gzfy-correlation-wrapper .gzfy-legend {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.gzfy-correlation-wrapper .gzfy-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 9.5px;
+  color: var(--gold-ink);
+}
+
+.gzfy-correlation-wrapper .gzfy-legend-swatch {
+  width: 14px;
+  height: 3px;
+  display: inline-block;
+}
+
+.gzfy-correlation-wrapper .gzfy-swatch-kin { background: var(--gz-rel-kin); }
+.gzfy-correlation-wrapper .gzfy-swatch-trade { background: var(--gz-rel-trade); }
+.gzfy-correlation-wrapper .gzfy-swatch-conflict { background: var(--gz-rel-conflict); }
+.gzfy-correlation-wrapper .gzfy-swatch-court { background: var(--gz-rel-court); }
+
+.gzfy-correlation-wrapper .gzfy-credit {
+  font-family: var(--font-label);
+  font-size: 9.5px;
+  color: var(--gz-white);
+  white-space: nowrap;
+}
+
+/* 選択人物の詳細カルテパネル（Kiln style washi-card） */
+.gzfy-correlation-wrapper .gzfy-inspector {
+  margin-top: var(--space-sm);
+  background: var(--surface-container-low);
+  border-left: var(--rule-sumi-left);
+  border-radius: var(--rounded);
+  padding: var(--space-md);
+}
+
+.gzfy-correlation-wrapper .gzfy-inspector-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  border-bottom: var(--rule-linen);
+  padding-bottom: var(--space-xs);
+  margin-bottom: var(--space-sm);
+}
+
+.gzfy-correlation-wrapper .gzfy-inspector-name {
+  font-family: var(--font-headline);
+  font-weight: 700;
+  font-size: var(--headline-size);
+  margin: 0;
+  color: var(--on-surface);
+}
+
+.gzfy-correlation-wrapper .gzfy-inspector-meta {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  color: var(--secondary);
+  font-weight: 500;
+}
+
+.gzfy-correlation-wrapper .gzfy-inspector-bio {
+  font-size: var(--body-size);
+  margin: 0 0 var(--space-sm) 0;
+  color: var(--on-surface);
+  max-width: 65ch;
+}
+
+.gzfy-correlation-wrapper .gzfy-rel-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--space-xs);
+}
+
+.gzfy-correlation-wrapper .gzfy-rel-list li {
+  background: var(--card-paper);
+  border: 1px solid var(--outline-variant);
+  padding: 6px 8px;
+  font-size: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.gzfy-correlation-wrapper .gzfy-rel-tag {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--tertiary);
+}
+
+/* PNG出力プレビュー領域 */
+.gzfy-correlation-wrapper .gzfy-export-box {
+  margin-top: var(--space-sm);
+  background: var(--surface-container);
+  border: 1px solid var(--outline-variant);
+  border-left: 3px solid var(--title-crimson);
+  padding: var(--space-sm) var(--space-md);
+  display: none;
+}
+
+.gzfy-correlation-wrapper .gzfy-export-box.is-open {
+  display: block;
+}
+
+.gzfy-correlation-wrapper .gzfy-export-msg {
+  font-size: 12px;
+  margin: 0 0 var(--space-xs) 0;
+  color: var(--on-surface);
+  font-weight: 500;
+}
+
+.gzfy-correlation-wrapper .gzfy-export-preview {
+  max-width: 100%;
+  height: auto;
+  border: 1px solid var(--wood-dark);
+  display: block;
+}
+
+.gzfy-correlation-wrapper .gzfy-hidden-canvas {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gzfy-correlation-wrapper *,
+  .gzfy-correlation-wrapper *::before,
+  .gzfy-correlation-wrapper *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+
+<div class="gzfy-correlation-wrapper" id="gzfy-root">
+  <!-- ツールバー（UI操作・PNG出力） -->
+  <div class="gzfy-toolbar" role="region" aria-label="相関図コントロール">
+    <div class="gzfy-filter-group" id="gzfy-filter-group">
+      <button type="button" class="gzfy-btn is-active" data-filter="all" onclick="setRelationFilter('all')">すべて表示</button>
+      <button type="button" class="gzfy-btn" data-filter="kin" onclick="setRelationFilter('kin')">血縁・婚姻・主従</button>
+      <button type="button" class="gzfy-btn" data-filter="trade" onclick="setRelationFilter('trade')">商売・協力・友情</button>
+      <button type="button" class="gzfy-btn" data-filter="conflict" onclick="setRelationFilter('conflict')">対立・迫害・告発</button>
+      <button type="button" class="gzfy-btn" data-filter="court" onclick="setRelationFilter('court')">朝廷・外交</button>
+    </div>
+    <div class="gzfy-action-group">
+      <button type="button" class="gzfy-btn" id="gzfy-fit-btn" onclick="toggleFitScale()">全体縮小フィット</button>
+      <button type="button" class="gzfy-btn" onclick="resetSelection()">選択解除</button>
+      <button type="button" class="gzfy-btn gzfy-btn-export" id="gzfy-export-btn" onclick="exportChartPng()">相関図をPNG画像で保存</button>
+    </div>
+  </div>
+
+  <!-- 横長3列相関図ビューポート（狭幅でも1列折り返し・SVG非表示を行わない） -->
+  <div class="gzfy-board-viewport" id="gzfy-viewport">
+    <div class="gzfy-board" id="gzfy-board" onclick="handleBoardBackgroundClick(event)">
+      <!-- 夕暮れの広州港・帆船シルエット背景 -->
+      <svg class="gzfy-bg-art" viewBox="0 0 748 560" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <radialGradient id="gzfySunGlow" cx="50%" cy="32%" r="55%">
+            <stop offset="0%" stop-color="#fff6db" stop-opacity="0.72" />
+            <stop offset="55%" stop-color="#eab966" stop-opacity="0.28" />
+            <stop offset="100%" stop-color="#c98e42" stop-opacity="0" />
+          </radialGradient>
+        </defs>
+        <rect x="0" y="0" width="748" height="560" fill="url(#gzfySunGlow)" />
+        <!-- 珠江の水平線と水面の揺らぎ -->
+        <path d="M0 432 Q 190 424 374 432 T 748 430 L 748 560 L 0 560 Z" fill="#8c5e2a" fill-opacity="0.14" />
+        <path d="M60 458 L 280 458 M 420 470 L 670 470 M 140 492 L 390 492" stroke="#6b441b" stroke-opacity="0.18" stroke-width="1.5" />
+        <!-- 左奥：三本マスト帆船（哥特堡号） -->
+        <g transform="translate(46, 338)" fill="#3b2618" fill-opacity="0.16">
+          <path d="M12 88 L 116 88 L 102 102 L 24 102 Z" />
+          <rect x="38" y="20" width="2.5" height="68" />
+          <rect x="64" y="8" width="3" height="80" />
+          <rect x="90" y="26" width="2.5" height="62" />
+          <path d="M40 24 Q 56 44 40 66 Z" />
+          <path d="M67 12 Q 86 38 67 68 Z" />
+          <path d="M92 30 Q 108 46 92 64 Z" />
+        </g>
+        <!-- 右奥：琶洲塔シルエット -->
+        <g transform="translate(628, 326)" fill="#3b2618" fill-opacity="0.14">
+          <path d="M22 106 L 44 106 L 39 30 L 27 30 Z" />
+          <polygon points="18,90 48,90 44,84 22,84" />
+          <polygon points="20,74 46,74 42,68 24,68" />
+          <polygon points="22,58 44,58 40,52 26,52" />
+          <polygon points="24,42 42,42 38,36 28,36" />
+          <polygon points="33,14 35,30 31,30" />
+        </g>
+      </svg>
+
+      <!-- 左端：満洲窓ステンドグラス木枠 -->
+      <div class="gzfy-manchu-rail is-left" aria-hidden="true">
+        <div class="gzfy-pane gzfy-pane-r"></div>
+        <div class="gzfy-pane gzfy-pane-y"></div>
+        <div class="gzfy-pane gzfy-pane-b"></div>
+        <div class="gzfy-pane gzfy-pane-g"></div>
+        <div class="gzfy-pane gzfy-pane-r"></div>
+        <div class="gzfy-pane gzfy-pane-y"></div>
+        <div class="gzfy-pane gzfy-pane-b"></div>
+        <div class="gzfy-pane gzfy-pane-g"></div>
+      </div>
+
+      <!-- 右端：満洲窓ステンドグラス木枠 -->
+      <div class="gzfy-manchu-rail is-right" aria-hidden="true">
+        <div class="gzfy-pane gzfy-pane-b"></div>
+        <div class="gzfy-pane gzfy-pane-g"></div>
+        <div class="gzfy-pane gzfy-pane-r"></div>
+        <div class="gzfy-pane gzfy-pane-y"></div>
+        <div class="gzfy-pane gzfy-pane-b"></div>
+        <div class="gzfy-pane gzfy-pane-g"></div>
+        <div class="gzfy-pane gzfy-pane-r"></div>
+        <div class="gzfy-pane gzfy-pane-y"></div>
+      </div>
+
+      <!-- SVG関係線レイヤー -->
+      <svg class="gzfy-svg-layer" id="gzfy-edges-svg" aria-hidden="true"></svg>
+
+      <div class="gzfy-board-inner">
+        <!-- タイトルヘッダー -->
+        <div class="gzfy-header-band">
+          <div class="gzfy-badge-left">歴史群像劇・第1〜4話</div>
+          <div class="gzfy-title-center">
+            <h1 class="gzfy-main-title">広州風雲</h1>
+            <p class="gzfy-sub-title">广州风云 — 乾隆五十八年・広州十三行 人物相関図</p>
+          </div>
+          <div class="gzfy-seal-right">人物相関</div>
+        </div>
+
+        <!-- 上部：朝廷・使節外交アーク用空間 -->
+        <div class="gzfy-top-arc-lane" id="gzfy-top-lane"></div>
+
+        <!-- 3列勢力ブロック -->
+        <div class="gzfy-columns" id="gzfy-columns">
+          <!-- 第1列（左）：西洋商館・使節団 -->
+          <section class="gzfy-faction-col" aria-label="西洋商館・使節団">
+            <header class="gzfy-faction-head">
+              <h2 class="gzfy-faction-title">西洋使節・外商</h2>
+              <span class="gzfy-faction-sub">英・瑞典</span>
+            </header>
+            <div class="gzfy-card-stack">
+              <button type="button" class="gzfy-card" id="card-macartney" data-id="macartney" data-faction="west" onclick="selectCharacter('macartney', event)">
+                <span class="gzfy-char-vtag">英使節</span>
+                <span class="gzfy-char-name">喬治・馬戛爾尼</span>
+                <span class="gzfy-char-kana">チャオジー・マージャーアルニー</span>
+                <span class="gzfy-char-role">英国使節団 特使</span>
+              </button>
+
+              <button type="button" class="gzfy-card" id="card-thomas" data-id="thomas" data-faction="west" onclick="selectCharacter('thomas', event)">
+                <span class="gzfy-char-vtag">英侍童</span>
+                <span class="gzfy-char-name">托馬斯・科恩斯</span>
+                <span class="gzfy-char-kana">トゥオマースー・コーエンスー</span>
+                <span class="gzfy-char-role">見習い侍童／斯当東相当</span>
+                <span class="gzfy-char-cast">演：付博文（フー・ボーウェン）</span>
+              </button>
+
+              <button type="button" class="gzfy-card" id="card-pasi" data-id="pasi" data-faction="west" onclick="selectCharacter('pasi', event)">
+                <span class="gzfy-char-vtag">東印度</span>
+                <span class="gzfy-char-name">帕斯</span>
+                <span class="gzfy-char-kana">パースー</span>
+                <span class="gzfy-char-role">英東インド会社 広州主席</span>
+              </button>
+
+              <button type="button" class="gzfy-card" id="card-larsson" data-id="larsson" data-faction="west" onclick="selectCharacter('larsson', event)">
+                <span class="gzfy-char-vtag">瑞典船</span>
+                <span class="gzfy-char-name">哈林・拉爾森</span>
+                <span class="gzfy-char-kana">ハーリン・ラーアルセン</span>
+                <span class="gzfy-char-role">瑞典ゴテボリ号 船長</span>
+              </button>
+            </div>
+          </section>
+
+          <!-- 第2列（中）：広州商行・市井（2サブ列） -->
+          <section class="gzfy-faction-col" aria-label="広州商行・市井">
+            <header class="gzfy-faction-head">
+              <h2 class="gzfy-faction-title">広州商行・市井</h2>
+              <span class="gzfy-faction-sub">同富行・合一行・広利行・市井</span>
+            </header>
+            <div class="gzfy-center-subgrid">
+              <!-- 行1 -->
+              <button type="button" class="gzfy-card" id="card-lin" data-id="lin" data-faction="hong" onclick="selectCharacter('lin', event)">
+                <span class="gzfy-char-vtag">合一行</span>
+                <span class="gzfy-char-name">林致遠</span>
+                <span class="gzfy-char-kana">リン・ジーユエン</span>
+                <span class="gzfy-char-role">合一行主／元同富行番頭</span>
+                <span class="gzfy-char-cast">演：朱亜文（ジュー・ヤーウェン）</span>
+              </button>
+
+              <button type="button" class="gzfy-card" id="card-zheng_w" data-id="zheng_w" data-faction="hong" onclick="selectCharacter('zheng_w', event)">
+                <span class="gzfy-char-vtag">同富行</span>
+                <span class="gzfy-char-name">鄭瑋之</span>
+                <span class="gzfy-char-kana">ジョン・ウェイジー</span>
+                <span class="gzfy-char-role">広州商行 総商（鄭啓官）</span>
+              </button>
+
+              <!-- 行2 -->
+              <button type="button" class="gzfy-card" id="card-guanggui" data-id="guanggui" data-faction="hong" onclick="selectCharacter('guanggui', event)">
+                <span class="gzfy-char-vtag">同富行</span>
+                <span class="gzfy-char-name">広貴</span>
+                <span class="gzfy-char-kana">グアングイ</span>
+                <span class="gzfy-char-role">同富行 使用人</span>
+                <span class="gzfy-char-cast">演：生港帥（ション・ガンシュアイ）</span>
+              </button>
+
+              <button type="button" class="gzfy-card" id="card-zheng_s" data-id="zheng_s" data-faction="hong" onclick="selectCharacter('zheng_s', event)">
+                <span class="gzfy-char-vtag">同富行</span>
+                <span class="gzfy-char-name">鄭仕承</span>
+                <span class="gzfy-char-kana">ジョン・シーチョン</span>
+                <span class="gzfy-char-role">同富行 少東家／挙人</span>
+                <span class="gzfy-char-cast">演：兪灝明（ユー・ハオミン）</span>
+              </button>
+
+              <!-- 行3 -->
+              <button type="button" class="gzfy-card" id="card-lingua" data-id="lingua" data-faction="hong" onclick="selectCharacter('lingua', event)">
+                <span class="gzfy-char-vtag">外銷画</span>
+                <span class="gzfy-char-name">霖呱</span>
+                <span class="gzfy-char-kana">リングア</span>
+                <span class="gzfy-char-role">外銷画 絵師</span>
+                <span class="gzfy-char-cast">演：江奇霖（ジャン・チーリン）</span>
+              </button>
+
+              <button type="button" class="gzfy-card" id="card-lu_y" data-id="lu_y" data-faction="hong" onclick="selectCharacter('lu_y', event)">
+                <span class="gzfy-char-vtag">広利行</span>
+                <span class="gzfy-char-name">盧憶卿</span>
+                <span class="gzfy-char-kana">ルー・イーチン</span>
+                <span class="gzfy-char-role">盧家 大小姐（長女）</span>
+                <span class="gzfy-char-cast">演：張天愛（チャン・ティエンアイ）</span>
+              </button>
+
+              <!-- 行4 -->
+              <button type="button" class="gzfy-card" id="card-guanhuzi" data-id="guanhuzi" data-faction="hong" onclick="selectCharacter('guanhuzi', event)">
+                <span class="gzfy-char-vtag">晋商</span>
+                <span class="gzfy-char-name">関胡子</span>
+                <span class="gzfy-char-kana">グアンフーズ</span>
+                <span class="gzfy-char-role">山西商人（毛皮商）</span>
+              </button>
+
+              <button type="button" class="gzfy-card" id="card-lu_w" data-id="lu_w" data-faction="hong" onclick="selectCharacter('lu_w', event)">
+                <span class="gzfy-char-vtag">広利行</span>
+                <span class="gzfy-char-name">盧文中</span>
+                <span class="gzfy-char-kana">ルー・ウェンジョン</span>
+                <span class="gzfy-char-role">広利行 掌櫃</span>
+                <span class="gzfy-char-cast">演：呂涼（リュー・リャン）</span>
+              </button>
+
+              <!-- 行5 -->
+              <button type="button" class="gzfy-card" id="card-zheng_x" data-id="zheng_x" data-faction="hong" onclick="selectCharacter('zheng_x', event)">
+                <span class="gzfy-char-vtag">磁器林</span>
+                <span class="gzfy-char-name">鄭薪</span>
+                <span class="gzfy-char-kana">ジョン・シン</span>
+                <span class="gzfy-char-role">磁器職人見習い</span>
+                <span class="gzfy-char-cast">演：王奕舟（ワン・イージョウ）</span>
+              </button>
+
+              <button type="button" class="gzfy-card" id="card-lu_c" data-id="lu_c" data-faction="hong" onclick="selectCharacter('lu_c', event)">
+                <span class="gzfy-char-vtag">広利行</span>
+                <span class="gzfy-char-name">盧暢雲</span>
+                <span class="gzfy-char-kana">ルー・チャンユン</span>
+                <span class="gzfy-char-role">盧家 二小姐（次女）</span>
+                <span class="gzfy-char-cast">演：文詠珊（ウェン・ヨンシャン）</span>
+              </button>
+
+              <!-- 行6 -->
+              <div class="gzfy-center-note-box">
+                <span class="gzfy-center-note-title">十三行の命運</span>
+                <span>朝廷への巨額納税と洋商の連帯保証（保商）を背負う広州の豪商たち。</span>
+              </div>
+
+              <button type="button" class="gzfy-card" id="card-lu_l" data-id="lu_l" data-faction="hong" onclick="selectCharacter('lu_l', event)">
+                <span class="gzfy-char-vtag">広利行</span>
+                <span class="gzfy-char-name">盧荔児</span>
+                <span class="gzfy-char-kana">ルー・リーアル</span>
+                <span class="gzfy-char-role">盧家 三小姐（三女）</span>
+                <span class="gzfy-char-cast">演：胡尹（フー・イン）</span>
+              </button>
+            </div>
+          </section>
+
+          <!-- 第3列（右）：清朝・朝廷・粤海関 -->
+          <section class="gzfy-faction-col" aria-label="清朝・朝廷・粤海関">
+            <header class="gzfy-faction-head">
+              <h2 class="gzfy-faction-title">清朝・粤海関</h2>
+              <span class="gzfy-faction-sub">朝廷・官僚</span>
+            </header>
+            <div class="gzfy-card-stack">
+              <button type="button" class="gzfy-card" id="card-qianlong" data-id="qianlong" data-faction="court" onclick="selectCharacter('qianlong', event)">
+                <span class="gzfy-char-vtag">皇帝</span>
+                <span class="gzfy-char-name">乾隆</span>
+                <span class="gzfy-char-kana">チエンロン</span>
+                <span class="gzfy-char-role">清朝 皇帝</span>
+                <span class="gzfy-char-cast">演：焦晃（ジャオ・ホアン）</span>
+              </button>
+
+              <button type="button" class="gzfy-card" id="card-heshen" data-id="heshen" data-faction="court" onclick="selectCharacter('heshen', event)">
+                <span class="gzfy-char-vtag">重臣</span>
+                <span class="gzfy-char-name">和珅</span>
+                <span class="gzfy-char-kana">ホーシェン</span>
+                <span class="gzfy-char-role">乾隆帝 側近重臣</span>
+              </button>
+
+              <button type="button" class="gzfy-card" id="card-jisheng" data-id="jisheng" data-faction="court" onclick="selectCharacter('jisheng', event)">
+                <span class="gzfy-char-vtag">海関</span>
+                <span class="gzfy-char-name">佶升</span>
+                <span class="gzfy-char-kana">ジーシェン</span>
+                <span class="gzfy-char-role">粤海関 監督（海部大人）</span>
+                <span class="gzfy-char-cast">演：余皚磊（ユー・アイレイ）</span>
+              </button>
+
+              <button type="button" class="gzfy-card" id="card-naqi" data-id="naqi" data-faction="court" onclick="selectCharacter('naqi', event)">
+                <span class="gzfy-char-vtag">海関</span>
+                <span class="gzfy-char-name">那七</span>
+                <span class="gzfy-char-kana">ナーチー</span>
+                <span class="gzfy-char-role">粤海関 小吏（佶升配下）</span>
+                <span class="gzfy-char-cast">演：蔡鷺（ツァイ・ルー）</span>
+              </button>
+
+              <button type="button" class="gzfy-card" id="card-qinglin" data-id="qinglin" data-faction="court" onclick="selectCharacter('qinglin', event)">
+                <span class="gzfy-char-vtag">総督</span>
+                <span class="gzfy-char-name">慶麟</span>
+                <span class="gzfy-char-kana">チンリン</span>
+                <span class="gzfy-char-role">両広総督</span>
+              </button>
+
+              <button type="button" class="gzfy-card" id="card-deng" data-id="deng" data-faction="court" onclick="selectCharacter('deng', event)">
+                <span class="gzfy-char-vtag">巡撫</span>
+                <span class="gzfy-char-name">鄧松燾</span>
+                <span class="gzfy-char-kana">ドン・ソンタオ</span>
+                <span class="gzfy-char-role">広東巡撫</span>
+                <span class="gzfy-char-cast">演：馮嘉怡（フォン・ジャーイー）</span>
+              </button>
+            </div>
+          </section>
+        </div>
+
+        <!-- ボード下部凡例・白文字クレジット帯 -->
+        <div class="gzfy-board-footer">
+          <div class="gzfy-legend">
+            <span class="gzfy-legend-item"><span class="gzfy-legend-swatch gzfy-swatch-kin"></span>血縁・婚姻・主従</span>
+            <span class="gzfy-legend-item"><span class="gzfy-legend-swatch gzfy-swatch-trade"></span>商売・協力・友情</span>
+            <span class="gzfy-legend-item"><span class="gzfy-legend-swatch gzfy-swatch-conflict"></span>対立・迫害・告発</span>
+            <span class="gzfy-legend-item"><span class="gzfy-legend-swatch gzfy-swatch-court"></span>朝廷・外交</span>
+          </div>
+          <div class="gzfy-credit">1793年（乾隆五十八年）広州・第1〜4話</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PNG書き出し結果プレビュー -->
+  <div class="gzfy-export-box" id="gzfy-export-box">
+    <p class="gzfy-export-msg" id="gzfy-export-msg">相関図PNG画像を生成しました。</p>
+    <img class="gzfy-export-preview" id="gzfy-export-img" alt="広州風雲 人物相関図PNGプレビュー">
+    <canvas class="gzfy-hidden-canvas" id="gzfy-export-canvas"></canvas>
+  </div>
+
+  <!-- 選択中の人物カルテ -->
+  <div class="gzfy-inspector" id="gzfy-inspector" role="region" aria-live="polite">
+    <div class="gzfy-inspector-head">
+      <h2 class="gzfy-inspector-name" id="gzfy-insp-name">人物を選択して関係を確認</h2>
+      <span class="gzfy-inspector-meta" id="gzfy-insp-meta">全21名・第1話〜第4話 収録</span>
+    </div>
+    <p class="gzfy-inspector-bio" id="gzfy-insp-bio">相関図上の人物カードをクリックすると、その人物の背景・キャスト情報・劇中での関係線（エピソード付き）をハイライト表示します。上部の「相関図をPNG画像で保存」から、X投稿用の横長1枚画像を書き出せます。</p>
+    <ul class="gzfy-rel-list" id="gzfy-insp-rels"></ul>
+  </div>
+</div>
+
+<script>
+const CHARACTERS = {
+  macartney: {
+    name: `喬治・馬戛爾尼`,
+    kana: `チャオジー・マージャーアルニー（ジョージ・マカートニー）`,
+    role: `英吉利使節団 特使`,
+    cast: `—`,
+    faction: `西洋使節・外商`,
+    bio: `1793年（乾隆五十八年）、英国国王ジョージ三世の親書を携え来朝。三跪九叩頭の礼を拒みつつ乾隆帝に謁見し、通商口岸の拡大を求めるが退けられる。`
+  },
+  thomas: {
+    name: `托馬斯・科恩斯`,
+    kana: `トゥオマースー・コーエンスー（トマス・コーンス）`,
+    role: `英国使節団 見習い侍童／東インド会社`,
+    cast: `演：付博文（フー・ボーウェン）`,
+    faction: `西洋使節・外商`,
+    bio: `使節団副使の息子（13歳）。渡航中に中国語を学び、乾隆帝の前で蓮の花を描いて「赤子之心」と気に入られ御用の檳榔荷包を賜る。後に遭難して瑞典船に救助され、広州で林致遠と生涯の友情を結ぶ。（※史実・配役上の斯当東＝スーダンドンに相当する役柄）`
+  },
+  pasi: {
+    name: `帕斯`,
+    kana: `パースー（パース）`,
+    role: `英国東インド会社 広州委員会主席`,
+    cast: `—`,
+    faction: `西洋使節・外商`,
+    bio: `林致遠に『タイムズ』紙を届け、欧州戦乱の情報を共有する商務上の知己。鄭瑋之の死後、林致遠の頼みを受けて同富行への注文を大幅に増やし支える。`
+  },
+  larsson: {
+    name: `哈林・拉爾森`,
+    kana: `ハーリン・ラーアルセン（ハリン・ラルソン）`,
+    role: `瑞典（スウェーデン）ゴテボリ号 船長兼大班`,
+    cast: `—`,
+    faction: `西洋使節・外商`,
+    bio: `海賊と嵐で来航が遅れ、広州で売れ残る恐れのある毛織物と毛皮を抱えて窮地に陥るが、林致遠が保商を引き受けたことで危機を脱し、中国磁器を買い付ける。`
+  },
+  lin: {
+    name: `林致遠`,
+    kana: `リン・ジーユエン`,
+    role: `合一行 開業／元・同富行大番頭`,
+    cast: `演：朱亜文（ジュー・ヤーウェン）`,
+    faction: `広州商行・市井`,
+    bio: `若くして同富行の頭房（筆頭番頭）を務め、ゴテボリ号の保商を引き受けて独立・合一行（合一名茶）を開く。実は鄭瑋之が武夷山に残した私生児で、母の死後10歳で広州へ引き取られ母姓の林を名乗る。`
+  },
+  zheng_w: {
+    name: `鄭瑋之`,
+    kana: `ジョン・ウェイジー`,
+    role: `広州商行 総商／同富行 掌櫃（鄭啓官）`,
+    cast: `—`,
+    faction: `広州商行・市井`,
+    bio: `広州十三行の重鎮で林致遠の実父。陰ながら行商たちに損失補填を約束し林致遠の独立を助けた。永定河水害の義援金をめぐり佶升から50万両の強要と那七による平手打ちの侮辱を受け、憤死する。`
+  },
+  guanggui: {
+    name: `広貴`,
+    kana: `グアングイ`,
+    role: `同富行 使用人`,
+    cast: `演：生港帥（ション・ガンシュアイ）`,
+    faction: `広州商行・市井`,
+    bio: `同富行で林致遠の傍らに仕え、車の手配や連絡など実務を支える忠実な使用人。`
+  },
+  zheng_s: {
+    name: `鄭仕承`,
+    kana: `ジョン・シーチョン`,
+    role: `同富行 少東家（若旦那）／挙人`,
+    cast: `演：兪灝明（ユー・ハオミン）`,
+    faction: `広州商行・市井`,
+    bio: `秋闈で挙人に合格した俊才。父は科挙（進士）を望むが本人は商業と西洋技術に関心が深く、外銷画師・霖呱の画室設立に林致遠と出資する。父の死を知り、総督府の鳴冤鼓を叩いて佶升を告発する。`
+  },
+  lingua: {
+    name: `霖呱`,
+    kana: `リングア`,
+    role: `外銷画（輸出用絵画）絵師`,
+    cast: `演：江奇霖（ジャン・チーリン）`,
+    faction: `広州商行・市井`,
+    bio: `フランス商館など洋人に人気の外銷画を描く実力派絵師。鄭仕承に才能と市場性を見込まれ、林致遠の出資で弟子を養う画室を開設する。乞巧節の審査員も務めた。`
+  },
+  lu_y: {
+    name: `盧憶卿`,
+    kana: `ルー・イーチン`,
+    role: `盧家 大小姐（長女）`,
+    cast: `演：張天愛（チャン・ティエンアイ）`,
+    faction: `広州商行・市井`,
+    bio: `亡母の代わりに盧家の家事と妹たちの養育を担う賢淑な長女。鄭仕承の許嫁。乞巧節では広繍《百鳥朝鳳図》で状元（第1位）に選ばれるが、父と妹を思い婚期の延期を願う。`
+  },
+  guanhuzi: {
+    name: `関胡子`,
+    kana: `グアンフーズ`,
+    role: `山西商人（晋商）`,
+    cast: `—`,
+    faction: `広州商行・市井`,
+    bio: `信義を重んじる山西の毛皮商人。トマスから北欧のカワウソ皮を買い取る。欧州戦争によるロシア経由の北方仕入れ途絶を見抜いた林致遠と、ゴテボリ号の毛皮・呢絨を一括取引する。`
+  },
+  lu_w: {
+    name: `盧文中`,
+    kana: `ルー・ウェンジョン`,
+    role: `広利行 掌櫃`,
+    cast: `演：呂涼（リュー・リャン）`,
+    faction: `広州商行・市井`,
+    bio: `鄭瑋之とは世交で固い信頼で結ばれた広利行の主。妻を早くに亡くし再婚せず三姉妹を男手一つで育てた。鄭瑋之が林致遠を陰で助けた本心を知り、林致遠に明かす。`
+  },
+  zheng_x: {
+    name: `鄭薪`,
+    kana: `ジョン・シン`,
+    role: `林記磁器行 見習い職人`,
+    cast: `演：王奕舟（ワン・イージョウ）`,
+    faction: `広州商行・市井`,
+    bio: `福建の同郷として林致遠に商売の弟子入りを志願するも、行商の過酷さを説かれて思いとどまり、林致遠の仲介で「磁器林」へ弟子入り。二重透かし彫りの磁器を作る腕前を見せる一方、鄭瑋之の護衛・見張りにも協力する。`
+  },
+  lu_c: {
+    name: `盧暢雲`,
+    kana: `ルー・チャンユン`,
+    role: `盧家 二小姐（次女）`,
+    cast: `演：文詠珊（ウェン・ヨンシャン）`,
+    faction: `広州商行・市井`,
+    bio: `詩書や琴の音律を愛する気品ある次女。妹・荔児に古曲《鹿鳴》を教える。乞巧節では欖彫《吹簫引鳳》で榜眼（第2位）に輝く。`
+  },
+  lu_l: {
+    name: `盧荔児`,
+    kana: `ルー・リーアル`,
+    role: `盧家 三小姐（三女）`,
+    cast: `演：胡尹（フー・イン）`,
+    faction: `広州商行・市井`,
+    bio: `無邪気で聡明な末娘。幼い頃から姉・憶卿を母のように慕い、乞巧節の会場では欠席した憶卿の代理として状元賞を受け取る。`
+  },
+  qianlong: {
+    name: `乾隆`,
+    kana: `チエンロン`,
+    role: `清朝 皇帝`,
+    cast: `演：焦晃（ジャオ・ホアン）`,
+    faction: `清朝・粤海関`,
+    bio: `「天朝物産豊盛」として英国の通商拡大要求を退ける一方、遠来の使節への礼遇を示し、素直な心を持つ少年トマスに御用の檳榔荷包を下賜した。`
+  },
+  heshen: {
+    name: `和珅`,
+    kana: `ホーシェン`,
+    role: `乾隆帝 側近重臣`,
+    cast: `—`,
+    faction: `清朝・粤海関`,
+    bio: `英国使節団が三跪九叩頭の礼を行わないことを咎めようとするが、乾隆帝に諭されて引き下がり、通商交渉の拒絶と帰国手配を担う。`
+  },
+  jisheng: {
+    name: `佶升`,
+    kana: `ジーシェン`,
+    role: `粤海関 監督（海部大人）`,
+    cast: `演：余皚磊（ユー・アイレイ）`,
+    faction: `清朝・粤海関`,
+    bio: `内務府から着任した新任の粤海関監督。トマスが持つ皇帝下賜の荷包に戦慄した過去を持つ。林致遠の巨利や海山仙閣の豪奢に嫉妬と不満を抱き、永定河水害の義援金を口実に鄭瑋之へ50万両を強要して死に追いやる。`
+  },
+  naqi: {
+    name: `那七`,
+    kana: `ナーチー`,
+    role: `粤海関 小吏（佶升の配下）`,
+    cast: `演：蔡鷺（ツァイ・ルー）`,
+    faction: `清朝・粤海関`,
+    bio: `年俸31両5銭の小吏として佶升に追従し、佶升の命を受けて広州総商・鄭瑋之を衆人の前で平手打ちし、駕籠担ぎの目撃者を追う。`
+  },
+  qinglin: {
+    name: `慶麟`,
+    kana: `チンリン`,
+    role: `両広総督`,
+    cast: `—`,
+    faction: `清朝・粤海関`,
+    bio: `佶升の専横と密奏に嫌悪を抱きつつも、内務府との結びつきや貿易季への影響を懸念して即断を渋るが、鄭仕承の鳴冤鼓と鄧松燾の進言を受け対応を迫られる。`
+  },
+  deng: {
+    name: `鄧松燾`,
+    kana: `ドン・ソンタオ`,
+    role: `広東巡撫`,
+    cast: `演：馮嘉怡（フォン・ジャーイー）`,
+    faction: `清朝・粤海関`,
+    bio: `民憤を招いた佶升の処断を強く主張。同富行が倒れれば英国東インド会社の倍増注文と関税収入が失われると慶麟に理路整然と説く。`
+  }
+};
+
+/*
+  routeType:
+  - 'top_arc': 上部の外交レーンを通る長距離アーチ
+  - 'gutter_l': 左ガター経由
+  - 'gutter_r': 右ガター経由
+  - 'center_mid': 中央サブ列間・ギャップ経由
+  - 'right_bracket': 右サブ列の右側隙間経由（盧家姉妹など）
+  - 'left_bracket': 左サブ列の左側隙間経由
+  - 'stack_right': 右列の右外側ループ
+  - 'stack_left': 左列の左外側ループ
+*/
+const EDGES = [
+  { id: `e1`, from: `lin`, to: `zheng_w`, type: `kin`, label: `実父子（秘匿）`, route: `center_mid`, dy: 0, note: `鄭瑋之が武夷山に残した私生児が林致遠。表向きは同富行の店主と番頭。` },
+  { id: `e2`, from: `zheng_w`, to: `zheng_s`, type: `kin`, label: `父子`, route: `vertical_gap`, dy: 0, note: `鄭瑋之は仕承に進士合格を望み、仕承は父の無念を晴らすため立ち上がる。` },
+  { id: `e3`, from: `zheng_s`, to: `lu_y`, type: `kin`, label: `許嫁`, route: `vertical_gap`, dy: 0, note: `世交の両家による婚約者同士。仕承は憶卿の意向を尊重して婚期を急がない。` },
+  { id: `e4`, from: `lu_w`, to: `lu_y`, type: `kin`, label: `父娘`, route: `vertical_gap`, dy: 0, note: `亡母に代わり家を取り仕切る長女・憶卿を父・文中も深く頼りにしている。` },
+  { id: `e5`, from: `lu_w`, to: `lu_c`, type: `kin`, label: `次女`, route: `right_bracket`, offset: 14, note: `詩書音律に通じた次女・暢雲。乞巧節で榜眼に選ばれる。` },
+  { id: `e6`, from: `lu_w`, to: `lu_l`, type: `kin`, label: `三女`, route: `right_bracket`, offset: 25, note: `無邪気な末娘・荔児。姉の憶卿を慕い、乞巧節では代理で賞を受け取る。` },
+  { id: `e7`, from: `zheng_w`, to: `lu_w`, type: `kin`, label: `世交・盟友`, route: `right_bracket`, offset: 36, note: `長年の友であり親戚となる仲。鄭瑋之が林致遠を陰で助けた本心を文中が伝える。` },
+  { id: `e8`, from: `zheng_s`, to: `lingua`, type: `trade`, label: `共同出資`, route: `center_diag`, dy: 0, note: `仕承が外銷画の画室設立を発案し、林致遠が資金を出資して霖呱と組む。` },
+  { id: `e9`, from: `lin`, to: `guanggui`, type: `kin`, label: `腹心`, route: `vertical_gap`, dy: 0, note: `同富行で林致遠の手足となって動く使用人。` },
+  { id: `e10`, from: `lin`, to: `guanhuzi`, type: `trade`, label: `毛皮大取引`, route: `left_sub_gap`, offset: -12, note: `欧州戦乱による北方仕入れ断絶を見抜き、ゴテボリ号の毛皮・呢絨を売却。` },
+  { id: `e11`, from: `lin`, to: `zheng_x`, type: `trade`, label: `職人紹介`, route: `left_sub_gap`, offset: 12, note: `行商の危険を説き「磁器林」を紹介。鄭薪は恩義から老東家の見張りを担う。` },
+  { id: `e12`, from: `thomas`, to: `lin`, type: `trade`, label: `東西の友情`, route: `gutter_l`, offset: 0, note: `広州で出会い、東西を隔てず生涯の友人となる。` },
+  { id: `e13`, from: `pasi`, to: `lin`, type: `trade`, label: `情報・支援`, route: `gutter_l`, offset: -10, note: `『タイムズ』紙を届け、鄭瑋之の没後は林致遠の頼みで同富行へ発注を増やす。` },
+  { id: `e14`, from: `larsson`, to: `lin`, type: `trade`, label: `保商契約`, route: `gutter_l`, offset: 12, note: `遅れて入港し窮地にあったゴテボリ号の保商を林致遠が引き受け、独立を果たす。` },
+  { id: `e15`, from: `thomas`, to: `guanhuzi`, type: `trade`, label: `皮売買`, route: `gutter_l`, offset: -20, note: `労働報酬のカワウソ皮を関胡子が銀五両で買い取り、林致遠が商機を察知する。` },
+  { id: `e16`, from: `larsson`, to: `thomas`, type: `trade`, label: `救助・雇主`, route: `stack_left`, offset: -16, note: `海へ転落したトマスを救助し、船の通訳兼雑用として雇う。` },
+  { id: `e17`, from: `macartney`, to: `qianlong`, type: `court`, label: `謁見・通商拒絶`, route: `top_arc`, offset: -18, note: `祝寿と通商拡大を願い出るが、乾隆帝に「天朝物産豊盛」として退けられる。` },
+  { id: `e18`, from: `thomas`, to: `qianlong`, type: `court`, label: `荷包を下賜`, route: `top_arc`, offset: -5, note: `中国語と蓮の絵で乾隆帝に「赤子之心」と愛され、御用の檳榔荷包を賜る。` },
+  { id: `e19`, from: `qianlong`, to: `heshen`, type: `kin`, label: `君臣`, route: `vertical_gap`, dy: 0, note: `和珅が使節団への厳罰を具申するも、乾隆帝は遠来の客への寛容を示す。` },
+  { id: `e20`, from: `jisheng`, to: `naqi`, type: `kin`, label: `主従`, route: `vertical_gap`, dy: 0, note: `佶升の懐刀として動き、鄭瑋之への平手打ちや目撃者追跡を実行する。` },
+  { id: `e21`, from: `zheng_w`, to: `jisheng`, type: `conflict`, label: `50万両強要・憤死`, route: `gutter_r`, offset: -8, note: `水害義援金を口実に法外な50万両を迫られ、辱めの末に鄭瑋之は憤死する。` },
+  { id: `e22`, from: `zheng_s`, to: `jisheng`, type: `conflict`, label: `鳴冤鼓で告発`, route: `gutter_r`, offset: 12, note: `父の仇を討つため、駕籠担ぎの証人2名を連れて総督府前で鳴冤鼓を叩く。` },
+  { id: `e23`, from: `qinglin`, to: `deng`, type: `court`, label: `処分協議`, route: `vertical_gap`, dy: 0, note: `鳴冤鼓の騒動を受け、佶升をどう処分するか両広総督と広東巡撫が議論する。` },
+  { id: `e24`, from: `deng`, to: `jisheng`, type: `conflict`, label: `弾劾進言`, route: `stack_right`, offset: 18, note: `同富行の崩壊による関税・英国注文の損失を説き、佶升の処断を促す。` },
+  { id: `e25`, from: `zheng_w`, to: `naqi`, type: `conflict`, label: `平手打ち`, route: `gutter_r`, offset: 2, note: `佶升の命を受けた那七が衆人の前で鄭瑋之を平手打ちする。` },
+  { id: `e26`, from: `thomas`, to: `jisheng`, type: `court`, label: `御賜荷包で畏怖`, route: `top_arc`, offset: 8, note: `佶升が賄賂の中身から皇帝御賜の荷包を発見し、トマスを前に震え上がる。` }
+];
+
+let currentFilter = `all`;
+let selectedCharId = null;
+let isScaledFit = false;
+let computedEdgeLayouts = [];
+
+function getColorForType(type) {
+  const root = document.getElementById('gzfy-root');
+  const styles = root ? getComputedStyle(root) : getComputedStyle(document.documentElement);
+  const map = {
+    kin: styles.getPropertyValue('--gz-rel-kin').trim() || `#8f5c14`,
+    trade: styles.getPropertyValue('--gz-rel-trade').trim() || `#1e6b48`,
+    conflict: styles.getPropertyValue('--gz-rel-conflict').trim() || `#b02820`,
+    court: styles.getPropertyValue('--gz-rel-court').trim() || `#24507a`
+  };
+  return map[type] || `#1c1b18`;
+}
+
+function getCardBox(id) {
+  const board = document.getElementById('gzfy-board');
+  const card = document.getElementById(`card-${id}`);
+  if (!board || !card) return null;
+  const bRect = board.getBoundingClientRect();
+  const cRect = card.getBoundingClientRect();
+  const scale = bRect.width / board.offsetWidth || 1;
+  return {
+    left: (cRect.left - bRect.left) / scale,
+    right: (cRect.right - bRect.left) / scale,
+    top: (cRect.top - bRect.top) / scale,
+    bottom: (cRect.bottom - bRect.top) / scale,
+    cx: (cRect.left + cRect.width / 2 - bRect.left) / scale,
+    cy: (cRect.top + cRect.height / 2 - bRect.top) / scale,
+    w: cRect.width / scale,
+    h: cRect.height / scale
+  };
+}
+
+function computeEdgeGeometry(edge) {
+  const a = getCardBox(edge.from);
+  const b = getCardBox(edge.to);
+  if (!a || !b) return null;
+
+  let path = ``;
+  let lx = 0;
+  let ly = 0;
+  const route = edge.route;
+  const off = edge.offset || 0;
+
+  if (route === `top_arc`) {
+    // 左列上部の人物から上部外交レーンを通って右列上部へ
+    const x1 = a.cx + (edge.from === `thomas` ? 22 : 0);
+    const y1 = a.top;
+    const x2 = b.cx + (edge.to === `jisheng` ? -28 : 0);
+    const y2 = b.top;
+    const laneY = 88 + off;
+    if (edge.id === `e26`) {
+      // 托馬斯 ↔ 佶升は上空レーン最下段を横切る（中央列ヘッダの上隙間）
+      const midY = 114;
+      path = `M ${a.right} ${a.cy - 10} C ${a.right + 22} ${midY}, ${b.left - 22} ${midY}, ${b.left} ${b.cy - 12}`;
+      lx = (a.right + b.left) / 2;
+      ly = midY + 4;
+    } else {
+      path = `M ${x1} ${y1} C ${x1 + 30} ${laneY - 12}, ${x2 - 30} ${laneY - 12}, ${x2} ${y2}`;
+      lx = (x1 + x2) / 2;
+      ly = laneY - 3;
+    }
+  } else if (route === `vertical_gap`) {
+    // 縦方向に隣接するカード同士を隙間中心で直結
+    const topBox = a.cy < b.cy ? a : b;
+    const botBox = a.cy < b.cy ? b : a;
+    const x = (topBox.cx + botBox.cx) / 2;
+    path = `M ${x} ${topBox.bottom} L ${x} ${botBox.top}`;
+    lx = x;
+    ly = (topBox.bottom + botBox.top) / 2;
+  } else if (route === `center_mid`) {
+    // 行1左 ↔ 行1右
+    const leftBox = a.cx < b.cx ? a : b;
+    const rightBox = a.cx < b.cx ? b : a;
+    const y = (leftBox.cy + rightBox.cy) / 2;
+    path = `M ${leftBox.right} ${y} L ${rightBox.left} ${y}`;
+    lx = (leftBox.right + rightBox.left) / 2;
+    ly = y - 8;
+  } else if (route === `center_diag`) {
+    // 鄭仕承(行2右) ↔ 霖呱(行3左)
+    const x1 = b.right;
+    const y1 = b.cy - 6;
+    const x2 = a.left;
+    const y2 = a.cy + 8;
+    path = `M ${x1} ${y1} C ${x1 + 12} ${y1}, ${x2 - 12} ${y2}, ${x2} ${y2}`;
+    lx = (x1 + x2) / 2;
+    ly = (y1 + y2) / 2;
+  } else if (route === `gutter_l`) {
+    // 左列 ↔ 中央左サブ列（左ガター専用）
+    const y1 = a.cy + (off * 0.25);
+    const y2 = b.cy + (off * 0.45);
+    const x1 = a.right;
+    const x2 = b.left;
+    const cx1 = x1 + 18 + Math.abs(off) * 0.3;
+    const cx2 = x2 - 18;
+    path = `M ${x1} ${y1} C ${cx1} ${y1}, ${cx2} ${y2}, ${x2} ${y2}`;
+    lx = (x1 + x2) / 2 + (off * 0.15);
+    ly = (y1 + y2) / 2 + (edge.id === `e15` ? 10 : edge.id === `e13` ? -8 : 0);
+  } else if (route === `gutter_r`) {
+    // 中央右サブ列 ↔ 右列（右ガター専用）
+    const y1 = a.cy + (off * 0.4);
+    const y2 = b.cy + (off * 0.25);
+    const x1 = a.right;
+    const x2 = b.left;
+    path = `M ${x1} ${y1} C ${x1 + 18} ${y1}, ${x2 - 18} ${y2}, ${x2} ${y2}`;
+    lx = (x1 + x2) / 2;
+    ly = (y1 + y2) / 2 + (edge.id === `e21` ? -10 : edge.id === `e22` ? 10 : 0);
+  } else if (route === `right_bracket`) {
+    // 中央右サブ列の右外側（右ガターの左側縁）を縦に通る迂回線
+    const xBase = Math.max(a.right, b.right);
+    const xPeak = xBase + off * 0.55;
+    const y1 = a.cy + 6;
+    const y2 = b.cy;
+    path = `M ${a.right} ${y1} C ${xPeak} ${y1}, ${xPeak} ${y2}, ${b.right} ${y2}`;
+    lx = xPeak - 2;
+    ly = (y1 + y2) / 2;
+  } else if (route === `left_sub_gap`) {
+    // 中央左サブ列の縦ジャンプ（中央サブ列の14px隙間または左端側）
+    if (off < 0) {
+      const xPeak = a.left - 14;
+      path = `M ${a.left} ${a.cy + 10} C ${xPeak} ${a.cy + 10}, ${xPeak} ${b.cy - 6}, ${b.left} ${b.cy - 6}`;
+      lx = xPeak - 2;
+      ly = (a.cy + b.cy) / 2;
+    } else {
+      const xPeak = a.right + 8;
+      path = `M ${a.right} ${a.cy + 12} C ${xPeak} ${a.cy + 12}, ${xPeak} ${b.cy - 6}, ${b.right} ${b.cy - 6}`;
+      lx = xPeak + 2;
+      ly = (a.cy + b.cy) / 2 + 12;
+    }
+  } else if (route === `stack_left`) {
+    const xPeak = Math.min(a.left, b.left) - 10;
+    path = `M ${a.left} ${a.cy} C ${xPeak} ${a.cy}, ${xPeak} ${b.cy}, ${b.left} ${b.cy}`;
+    lx = xPeak + 4;
+    ly = (a.cy + b.cy) / 2;
+  } else if (route === `stack_right`) {
+    const xPeak = Math.max(a.right, b.right) + 10;
+    path = `M ${a.right} ${a.cy} C ${xPeak} ${a.cy}, ${xPeak} ${b.cy}, ${b.right} ${b.cy}`;
+    lx = xPeak - 6;
+    ly = (a.cy + b.cy) / 2;
+  }
+
+  return { edge, path, lx, ly };
+}
+
+function isEdgeVisibleInFilter(edge) {
+  if (currentFilter === `all`) {
+    // 初期全体表示ではごちゃつきを防ぐため最重要19本を表示し、特定人物選択時に全26本を出す
+    if (!selectedCharId && (edge.id === `e25` || edge.id === `e26`)) {
+      return false;
+    }
+    return true;
+  }
+  return edge.type === currentFilter;
+}
+
+function renderEdges() {
+  const svg = document.getElementById('gzfy-edges-svg');
+  const board = document.getElementById('gzfy-board');
+  if (!svg || !board) return;
+
+  const w = board.offsetWidth;
+  const h = board.offsetHeight;
+  svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+  svg.innerHTML = ``;
+  computedEdgeLayouts = [];
+
+  const connectedCharIds = new Set();
+  if (selectedCharId) connectedCharIds.add(selectedCharId);
+
+  EDGES.forEach((edge) => {
+    if (!isEdgeVisibleInFilter(edge)) return;
+    const isRelevant = !selectedCharId || edge.from === selectedCharId || edge.to === selectedCharId;
+    if (selectedCharId && isRelevant) {
+      connectedCharIds.add(edge.from);
+      connectedCharIds.add(edge.to);
+    }
+
+    const geom = computeEdgeGeometry(edge);
+    if (!geom) return;
+    const color = getColorForType(edge.type);
+
+    computedEdgeLayouts.push({ ...geom, color, isRelevant });
+
+    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    const groupClasses = [`gzfy-edge-group`];
+    if (selectedCharId && !isRelevant) groupClasses.push(`is-dimmed`);
+    g.setAttribute('class', groupClasses.join(' '));
+
+    const pathEl = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    const pathClasses = [`gzfy-edge-path`];
+    if (selectedCharId && isRelevant) pathClasses.push(`is-highlighted`);
+    if (selectedCharId && !isRelevant) pathClasses.push(`is-dimmed`);
+    pathEl.setAttribute('class', pathClasses.join(' '));
+    pathEl.setAttribute('d', geom.path);
+    pathEl.setAttribute('stroke', color);
+    if (edge.type === `conflict`) {
+      pathEl.setAttribute('stroke-dasharray', `4 2.5`);
+    }
+    g.appendChild(pathEl);
+
+    // 選択中または主要線のうちラベルを表示（初期状態では縦隙間と重要ガター線にラベル表示、選択中は関連全線に表示）
+    const showLabel = selectedCharId ? isRelevant : (edge.id !== `e15` && edge.id !== `e10` && edge.id !== `e11`);
+    if (showLabel) {
+      const labelText = edge.label;
+      const textWidth = Math.max(26, labelText.length * 8.5 + 8);
+      const rectEl = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      rectEl.setAttribute('class', `gzfy-edge-label-bg`);
+      rectEl.setAttribute('x', String(geom.lx - textWidth / 2));
+      rectEl.setAttribute('y', String(geom.ly - 7));
+      rectEl.setAttribute('width', String(textWidth));
+      rectEl.setAttribute('height', `14`);
+      rectEl.setAttribute('stroke', color);
+      g.appendChild(rectEl);
+
+      const txtEl = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      txtEl.setAttribute('class', `gzfy-edge-label-text`);
+      txtEl.setAttribute('x', String(geom.lx));
+      txtEl.setAttribute('y', String(geom.ly));
+      txtEl.setAttribute('fill', color);
+      txtEl.textContent = labelText;
+      g.appendChild(txtEl);
+    }
+
+    svg.appendChild(g);
+  });
+
+  // 人物カードのハイライト・ディム状態を更新
+  const filterRelevantChars = new Set();
+  if (currentFilter !== `all`) {
+    EDGES.forEach((edge) => {
+      if (edge.type === currentFilter) {
+        filterRelevantChars.add(edge.from);
+        filterRelevantChars.add(edge.to);
+      }
+    });
+  }
+
+  Object.keys(CHARACTERS).forEach((id) => {
+    const card = document.getElementById(`card-${id}`);
+    if (!card) return;
+    card.classList.remove(`is-selected`, `is-dimmed`);
+    if (selectedCharId) {
+      if (id === selectedCharId) {
+        card.classList.add(`is-selected`);
+      } else if (!connectedCharIds.has(id)) {
+        card.classList.add(`is-dimmed`);
+      }
+    } else if (currentFilter !== `all` && !filterRelevantChars.has(id)) {
+      card.classList.add(`is-dimmed`);
+    }
+  });
+}
+
+function updateInspector() {
+  const nameEl = document.getElementById('gzfy-insp-name');
+  const metaEl = document.getElementById('gzfy-insp-meta');
+  const bioEl = document.getElementById('gzfy-insp-bio');
+  const relsEl = document.getElementById('gzfy-insp-rels');
+  if (!nameEl || !metaEl || !bioEl || !relsEl) return;
+
+  relsEl.innerHTML = ``;
+
+  if (!selectedCharId || !CHARACTERS[selectedCharId]) {
+    nameEl.textContent = `人物を選択して関係を確認`;
+    metaEl.textContent = `全21名・第1話〜第4話 収録`;
+    bioEl.textContent = `相関図上の人物カードをクリックすると、その人物の背景・キャスト情報・劇中での関係線（エピソード付き）をハイライト表示します。上部の「相関図をPNG画像で保存」から、X投稿用の横長1枚画像を書き出せます。`;
+    return;
+  }
+
+  const c = CHARACTERS[selectedCharId];
+  nameEl.textContent = `${c.name}（${c.kana}）`;
+  metaEl.textContent = `${c.faction} ／ ${c.role}${c.cast !== `—` ? ` ／ ` + c.cast : ``}`;
+  bioEl.textContent = c.bio;
+
+  const rels = EDGES.filter((e) => e.from === selectedCharId || e.to === selectedCharId);
+  rels.forEach((e) => {
+    const otherId = e.from === selectedCharId ? e.to : e.from;
+    const other = CHARACTERS[otherId];
+    if (!other) return;
+    const li = document.createElement('li');
+    const tag = document.createElement('span');
+    tag.className = `gzfy-rel-tag`;
+    tag.textContent = `【${e.label}】 ⇔ ${other.name}（${other.kana}）`;
+    const desc = document.createElement('span');
+    desc.textContent = e.note;
+    li.appendChild(tag);
+    li.appendChild(desc);
+    relsEl.appendChild(li);
+  });
+}
+
+function selectCharacter(id, evt) {
+  if (evt && typeof evt.stopPropagation === `function`) {
+    evt.stopPropagation();
+  }
+  selectedCharId = selectedCharId === id ? null : id;
+  renderEdges();
+  updateInspector();
+}
+
+function handleBoardBackgroundClick(evt) {
+  if (!evt || !evt.target) return;
+  if (evt.target.closest && evt.target.closest('.gzfy-card')) return;
+  if (selectedCharId !== null) {
+    selectedCharId = null;
+    renderEdges();
+    updateInspector();
+  }
+}
+
+function resetSelection() {
+  selectedCharId = null;
+  currentFilter = `all`;
+  const btns = document.querySelectorAll('#gzfy-filter-group .gzfy-btn');
+  btns.forEach((b) => {
+    b.classList.toggle(`is-active`, b.getAttribute(`data-filter`) === `all`);
+  });
+  renderEdges();
+  updateInspector();
+}
+
+function setRelationFilter(type) {
+  currentFilter = type;
+  const btns = document.querySelectorAll('#gzfy-filter-group .gzfy-btn');
+  btns.forEach((b) => {
+    b.classList.toggle(`is-active`, b.getAttribute(`data-filter`) === type);
+  });
+  renderEdges();
+}
+
+function applyScaleMode() {
+  const viewport = document.getElementById('gzfy-viewport');
+  const board = document.getElementById('gzfy-board');
+  const fitBtn = document.getElementById('gzfy-fit-btn');
+  if (!viewport || !board || !fitBtn) return;
+
+  if (!isScaledFit) {
+    viewport.classList.remove(`is-scaled`);
+    board.style.transform = `none`;
+    viewport.style.height = `auto`;
+    fitBtn.classList.remove(`is-active`);
+    fitBtn.textContent = `全体縮小フィット`;
+    return;
+  }
+
+  viewport.classList.add(`is-scaled`);
+  fitBtn.classList.add(`is-active`);
+  fitBtn.textContent = `原寸表示に戻す`;
+
+  const avail = viewport.clientWidth - 6;
+  const baseW = 748;
+  const scale = avail < baseW ? Math.max(0.4, avail / baseW) : 1;
+  board.style.transform = `scale(${scale})`;
+  viewport.style.height = `${Math.ceil(board.offsetHeight * scale + 8)}px`;
+}
+
+function toggleFitScale() {
+  isScaledFit = !isScaledFit;
+  applyScaleMode();
+  setTimeout(renderEdges, 60);
+}
+
+/* 純粋Canvas2Dレンダリングによる高解像度2x PNG保存エンジン */
+function drawRoundedRectPath(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
+function exportChartPng() {
+  const board = document.getElementById('gzfy-board');
+  const canvas = document.getElementById('gzfy-export-canvas');
+  const exportBox = document.getElementById('gzfy-export-box');
+  const exportImg = document.getElementById('gzfy-export-img');
+  const exportMsg = document.getElementById('gzfy-export-msg');
+  if (!board || !canvas || !exportBox || !exportImg || !exportMsg) return;
+
+  // 縮小中の場合は一時的に原寸で座標計測するため、オフセットベースで正確に取得
+  const wasScaled = isScaledFit;
+  if (wasScaled) {
+    board.style.transform = `none`;
+  }
+
+  renderEdges();
+
+  const root = document.getElementById('gzfy-root');
+  const cs = root ? getComputedStyle(root) : getComputedStyle(document.documentElement);
+  const cSkyTop = cs.getPropertyValue('--gz-sky-top').trim() || `#f2dfb6`;
+  const cAmberMid = cs.getPropertyValue('--gz-amber-mid').trim() || `#e6c483`;
+  const cHarborLow = cs.getPropertyValue('--gz-harbor-low').trim() || `#d4a664`;
+  const cWoodDark = cs.getPropertyValue('--gz-wood-dark').trim() || `#2c1e16`;
+  const cWoodMid = cs.getPropertyValue('--gz-wood-mid').trim() || `#432e22`;
+  const cWoodInk = cs.getPropertyValue('--gz-wood-ink').trim() || `#1a120d`;
+  const cGoldInk = cs.getPropertyValue('--gz-gold-ink').trim() || `#f3dcab`;
+  const cGoldRule = cs.getPropertyValue('--gz-gold-rule').trim() || `#b88c4a`;
+  const cPaper = cs.getPropertyValue('--gz-card-paper').trim() || `#f7f1e3`;
+  const cCardBorder = cs.getPropertyValue('--gz-card-border').trim() || `#8c775c`;
+  const cCrimson = cs.getPropertyValue('--gz-title-crimson').trim() || `#9e1f19`;
+  const cJade = cs.getPropertyValue('--gz-badge-jade').trim() || `#1e824c`;
+  const cOnSurface = cs.getPropertyValue('--on-surface').trim() || `#1c1b18`;
+  const cOnVar = cs.getPropertyValue('--on-surface-variant').trim() || `#5e5a51`;
+  const cSec = cs.getPropertyValue('--secondary').trim() || `#4a5d46`;
+
+  const W = board.offsetWidth;
+  const H = board.offsetHeight;
+  const DPR = 2;
+  canvas.width = W * DPR;
+  canvas.height = H * DPR;
+
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  ctx.scale(DPR, DPR);
+
+  // 1. 夕暮れ黄金〜ベージュ背景グラデーション
+  const bgGrad = ctx.createLinearGradient(0, 0, W * 0.2, H);
+  bgGrad.addColorStop(0, cSkyTop);
+  bgGrad.addColorStop(0.54, cAmberMid);
+  bgGrad.addColorStop(1, cHarborLow);
+  ctx.fillStyle = bgGrad;
+  ctx.fillRect(0, 0, W, H);
+
+  // 夕暮れの太陽オーラ
+  const sunGrad = ctx.createRadialGradient(W * 0.5, H * 0.3, 10, W * 0.5, H * 0.3, W * 0.55);
+  sunGrad.addColorStop(0, `rgba(255, 246, 219, 0.72)`);
+  sunGrad.addColorStop(1, `rgba(201, 142, 66, 0)`);
+  ctx.fillStyle = sunGrad;
+  ctx.fillRect(0, 0, W, H);
+
+  // 水面と帆船シルエット
+  ctx.fillStyle = `rgba(140, 94, 42, 0.14)`;
+  ctx.fillRect(0, H - 130, W, 130);
+  ctx.fillStyle = `rgba(59, 38, 24, 0.16)`;
+  ctx.beginPath();
+  ctx.moveTo(58, H - 134);
+  ctx.lineTo(162, H - 134);
+  ctx.lineTo(148, H - 120);
+  ctx.lineTo(70, H - 120);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillRect(84, H - 202, 2.5, 68);
+  ctx.fillRect(110, H - 214, 3, 80);
+  ctx.fillRect(136, H - 196, 2.5, 62);
+
+  // 2. 外側木製フレーム
+  ctx.strokeStyle = cWoodDark;
+  ctx.lineWidth = 8;
+  ctx.strokeRect(0, 0, W, H);
+  ctx.strokeStyle = cGoldRule;
+  ctx.lineWidth = 1;
+  ctx.strokeRect(4, 4, W - 8, H - 8);
+
+  // 3. 左右の満洲窓ステンドグラス帯
+  const leftColors = [
+    cs.getPropertyValue('--gz-glass-red').trim() || `#b52b27`,
+    cs.getPropertyValue('--gz-glass-yellow').trim() || `#d9a021`,
+    cs.getPropertyValue('--gz-glass-blue').trim() || `#235789`,
+    cs.getPropertyValue('--gz-glass-green').trim() || `#2c7a52`
+  ];
+  const rightColors = [
+    cs.getPropertyValue('--gz-glass-blue').trim() || `#235789`,
+    cs.getPropertyValue('--gz-glass-green').trim() || `#2c7a52`,
+    cs.getPropertyValue('--gz-glass-red').trim() || `#b52b27`,
+    cs.getPropertyValue('--gz-glass-yellow').trim() || `#d9a021`
+  ];
+  ctx.fillStyle = cWoodDark;
+  ctx.fillRect(4, 4, 16, H - 8);
+  ctx.fillRect(W - 20, 4, 16, H - 8);
+  const paneCount = 8;
+  const paneH = (H - 16 - (paneCount - 1) * 3) / paneCount;
+  for (let i = 0; i < paneCount; i++) {
+    const py = 8 + i * (paneH + 3);
+    ctx.fillStyle = leftColors[i % 4];
+    ctx.fillRect(7, py, 10, paneH);
+    ctx.fillStyle = rightColors[i % 4];
+    ctx.fillRect(W - 17, py, 10, paneH);
+  }
+
+  // 4. ヘッダー帯（左上翡翠バッジ、中央深紅筆文字、右上朱印）
+  ctx.fillStyle = cJade;
+  ctx.fillRect(26, 14, 118, 22);
+  ctx.strokeStyle = cWoodInk;
+  ctx.lineWidth = 1;
+  ctx.strokeRect(26, 14, 118, 22);
+  ctx.fillStyle = `#ffffff`;
+  ctx.font = `700 10px "Noto Sans JP", sans-serif`;
+  ctx.textAlign = `center`;
+  ctx.textBaseline = `middle`;
+  ctx.fillText(`歴史群像劇・第1〜4話`, 85, 25);
+
+  ctx.fillStyle = cCrimson;
+  ctx.font = `800 29px "Shippori Mincho", serif`;
+  ctx.fillText(`広 州 風 雲`, W / 2, 30);
+  ctx.fillStyle = cWoodDark;
+  ctx.font = `600 11px "Shippori Mincho", serif`;
+  ctx.fillText(`广州风云 — 乾隆五十八年・広州十三行 人物相関図`, W / 2, 52);
+
+  // 右上縦朱印
+  ctx.fillStyle = `rgba(247, 241, 227, 0.8)`;
+  ctx.fillRect(W - 44, 12, 18, 46);
+  ctx.strokeStyle = cCrimson;
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(W - 44, 12, 18, 46);
+  ctx.fillStyle = cCrimson;
+  ctx.font = `700 9.5px "Shippori Mincho", serif`;
+  [`人`, `物`, `相`, `関`].forEach((ch, idx) => {
+    ctx.fillText(ch, W - 35, 19 + idx * 10);
+  });
+
+  // ヘッダー区切り線
+  ctx.strokeStyle = cWoodMid;
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(26, 66);
+  ctx.lineTo(W - 26, 66);
+  ctx.stroke();
+
+  // 5. 勢力ヘッダ木札を描画
+  const bRect = board.getBoundingClientRect();
+  const heads = board.querySelectorAll('.gzfy-faction-head');
+  heads.forEach((hEl) => {
+    const r = hEl.getBoundingClientRect();
+    const hx = r.left - bRect.left;
+    const hy = r.top - bRect.top;
+    const hw = r.width;
+    const hh = r.height;
+    ctx.fillStyle = cWoodDark;
+    ctx.fillRect(hx, hy, hw, hh);
+    ctx.fillStyle = cGoldRule;
+    ctx.fillRect(hx, hy + hh - 2, hw, 2);
+    const titleEl = hEl.querySelector('.gzfy-faction-title');
+    const subEl = hEl.querySelector('.gzfy-faction-sub');
+    if (titleEl) {
+      ctx.fillStyle = cGoldInk;
+      ctx.font = `700 12px "Shippori Mincho", serif`;
+      ctx.textAlign = `left`;
+      ctx.textBaseline = `middle`;
+      ctx.fillText(titleEl.textContent, hx + 8, hy + hh / 2);
+    }
+    if (subEl) {
+      ctx.fillStyle = cSkyTop;
+      ctx.font = `400 9px "Geist Mono", "Noto Sans JP", sans-serif`;
+      ctx.textAlign = `right`;
+      ctx.fillText(subEl.textContent, hx + hw - 8, hy + hh / 2);
+    }
+  });
+
+  // 中央最下段メモ枠
+  const noteBox = board.querySelector('.gzfy-center-note-box');
+  if (noteBox) {
+    const r = noteBox.getBoundingClientRect();
+    const nx = r.left - bRect.left;
+    const ny = r.top - bRect.top;
+    ctx.fillStyle = `rgba(247, 241, 227, 0.7)`;
+    ctx.fillRect(nx, ny, r.width, r.height);
+    ctx.save();
+    ctx.setLineDash([3, 2]);
+    ctx.strokeStyle = cWoodMid;
+    ctx.lineWidth = 1;
+    ctx.strokeRect(nx, ny, r.width, r.height);
+    ctx.restore();
+    ctx.fillStyle = cCrimson;
+    ctx.font = `700 9.5px "Shippori Mincho", serif`;
+    ctx.textAlign = `left`;
+    ctx.fillText(`十三行の命運`, nx + 6, ny + 12);
+    ctx.fillStyle = cWoodDark;
+    ctx.font = `400 8px "Noto Sans JP", sans-serif`;
+    ctx.fillText(`巨額納税と洋商の保商を`, nx + 6, ny + 25);
+    ctx.fillText(`背負う広州の豪商たち。`, nx + 6, ny + 36);
+  }
+
+  // 6. SVGと同じパスで関係線を描画
+  computedEdgeLayouts.forEach((item) => {
+    const { edge, path, lx, ly, color, isRelevant } = item;
+    ctx.save();
+    ctx.globalAlpha = selectedCharId && !isRelevant ? 0.15 : 1;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = selectedCharId && isRelevant ? 2.5 : 1.65;
+    if (edge.type === `conflict`) {
+      ctx.setLineDash([4, 2.5]);
+    }
+    const p2d = new Path2D(path);
+    ctx.stroke(p2d);
+    ctx.restore();
+  });
+
+  // 7. 人物カード描画（テキストのみ）
+  const factionColors = {
+    west: cs.getPropertyValue('--gz-faction-west').trim() || `#2b4d6f`,
+    hong: cs.getPropertyValue('--gz-faction-hong').trim() || `#8a561c`,
+    court: cs.getPropertyValue('--gz-faction-court').trim() || `#8f2420`
+  };
+
+  Object.keys(CHARACTERS).forEach((id) => {
+    const card = document.getElementById(`card-${id}`);
+    if (!card) return;
+    const r = card.getBoundingClientRect();
+    const x = r.left - bRect.left;
+    const y = r.top - bRect.top;
+    const cw = r.width;
+    const ch = r.height;
+    const fType = card.getAttribute('data-faction') || `hong`;
+    const dimmed = card.classList.contains(`is-dimmed`);
+
+    ctx.save();
+    if (dimmed) ctx.globalAlpha = 0.35;
+    ctx.fillStyle = cPaper;
+    ctx.fillRect(x, y, cw, ch);
+    ctx.strokeStyle = card.classList.contains(`is-selected`) ? cCrimson : cCardBorder;
+    ctx.lineWidth = card.classList.contains(`is-selected`) ? 2 : 1;
+    ctx.strokeRect(x, y, cw, ch);
+
+    // 左端スパイン
+    ctx.fillStyle = factionColors[fType] || cWoodDark;
+    ctx.fillRect(x, y, 3.5, ch);
+
+    const nameEl = card.querySelector('.gzfy-char-name');
+    const kanaEl = card.querySelector('.gzfy-char-kana');
+    const roleEl = card.querySelector('.gzfy-char-role');
+    const castEl = card.querySelector('.gzfy-char-cast');
+    const vtagEl = card.querySelector('.gzfy-char-vtag');
+
+    ctx.textAlign = `left`;
+    ctx.textBaseline = `top`;
+    const maxTextW = cw - 22;
+    let curY = y + 5;
+    if (nameEl) {
+      ctx.fillStyle = cOnSurface;
+      ctx.font = `700 11px "Shippori Mincho", serif`;
+      ctx.fillText(nameEl.textContent, x + 7, curY, maxTextW);
+      curY += 13;
+    }
+    if (kanaEl) {
+      ctx.fillStyle = cOnVar;
+      ctx.font = `400 8px "Noto Sans JP", sans-serif`;
+      ctx.fillText(kanaEl.textContent, x + 7, curY, maxTextW);
+      curY += 10.5;
+    }
+    if (roleEl) {
+      ctx.fillStyle = cWoodMid;
+      ctx.font = `500 8.5px "Noto Sans JP", sans-serif`;
+      ctx.fillText(roleEl.textContent, x + 7, curY, maxTextW);
+      curY += 11.5;
+    }
+    if (castEl) {
+      ctx.strokeStyle = `#d2cbbd`;
+      ctx.lineWidth = 0.8;
+      ctx.beginPath();
+      ctx.moveTo(x + 7, curY);
+      ctx.lineTo(x + cw - 6, curY);
+      ctx.stroke();
+      curY += 2.5;
+      ctx.fillStyle = cSec;
+      ctx.font = `500 8px "Noto Sans JP", sans-serif`;
+      ctx.fillText(castEl.textContent, x + 7, curY, cw - 14);
+    }
+    if (vtagEl) {
+      ctx.fillStyle = cOnSurface;
+      ctx.font = `700 7.5px "Shippori Mincho", serif`;
+      ctx.textAlign = `center`;
+      const chars = vtagEl.textContent.split(``);
+      chars.forEach((chTxt, idx) => {
+        ctx.fillText(chTxt, x + cw - 7, y + 4 + idx * 8.5);
+      });
+    }
+    ctx.restore();
+  });
+
+  // 8. 関係ラベルピルをカードの上層に描画
+  computedEdgeLayouts.forEach((item) => {
+    const { edge, lx, ly, color, isRelevant } = item;
+    const showLabel = selectedCharId ? isRelevant : (edge.id !== `e15` && edge.id !== `e10` && edge.id !== `e11`);
+    if (!showLabel) return;
+    ctx.save();
+    if (selectedCharId && !isRelevant) ctx.globalAlpha = 0.15;
+    const labelText = edge.label;
+    const textW = Math.max(26, labelText.length * 8.5 + 8);
+    drawRoundedRectPath(ctx, lx - textW / 2, ly - 7, textW, 14, 2);
+    ctx.fillStyle = cPaper;
+    ctx.fill();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 0.9;
+    ctx.stroke();
+    ctx.fillStyle = color;
+    ctx.font = `700 8px "Noto Sans JP", sans-serif`;
+    ctx.textAlign = `center`;
+    ctx.textBaseline = `middle`;
+    ctx.fillText(labelText, lx, ly);
+    ctx.restore();
+  });
+
+  // 9. フッター帯（凡例＋白文字クレジット）
+  const footer = board.querySelector('.gzfy-board-footer');
+  if (footer) {
+    const r = footer.getBoundingClientRect();
+    const fx = r.left - bRect.left;
+    const fy = r.top - bRect.top;
+    const fw = r.width;
+    const fh = r.height;
+    ctx.fillStyle = cWoodDark;
+    ctx.fillRect(fx, fy, fw, fh);
+    ctx.fillStyle = cGoldRule;
+    ctx.fillRect(fx, fy, fw, 1.5);
+
+    const legendItems = [
+      { label: `血縁・婚姻・主従`, color: getColorForType(`kin`) },
+      { label: `商売・協力・友情`, color: getColorForType(`trade`) },
+      { label: `対立・迫害・告発`, color: getColorForType(`conflict`) },
+      { label: `朝廷・外交`, color: getColorForType(`court`) }
+    ];
+    let curX = fx + 10;
+    ctx.textAlign = `left`;
+    ctx.textBaseline = `middle`;
+    ctx.font = `500 9px "Noto Sans JP", sans-serif`;
+    legendItems.forEach((lg) => {
+      ctx.fillStyle = lg.color;
+      ctx.fillRect(curX, fy + fh / 2 - 1.5, 13, 3);
+      curX += 17;
+      ctx.fillStyle = cGoldInk;
+      ctx.fillText(lg.label, curX, fy + fh / 2);
+      curX += ctx.measureText(lg.label).width + 10;
+    });
+
+    ctx.fillStyle = `#ffffff`;
+    ctx.textAlign = `right`;
+    ctx.font = `400 9.5px "Geist Mono", "Noto Sans JP", sans-serif`;
+    ctx.fillText(`1793年（乾隆五十八年）広州・第1〜4話`, fx + fw - 10, fy + fh / 2);
+  }
+
+  if (wasScaled) {
+    applyScaleMode();
+  }
+
+  // PNG生成とダウンロード＋画面プレビュー
+  try {
+    const dataUrl = canvas.toDataURL('image/png');
+    exportImg.src = dataUrl;
+    exportBox.classList.add(`is-open`);
+    exportMsg.textContent = `相関図PNG（${canvas.width}×${canvas.height}px）を生成しました。自動ダウンロードが始まらない場合は下の画像を右クリックまたは長押しで保存してください。`;
+
+    canvas.toBlob((blob) => {
+      if (!blob) return;
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `guangzhou_fengyun_chart.png`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+    }, 'image/png');
+  } catch (err) {
+    exportBox.classList.add(`is-open`);
+    exportMsg.textContent = `PNG書き出し中にエラーが発生しました：${err && err.message ? err.message : `不明なエラー`}`;
+  }
+}
+
+window.addEventListener('resize', () => {
+  if (isScaledFit) applyScaleMode();
+  renderEdges();
+});
+
+if (document.fonts && document.fonts.ready) {
+  document.fonts.ready.then(() => {
+    renderEdges();
+  });
+} else {
+  window.addEventListener('load', renderEdges);
+}
+
+renderEdges();
+updateInspector();
+</script>
+</body>
+</html>
